@@ -25,8 +25,8 @@ quote the value. An unquoted ` #` starts a YAML comment and drops the rest of th
 text that may contain one.
 
 An item ID written in text, such as `clm-7hx3p` in a `scope` or `reasoning`, links to that item
-in the viewer. `check` does not read IDs in text: an ID there that names no item stays plain
-and is not flagged, and it does not count as a citation.
+in the viewer. An ID there that names no item stays plain, and `check` warns
+(`unknown-id-in-text`). Quotes are not read. An ID in text does not count as a citation.
 
 ## Claim
 

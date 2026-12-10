@@ -158,3 +158,16 @@ def test_claims_citing_each_other_in_a_loop_are_reported(ledger: LedgerDir) -> N
     issues = [i for i in ledger.assess().report.issues if i.code is Code.CYCLE]
 
     assert {i.item for i in issues} == {"clm-aaaaa", "clm-ccccc"}
+
+
+def test_unknown_id_in_text_warns_and_cites_nothing(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", web_claim(reasoning="Same as clm-zzzzz."))
+    ledger.write(
+        "q-qqqqq",
+        choose_question([cite("clm-aaaaa")], scope="See clm-aaaaa and q-yyyyy.", open_checks=[{"text": "Ask about q-yyyyy."}]),
+    )
+
+    messages = sorted(i.message for i in ledger.assess().report.issues if i.code is Code.UNKNOWN_ID_IN_TEXT)
+
+    assert messages == ["open_checks[0]: no item q-yyyyy", "reasoning: no item clm-zzzzz", "scope: no item q-yyyyy"]
+    assert Code.UNKNOWN_REF not in ledger.codes()

@@ -19,6 +19,7 @@ class Code(StrEnum):
     STRAY_FILE = "stray-file"
     # references and dependencies
     UNKNOWN_REF = "unknown-ref"
+    UNKNOWN_ID_IN_TEXT = "unknown-id-in-text"
     CITES_INVALID = "cites-invalid"
     CITES_CHANGED = "cites-changed"
     CITES_STALE = "cites-stale"
@@ -70,6 +71,7 @@ SEVERITY: dict[Code, Severity] = {
     Code.BAD_ID: Severity.ERROR,
     Code.STRAY_FILE: Severity.WARNING,
     Code.UNKNOWN_REF: Severity.ERROR,
+    Code.UNKNOWN_ID_IN_TEXT: Severity.WARNING,
     Code.CITES_INVALID: Severity.ERROR,
     Code.CITES_CHANGED: Severity.ERROR,
     Code.CITES_STALE: Severity.WARNING,
