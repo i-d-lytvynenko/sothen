@@ -27,6 +27,15 @@ def test_formatting_title_recheck_and_access_date_do_not_change_the_fingerprint(
     assert fp(ledger, "clm-aaaaa") == before
 
 
+def test_marking_a_conclusion_does_not_change_the_fingerprint(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", web_claim())
+    before = fp(ledger, "clm-aaaaa")
+
+    ledger.write("clm-aaaaa", web_claim(conclusion=True))
+
+    assert fp(ledger, "clm-aaaaa") == before
+
+
 def test_changing_the_quote_changes_the_fingerprint(ledger: LedgerDir) -> None:
     claim = web_claim()
     ledger.write("clm-aaaaa", claim)

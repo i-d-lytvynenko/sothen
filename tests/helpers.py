@@ -41,8 +41,8 @@ def web_claim(
     return claim
 
 
-def inferred_claim(*inputs: str, statement: str = "A conclusion from other claims.") -> dict[str, Any]:
-    return {"title": "A finding", "statement": statement, "basis": [{"claim": i} for i in inputs]}
+def inferred_claim(*inputs: str, statement: str = "A conclusion from other claims.", **extra: Any) -> dict[str, Any]:
+    return {"title": "A finding", "statement": statement, "basis": [{"claim": i} for i in inputs], **extra}
 
 
 def choose_question(evidence: list[dict[str, Any]] | None = None, **extra: Any) -> dict[str, Any]:

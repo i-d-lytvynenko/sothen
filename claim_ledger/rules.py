@@ -288,7 +288,7 @@ def _claim_issues(
             f"statement is {len(claim.statement)} characters (limit {LONG_STATEMENT})",
             "keep the statement to one sentence; move explanation to `reasoning`",
         )
-    if not snapshot.cited_by.get(item_id):
+    if not claim.conclusion and not snapshot.cited_by.get(item_id):
         yield Issue(Code.CLAIM_UNUSED, item_id, "no question or claim cites this claim")
 
 

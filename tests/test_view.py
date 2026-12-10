@@ -6,7 +6,7 @@ import pytest
 
 from claim_ledger import view
 from claim_ledger.view import make_server
-from tests.helpers import LedgerDir, choose_question, web_claim
+from tests.helpers import LedgerDir, choose_question, inferred_claim, web_claim
 
 
 @pytest.fixture
@@ -163,3 +163,12 @@ def test_evidence_naming_several_options_shows_in_each_column(server: tuple[int,
     _, page = request(port, "GET", "/item/q-bbbbb")
 
     assert page.count("Same for both") == 2
+
+
+def test_index_lists_conclusions(server: tuple[int, str, LedgerDir]) -> None:
+    port, _, ledger = server
+    ledger.write("clm-bbbbb", inferred_claim("clm-aaaaa", conclusion=True))
+
+    _, index = request(port, "GET", "/")
+
+    assert "<h2>Conclusions</h2>" in index and "/item/clm-bbbbb" in index.split("<h2>Conclusions</h2>")[1].split("<h2>")[0]

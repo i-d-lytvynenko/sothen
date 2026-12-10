@@ -67,6 +67,14 @@ def test_misspelled_field_is_reported_at_its_path(ledger: LedgerDir) -> None:
     assert hint is not None and "spelling" in hint
 
 
+def test_conclusion_must_be_a_boolean(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", web_claim(conclusion="true"))
+
+    [(message, _)] = schema_messages(ledger, "clm-aaaaa")
+
+    assert message.startswith("conclusion:")
+
+
 def test_duplicate_yaml_key_is_a_parse_error(ledger: LedgerDir) -> None:
     ledger.write("clm-aaaaa", "title: t\nstatement: first\nstatement: second\n")
 

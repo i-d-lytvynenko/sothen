@@ -23,6 +23,11 @@
 {% if verify_total > verify|length %}<p class="muted">showing {{ verify|length }} of {{ verify_total }}, most depended-on first</p>{% endif %}
 {% else %}<p class="muted">nothing stale or weak</p>{% endif %}
 
+{% if conclusions %}
+<h2>Conclusions</h2>
+<ul>{% for id in conclusions %}<li>{{ ref(page, id) }}</li>{% endfor %}</ul>
+{% endif %}
+
 {% if unused %}
 <h2>Unused claims</h2>
 <ul>{% for id in unused %}<li>{{ ref(page, id) }}</li>{% endfor %}</ul>

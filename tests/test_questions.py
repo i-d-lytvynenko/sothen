@@ -3,7 +3,7 @@ from typing import Any
 import pytest
 
 from claim_ledger.issues import Code
-from tests.helpers import LedgerDir, choose_question, web_claim
+from tests.helpers import LedgerDir, choose_question, inferred_claim, web_claim
 
 
 def support(claim_id: str, option: str | list[Any] | None = "alpha", criterion: str | None = "cost") -> dict[str, Any]:
@@ -140,6 +140,13 @@ def test_ignore_entries_drop_matching_issues(ledger: LedgerDir) -> None:
 
     assert Code.CLAIM_UNUSED not in {i.code for i in report.issues}
     assert report.ignored == 1
+
+
+def test_conclusion_is_not_warned_as_unused(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", web_claim())
+    ledger.write("clm-bbbbb", inferred_claim("clm-aaaaa", conclusion=True))
+
+    assert Code.CLAIM_UNUSED not in ledger.codes("clm-bbbbb")
 
 
 def test_channel_outside_the_vocabulary_is_warned(ledger: LedgerDir) -> None:

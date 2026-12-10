@@ -368,6 +368,9 @@ class Claim(Model):
     """What the claim rests on: a list of basis entries, listed below."""
     reasoning: Str | None = None
     """Prose: how the basis supports the statement, its limits, claims it conflicts with."""
+    conclusion: Annotated[bool, Strict()] = False
+    """`true` for a claim that ends a line of reasoning, such as a finding, which nothing is meant
+    to cite: `check` does not warn that it is unused. Editing it flags nothing."""
     components: list[Str] = []
     """Names of the components the claim depends on; required by the `ml` profile."""
     verify: Str | None = None

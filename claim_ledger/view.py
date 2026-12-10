@@ -246,6 +246,9 @@ class Site:
             if isinstance(item.data, Question)
         ]
         by_type = {t: sorted(i for i, item in snapshot.items.items() if item.type is t) for t in ItemType}
+        conclusions = [
+            i for i in by_type[ItemType.CLAIM] if isinstance(c := snapshot.items[i].data, Claim) and c.conclusion
+        ]
         unused = [i.item for i in assessment.report.issues if i.code is Code.CLAIM_UNUSED and i.item]
         candidates = verify_next(snapshot, assessment.config, assessment.bases, assessment.deps, assessment.today)
         problems = [i for i in assessment.report.issues if i.severity is not Severity.INFO]
@@ -257,6 +260,7 @@ class Site:
             questions=questions,
             claims=by_type[ItemType.CLAIM],
             sources=by_type[ItemType.SOURCE],
+            conclusions=conclusions,
             unused=unused,
             verify=candidates[:VERIFY_SHOWN],
             verify_total=len(candidates),
