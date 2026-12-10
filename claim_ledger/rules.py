@@ -19,7 +19,6 @@ from claim_ledger.graph import Snapshot
 from claim_ledger.issues import Code, Issue, Severity
 from claim_ledger.model import (
     ID_IN_TEXT,
-    LONG_STATEMENT,
     Basis,
     Claim,
     ClaimStatus,
@@ -282,11 +281,11 @@ def _claim_issues(
     derived = bases.get(item_id)
     if claim.recheck_by is None and derived is not None:
         yield from _missing_recheck(config, item_id, claim, derived.kind)
-    if len(claim.statement) > LONG_STATEMENT:
+    if len(claim.statement) > config.long_statement:
         yield Issue(
             Code.LONG_STATEMENT,
             item_id,
-            f"statement is {len(claim.statement)} characters (limit {LONG_STATEMENT})",
+            f"statement is {len(claim.statement)} characters (limit {config.long_statement})",
             "keep the statement to one sentence; move explanation to `reasoning`",
         )
     if not claim.conclusion and not snapshot.cited_by.get(item_id):

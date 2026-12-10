@@ -4,7 +4,8 @@ from pathlib import Path
 import pytest
 
 from claim_ledger.config import ConfigError, Duration, find_root, load_config
-from tests.helpers import LedgerDir
+from claim_ledger.issues import Code
+from tests.helpers import LedgerDir, web_claim
 
 
 def test_root_is_found_from_a_nested_directory(ledger: LedgerDir) -> None:
@@ -21,7 +22,7 @@ def test_no_root_outside_a_ledger_project(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(
     "text",
-    ['profile = "finance"\n', "[basis]\ncan_rule_out = [\"gold\"]\n", "[[ignore]]\nitem = \"x\"\ncode = \"nope\"\n", "[recheck]\nlaw = \"soon\"\n", "profile = \n"],
+    ['profile = "finance"\n', "[basis]\ncan_rule_out = [\"gold\"]\n", "[[ignore]]\nitem = \"x\"\ncode = \"nope\"\n", "[recheck]\nlaw = \"soon\"\n", "profile = \n", "long_statement = 0\n"],
 )
 def test_invalid_configuration_is_rejected_with_a_message(ledger: LedgerDir, text: str) -> None:
     ledger.configure(text)
@@ -41,3 +42,11 @@ def test_invalid_configuration_is_rejected_with_a_message(ledger: LedgerDir, tex
 )
 def test_durations_land_on_valid_dates(text: str, start: date, expected: date) -> None:
     assert Duration.parse(text).after(start) == expected
+
+
+@pytest.mark.parametrize(("text", "flagged"), [("", True), ("long_statement = 500\n", False)])
+def test_long_statement_limit_is_set_in_the_config(ledger: LedgerDir, text: str, flagged: bool) -> None:
+    ledger.configure('profile = "web"\n' + text)
+    ledger.write("clm-aaaaa", web_claim(statement="x" * 400))
+
+    assert (Code.LONG_STATEMENT in ledger.codes("clm-aaaaa")) is flagged

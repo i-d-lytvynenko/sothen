@@ -98,7 +98,7 @@ SPEC: dict[Code, CodeSpec] = {
     ),
     Code.SUPERSEDED_WITHOUT_SUCCESSOR: CodeSpec(_E, "a superseded claim has no superseded_by"),
     Code.SUCCESSOR_ON_ACTIVE: CodeSpec(_E, "superseded_by is set on a claim that is not superseded"),
-    Code.LONG_STATEMENT: CodeSpec(_W, f"a statement is over {LONG_STATEMENT} characters"),
+    Code.LONG_STATEMENT: CodeSpec(_W, f"a statement is longer than `long_statement` in ledger.toml (default {LONG_STATEMENT} characters)"),
     Code.CLAIM_UNUSED: CodeSpec(_W, "no question or claim cites the claim, and it is not a `conclusion`"),
     Code.SOURCE_UNUSED: CodeSpec(_W, "no claim cites the source"),
     Code.SOURCE_INCOMPLETE: CodeSpec(

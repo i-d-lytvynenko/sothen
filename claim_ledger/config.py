@@ -8,10 +8,10 @@ from datetime import date
 from enum import StrEnum
 from pathlib import Path
 
-from pydantic import BaseModel, ConfigDict, ValidationError
+from pydantic import BaseModel, ConfigDict, PositiveInt, ValidationError
 
 from claim_ledger.issues import Code
-from claim_ledger.model import Basis, ItemType
+from claim_ledger.model import LONG_STATEMENT, Basis, ItemType
 
 LEDGER_DIR = "ledger"
 CONFIG_FILE = "ledger.toml"
@@ -91,6 +91,7 @@ class Config:
     weak: frozenset[Basis] = frozenset({Basis.SECONDARY, Basis.ASSERTED})
     channels: frozenset[str] = frozenset()
     recheck: dict[str, Duration] = field(default_factory=dict[str, Duration])
+    long_statement: int = LONG_STATEMENT
     ignores: tuple[Ignore, ...] = ()
     required: dict[ItemType, tuple[str, ...]] = field(default_factory=dict[ItemType, tuple[str, ...]])
 
@@ -127,6 +128,7 @@ class _IgnoreEntry(_Strict):
 
 class _ConfigFile(_Strict):
     profile: str = Profile.WEB.value
+    long_statement: PositiveInt = LONG_STATEMENT
     basis: _BasisSection = _BasisSection()
     vocab: _VocabSection = _VocabSection()
     recheck: dict[str, str] = {}
@@ -178,6 +180,7 @@ def load_config(root: Path) -> Config:
         weak=frozenset(parsed.basis.weak) if parsed.basis.weak is not None else base.weak,
         channels=frozenset(parsed.vocab.channel),
         recheck={key: Duration.parse(value) for key, value in parsed.recheck.items()},
+        long_statement=parsed.long_statement,
         ignores=tuple(
             Ignore(entry.item, _enum_value(Code, entry.code, "issue code in [[ignore]]"))
             for entry in parsed.ignore
@@ -189,6 +192,8 @@ def load_config(root: Path) -> Config:
 def config_template(profile: Profile) -> str:
     return f'''# Built-in profile: web or ml. The ml profile requires `components` on claims.
 profile = "{profile.value}"
+# `check` warns on claim statements longer than this many characters.
+long_statement = {LONG_STATEMENT}
 
 [basis]
 # Bases whose rules_out evidence may eliminate an option, and bases counted as weak.

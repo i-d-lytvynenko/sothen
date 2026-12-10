@@ -343,7 +343,7 @@ class ClaimStatus(StrEnum):
     REFUTED = "refuted"
 
 
-# `check` warns on statements longer than this.
+# Default for `long_statement` in ledger.toml.
 LONG_STATEMENT = 300
 
 
