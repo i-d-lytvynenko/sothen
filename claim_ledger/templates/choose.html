@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "macros.html" import ref, effect %}
+{% block title %}{{ q.title }}{% endblock %}
+{% block content %}
+{% include "question_head.html" %}
+<h2>Matrix</h2>
+<table>
+<tr><th>Criterion</th>
+{% if has_general %}<th>(all options)</th>{% endif %}
+{% for o in q.options %}<th class="{{ 'struck' if o.id in eliminated }}" title="{{ ('ruled out by ' ~ eliminated[o.id]|join(', ')) if o.id in eliminated }}">{{ o.id }}{% if q.chosen == o.id %} ★{% endif %}</th>{% endfor %}</tr>
+{% for c in q.criteria %}
+<tr><th class="criterion">{{ c.id }}<br><span class="chip">{{ c.kind.value }}</span>{% if c.text %}<br><span class="muted">{{ c.text }}</span>{% endif %}</th>
+{% if has_general %}<td><ul class="ev">{% for e in q.evidence if e.criterion == c.id and e.option is none %}<li>{{ effect(page, e) }} {{ ref(page, e.claim) }}</li>{% endfor %}</ul></td>{% endif %}
+{% for o in q.options %}<td class="{{ 'struck' if o.id in eliminated }}"><ul class="ev">
+{% for e in q.evidence if e.criterion == c.id and e.option == o.id %}<li>{{ effect(page, e) }} {{ ref(page, e.claim) }}{% if e.note %} <span class="muted">{{ e.note }}</span>{% endif %}</li>{% endfor %}
+</ul></td>{% endfor %}
+</tr>
+{% endfor %}
+</table>
+
+<h2>Support by basis</h2>
+<table><tr><th>Option</th><th>Status</th><th>Evidence by basis</th><th>Weak support</th></tr>
+{% for o in q.options %}{% set s = support[o.id] %}
+<tr><td>{{ o.id }}</td><td>{% if s.ruled_out_by %}<span class="flag">ruled out</span> by {{ s.ruled_out_by|join(', ') }}{% else %}in play{% endif %}</td>
+<td>{% for b, n in s.by_basis|dictsort %}<span class="chip">{{ b.value }} {{ n }}</span>{% endfor %}</td>
+<td>{% for id in s.weak_support %}{{ ref(page, id) }}<br>{% endfor %}</td></tr>
+{% endfor %}
+</table>
+{% include "question_tail.html" %}
+{% endblock %}

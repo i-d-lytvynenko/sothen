@@ -1,0 +1,90 @@
+"""An immutable view of all items and the citation edges between them."""
+
+from collections import deque
+from collections.abc import Iterable
+from dataclasses import dataclass, field
+from functools import cached_property
+
+from claim_ledger.fingerprint import fingerprint
+from claim_ledger.issues import Issue
+from claim_ledger.model import (
+    Claim,
+    ClaimBasis,
+    ItemState,
+    ItemType,
+    LedgerItem,
+    Question,
+    SourceBasis,
+)
+from claim_ledger.store import Loaded
+
+
+@dataclass(frozen=True)
+class Citation:
+    target: str
+    expected: ItemType
+    field: str
+
+
+def citations(item: LedgerItem) -> list[Citation]:
+    data = item.data
+    found: list[Citation] = []
+    if isinstance(data, Claim):
+        for index, entry in enumerate(data.basis):
+            if isinstance(entry, ClaimBasis):
+                found.append(Citation(entry.claim, ItemType.CLAIM, f"basis[{index}]"))
+            elif isinstance(entry, SourceBasis):
+                found.append(Citation(entry.source, ItemType.SOURCE, f"basis[{index}]"))
+    elif isinstance(data, Question):
+        for index, evidence in enumerate(data.evidence):
+            found.append(Citation(evidence.claim, ItemType.CLAIM, f"evidence[{index}]"))
+        for name, ids in (("holds_if", data.holds_if), ("breaks_if", data.breaks_if)):
+            found.extend(Citation(target, ItemType.CLAIM, name) for target in ids)
+    return found
+
+
+@dataclass
+class Snapshot:
+    items: dict[str, LedgerItem]
+    states: dict[str, ItemState] = field(default_factory=dict[str, ItemState])
+    load_issues: list[Issue] = field(default_factory=list[Issue])
+    broken: set[str] = field(default_factory=set[str])
+
+    @classmethod
+    def from_loaded(cls, loaded: Loaded) -> "Snapshot":
+        return cls(loaded.items, loaded.states, loaded.issues, loaded.broken)
+
+    @cached_property
+    def cites(self) -> dict[str, list[Citation]]:
+        return {item_id: citations(item) for item_id, item in self.items.items()}
+
+    @cached_property
+    def cited_by(self) -> dict[str, set[str]]:
+        reverse: dict[str, set[str]] = {}
+        for item_id, found in self.cites.items():
+            for citation in found:
+                reverse.setdefault(citation.target, set()).add(item_id)
+        return reverse
+
+    @cached_property
+    def fingerprints(self) -> dict[str, str]:
+        return {item_id: fingerprint(item) for item_id, item in self.items.items()}
+
+    def targets(self, item_id: str) -> list[str]:
+        """Distinct cited IDs, in file order."""
+        return list(dict.fromkeys(c.target for c in self.cites.get(item_id, [])))
+
+    def downstream(self, seeds: Iterable[str]) -> set[str]:
+        """Everything that cites any seed, directly or transitively; seeds only if reached again."""
+        reached: set[str] = set()
+        queue = deque(seeds)
+        while queue:
+            for citer in self.cited_by.get(queue.popleft(), ()):
+                if citer not in reached:
+                    reached.add(citer)
+                    queue.append(citer)
+        return reached
+
+    def claim(self, item_id: str) -> Claim | None:
+        item = self.items.get(item_id)
+        return item.data if item is not None and isinstance(item.data, Claim) else None

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "macros.html" import ref, review_bar, issue_list, cited_by_list %}
+{% block title %}{{ claim.title }}{% endblock %}
+
+{% macro basis_entry(e, depth, seen) -%}
+{% if e.url is defined %}
+  <span class="chip">{{ e.source_type.value }}</span>{% if e.channel %}<span class="chip">{{ e.channel }}</span>{% endif %}
+  {{ e.publisher }} ·
+  {% set href = e.url|safe_url %}{% if href %}<a href="{{ href }}">{{ e.url }}</a>{% else %}{{ e.url }}{% endif %}
+  <span class="muted">accessed {{ e.accessed }}{% if e.published %}, published {{ e.published }}{% endif %}{% if e.fetched_via %}, via {{ e.fetched_via }}{% endif %}</span>
+  <blockquote>{{ e.quote }}</blockquote>{% if e.locator %}<span class="muted">{{ e.locator }}</span>{% endif %}
+{% elif e.source is defined %}
+  source {{ ref(page, e.source) }}{% if e.locator %} <span class="muted">{{ e.locator }}</span>{% endif %}
+  {% if e.quote %}<blockquote>{{ e.quote }}</blockquote>{% endif %}
+{% elif e.said is defined %}
+  <span class="chip">said</span> {{ e.said }} <span class="muted">({{ e.said_on }})</span>
+{% elif e.test is defined %}
+  <span class="chip">tested</span> {{ e.test }} <span class="muted">({{ e.done_on }})</span>
+{% elif e.claim is defined %}
+  {{ ref(page, e.claim) }}{% if e.note %} <span class="muted">{{ e.note }}</span>{% endif %}
+  {% if depth < 4 and e.claim not in seen and page.exists(e.claim) %}
+  {% set inner = page.snapshot.items[e.claim].data %}
+  <ul>{% for sub in inner.basis %}<li>{{ basis_entry(sub, depth + 1, seen + [e.claim]) }}</li>{% endfor %}</ul>
+  {% endif %}
+{% elif e.run is defined %}<span class="chip">run</span> {{ e.run }}{% if e.note %} <span class="muted">{{ e.note }}</span>{% endif %}
+{% elif e.dataset is defined %}<span class="chip">dataset</span> {{ e.dataset }}{% if e.note %} <span class="muted">{{ e.note }}</span>{% endif %}
+{% elif e.script is defined %}<span class="chip">script</span> {{ e.script }}{% if e.note %} <span class="muted">{{ e.note }}</span>{% endif %}
+{% endif %}
+{%- endmacro %}
+
+{% block content %}
+<p class="muted id">{{ item_id }} · claim · {{ claim.status.value }}</p>
+<h1>{{ claim.title }}</h1>
+<p><strong>{{ claim.statement }}</strong></p>
+<p>Basis: <span class="chip{{ ' weak' if page.is_weak(item_id) }}">{{ page.basis(item_id) }}</span>
+{% if claim.recheck_by %} · recheck by {{ claim.recheck_by }}{% endif %}
+{% if claim.components %} · components {% for c in claim.components %}<span class="chip">{{ c }}</span>{% endfor %}{% endif %}
+{% if claim.verify %} · verify <span class="id">{{ claim.verify }}</span>{% endif %}</p>
+{% if claim.superseded_by %}<p class="flag">Superseded by {% for s in claim.superseded_by %}{{ ref(page, s) }} {% endfor %}</p>{% endif %}
+{{ review_bar(page, item_id) }}
+{% if page.affected_by(item_id) %}<p class="warning">Possibly affected: upstream {% for f in page.affected_by(item_id) %}{{ ref(page, f) }} {% endfor %} is flagged.</p>{% endif %}
+
+<h2>Basis</h2>
+{% if claim.basis %}<ul>{% for e in claim.basis %}<li>{{ basis_entry(e, 0, [item_id]) }}</li>{% endfor %}</ul>
+{% else %}<p class="muted">reasoning only</p>{% endif %}
+{% if claim.reasoning %}<h2>Reasoning</h2><div class="prose">{{ claim.reasoning }}</div>{% endif %}
+
+{% if deps %}
+<h2>Dependencies</h2>
+<ul>{% for d in deps %}<li><span class="flag {{ d.status.value }}">{{ d.status.value }}</span> {{ d.reason }}</li>{% endfor %}</ul>
+{% endif %}
+{{ cited_by_list(page, cited_by) }}
+{{ issue_list(page, item_id) }}
+{% endblock %}

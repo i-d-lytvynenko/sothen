@@ -1,0 +1,138 @@
+import http.client
+import threading
+from collections.abc import Iterator
+
+import pytest
+
+from claim_ledger import view
+from claim_ledger.view import make_server
+from tests.helpers import LedgerDir, choose_question, web_claim
+
+
+@pytest.fixture
+def server(ledger: LedgerDir) -> Iterator[tuple[int, str, LedgerDir]]:
+    claim = web_claim(statement="Fee is <script>alert(1)</script> zero.")
+    claim["basis"].append(
+        {"url": "javascript:alert(1)", "publisher": "p", "source_type": "secondary", "quote": "q", "accessed": "2026-12-01"}
+    )
+    ledger.write("clm-aaaaa", claim)
+    ledger.write("q-qqqqq", choose_question([{"claim": "clm-aaaaa", "option": "alpha", "criterion": "cost", "effect": "supports"}]))
+    httpd = make_server(ledger.root, 0)
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+    yield httpd.site.port, httpd.site.token, ledger
+    httpd.shutdown()
+    httpd.server_close()
+
+
+def request(port: int, method: str, path: str, headers: dict[str, str] | None = None) -> tuple[int, str]:
+    connection = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+    connection.request(method, path, headers={"Host": f"127.0.0.1:{port}", **(headers or {})})
+    response = connection.getresponse()
+    return response.status, response.read().decode()
+
+
+def test_pages_render_and_escape_ledger_text(server: tuple[int, str, LedgerDir]) -> None:
+    port, _, _ = server
+
+    index = request(port, "GET", "/")
+    question = request(port, "GET", "/item/q-qqqqq")
+    status, claim = request(port, "GET", "/item/clm-aaaaa")
+
+    assert index[0] == 200 and "Which broker should hold the ETFs?" in index[1]
+    assert question[0] == 200 and "clm-aaaaa" in question[1]
+    assert status == 200
+    assert "<script>alert(1)</script>" not in claim and "&lt;script&gt;" in claim
+    assert 'href="javascript:' not in claim
+
+
+def test_pages_declare_their_own_dark_theme_and_tag_effects(server: tuple[int, str, LedgerDir]) -> None:
+    port, _, _ = server
+
+    _, question = request(port, "GET", "/item/q-qqqqq")
+
+    assert '<meta name="color-scheme" content="light dark">' in question
+    assert '<meta name="darkreader-lock">' in question
+    assert '<span class="mark supports" title="supports">+</span>' in question
+
+
+def test_unknown_page_is_404(server: tuple[int, str, LedgerDir]) -> None:
+    port, _, _ = server
+
+    assert request(port, "GET", "/item/clm-zzzzz")[0] == 404
+
+
+def test_version_changes_when_a_file_changes(server: tuple[int, str, LedgerDir]) -> None:
+    port, _, ledger = server
+    _, before = request(port, "GET", "/__version")
+
+    ledger.write("clm-bbbbb", web_claim())
+
+    assert request(port, "GET", "/__version")[1] != before
+    assert "clm-bbbbb" in request(port, "GET", "/")[1]
+
+
+def test_review_needs_token_and_same_origin(server: tuple[int, str, LedgerDir]) -> None:
+    port, token, ledger = server
+    origin = f"http://127.0.0.1:{port}"
+    state = ledger.root / "state" / "clm-aaaaa.yml"
+
+    assert request(port, "POST", "/review/clm-aaaaa", {"Origin": origin})[0] == 403
+    assert request(port, "POST", "/review/clm-aaaaa", {"Origin": "http://evil.example", "X-Ledger-Token": token})[0] == 403
+    assert request(port, "POST", "/review/clm-aaaaa", {"X-Ledger-Token": token})[0] == 403
+    assert not state.exists()
+
+    assert request(port, "POST", "/review/clm-aaaaa", {"Origin": origin, "X-Ledger-Token": token})[0] == 204
+    assert ledger.assess().is_reviewed("clm-aaaaa")
+    assert "reviewed" in request(port, "GET", "/item/clm-aaaaa")[1]
+
+
+def test_foreign_host_header_is_refused(server: tuple[int, str, LedgerDir]) -> None:
+    port, _, _ = server
+
+    status, _ = request(port, "GET", "/", {"Host": "attacker.example"})
+
+    assert status == 403
+
+
+def test_broken_config_keeps_serving_the_last_good_state(server: tuple[int, str, LedgerDir]) -> None:
+    port, _, ledger = server
+    request(port, "GET", "/")
+
+    ledger.configure("profile = \n")
+    status, body = request(port, "GET", "/")
+
+    assert status == 200 and "Reload failed" in body
+
+
+def test_verify_next_says_when_it_is_cut_short(
+    server: tuple[int, str, LedgerDir], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    port, _, ledger = server
+    monkeypatch.setattr(view, "VERIFY_SHOWN", 1)
+    ledger.write("clm-bbbbb", web_claim(source_type="secondary"))
+    ledger.write("clm-ccccc", web_claim(source_type="secondary"))
+
+    _, index = request(port, "GET", "/")
+
+    assert "showing 1 of 2, most depended-on first" in index
+
+
+def test_claim_page_shows_personal_basis_entries(server: tuple[int, str, LedgerDir]) -> None:
+    port, _, ledger = server
+    ledger.write(
+        "clm-bbbbb",
+        {
+            "title": "Passport",
+            "statement": "I hold a valid passport.",
+            "basis": [
+                {"said": "stated in chat", "said_on": "2026-12-01"},
+                {"test": "opened the passport and read the expiry date", "done_on": "2026-12-02"},
+            ],
+        },
+    )
+
+    status, page = request(port, "GET", "/item/clm-bbbbb")
+
+    assert status == 200
+    assert "stated in chat" in page and "opened the passport and read the expiry date" in page

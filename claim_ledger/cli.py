@@ -1,0 +1,230 @@
+"""The `ledger` command."""
+
+import json
+from datetime import date
+from pathlib import Path
+from typing import Annotated, NoReturn
+
+import typer
+
+from claim_ledger import actions
+from claim_ledger.analysis import option_support
+from claim_ledger.config import (
+    LEDGER_DIR,
+    Config,
+    ConfigError,
+    Profile,
+    config_template,
+    find_root,
+    load_config,
+)
+from claim_ledger.graph import Snapshot
+from claim_ledger.issues import Code, Severity
+from claim_ledger.model import Claim, ItemType, Mode, Question, Source
+from claim_ledger.rules import Assessment, assess
+from claim_ledger.store import create_items, init_ledger, load, mint_ids
+
+app = typer.Typer(no_args_is_help=True, help="A ledger of sources, claims and questions.")
+
+
+def _fail(message: str, code: int = 2) -> NoReturn:
+    typer.echo(f"error: {message}", err=True)
+    raise typer.Exit(code)
+
+
+def _config() -> Config:
+    root = find_root(Path.cwd())
+    if root is None:
+        _fail(f"no {LEDGER_DIR}/ledger.toml here or in a parent directory; run `ledger init`")
+    try:
+        return load_config(root)
+    except ConfigError as error:
+        _fail(str(error))
+
+
+def _open() -> tuple[Config, Snapshot]:
+    config = _config()
+    return config, Snapshot.from_loaded(load(config.root))
+
+
+def _shown(path: Path) -> str:
+    try:
+        return str(path.relative_to(Path.cwd()))
+    except ValueError:
+        return str(path)
+
+
+@app.command()
+def init(profile: Annotated[Profile, typer.Option(help="Built-in profile")] = Profile.WEB) -> None:
+    """Create ledger/ with ledger.toml and empty folders in the current directory."""
+    directory = Path.cwd() / LEDGER_DIR
+    if directory.exists():
+        _fail(f"{_shown(directory)} already exists")
+    init_ledger(directory, config_template(profile))
+    typer.echo(f"created {_shown(directory)} ({profile.value} profile)")
+
+
+@app.command()
+def new(
+    item_type: Annotated[ItemType, typer.Argument(help="What to create")],
+    count: Annotated[int, typer.Option("-n", "--count", min=1)] = 1,
+    mode: Annotated[Mode, typer.Option(help="Question mode")] = Mode.CHOOSE,
+    channel: Annotated[str | None, typer.Option(help="Claim channel; sets the recheck_by default")] = None,
+) -> None:
+    """Create template files with fresh IDs and print their paths."""
+    config = _config()
+    for path in create_items(config, item_type, count, date.today(), mode, channel):
+        typer.echo(_shown(path))
+
+
+@app.command("id")
+def id_(
+    item_type: Annotated[ItemType, typer.Argument(help="Which prefix")],
+    count: Annotated[int, typer.Option("-n", "--count", min=1)] = 1,
+) -> None:
+    """Print fresh IDs, for scripts that write item files themselves."""
+    for item_id in mint_ids(_config().root, item_type, count):
+        typer.echo(item_id)
+
+
+@app.command()
+def check(
+    as_json: Annotated[bool, typer.Option("--json", help="Machine-readable output")] = False,
+    verbose: Annotated[bool, typer.Option("--verbose", "-v", help="Also print info issues")] = False,
+) -> None:
+    """Validate the ledger. Writes nothing; exits 1 on any error."""
+    config, snapshot = _open()
+    report = assess(snapshot, config, date.today()).report
+    unpinned = sum(1 for i in report.issues if i.code is Code.UNPINNED)
+    unreviewed = sum(1 for i in report.issues if i.code is Code.UNREVIEWED)
+    summary = {
+        "errors": report.count(Severity.ERROR),
+        "warnings": report.count(Severity.WARNING),
+        "info": report.count(Severity.INFO),
+        "unpinned": unpinned,
+        "unreviewed": unreviewed,
+        "ignored": report.ignored,
+        "items": len(snapshot.items),
+    }
+    if as_json:
+        typer.echo(json.dumps({"issues": [i.as_json() for i in report.issues], "summary": summary}, indent=2))
+    else:
+        for issue in report.issues:
+            if issue.severity is Severity.INFO and not verbose:
+                continue
+            typer.echo(f"{issue.severity.value.upper():7} {issue.item or '-':9} {issue.code.value}: {issue.message}")
+            if issue.hint:
+                typer.echo(f"{'':17} -> {issue.hint}")
+        typer.echo(
+            f"{summary['items']} items: {summary['errors']} errors, {summary['warnings']} warnings, "
+            f"{summary['info']} info; {unpinned} unpinned citations, {unreviewed} unreviewed items"
+            + (f"; {report.ignored} ignored" if report.ignored else "")
+        )
+    raise typer.Exit(0 if report.ok else 1)
+
+
+def _label(assessment: Assessment, item_id: str) -> str:
+    item = assessment.snapshot.items.get(item_id)
+    return f"{item_id}  {item.title}" if item is not None else f"{item_id}  (missing)"
+
+
+def _show_lines(assessment: Assessment, item_id: str) -> list[str]:
+    snapshot = assessment.snapshot
+    item = snapshot.items[item_id]
+    lines = [f"{item_id}  [{item.type.value}]  {item.title}", f"  file: {item.path}"]
+    lines.append(f"  reviewed: {'yes' if assessment.is_reviewed(item_id) else 'no'}")
+    match item.data:
+        case Claim() as claim:
+            derived = assessment.bases[item_id]
+            basis = derived.kind.value
+            if derived.effective is not derived.kind:
+                basis += f" (as weak as {derived.effective.value})"
+            lines += [
+                f"  statement: {claim.statement}",
+                f"  status: {claim.status.value}   basis: {basis}   recheck_by: {claim.recheck_by or '-'}",
+            ]
+            if claim.superseded_by:
+                lines.append(f"  superseded by: {', '.join(claim.superseded_by)}")
+        case Question() as question:
+            lines.append(f"  question: {question.question}")
+            lines.append(f"  mode: {question.mode.value}   state: {question.state.value}")
+            if question.chosen:
+                lines.append(f"  chosen: {question.chosen} ({question.probability or 'no probability'})")
+            for support in option_support(snapshot, assessment.config, assessment.bases, question):
+                status = f"ruled out by {', '.join(support.ruled_out_by)}" if support.ruled_out_by else "in play"
+                weak = f", weak support: {', '.join(support.weak_support)}" if support.weak_support else ""
+                lines.append(f"    option {support.option}: {status}; {support.supports} supporting{weak}")
+        case Source() as source:
+            lines.append(f"  source_type: {source.source_type.value}   url: {source.url or '-'}")
+    dependencies = assessment.deps.get(item_id, [])
+    if dependencies:
+        lines.append("  depends on:")
+        lines += [f"    [{d.status.value}] {d.reason}" for d in dependencies]
+    cited_by = sorted(snapshot.cited_by.get(item_id, ()))
+    if cited_by:
+        lines.append("  cited by:")
+        lines += [f"    {_label(assessment, c)}" for c in cited_by]
+    upstream = sorted(assessment.affected.get(item_id, ()))
+    if upstream:
+        lines.append(f"  possibly affected: upstream {', '.join(upstream)} flagged")
+    issues = [i for i in assessment.report.for_item(item_id) if i.severity is not Severity.INFO]
+    if issues:
+        lines.append("  issues:")
+        lines += [f"    {i.severity.value}: {i.code.value}: {i.message}" for i in issues]
+    return lines
+
+
+@app.command()
+def show(item_id: Annotated[str, typer.Argument(help="Item ID")]) -> None:
+    """Show an item, what it cites, what cites it, and its flags."""
+    config, snapshot = _open()
+    if item_id not in snapshot.items:
+        _fail(f"no such item: {item_id}")
+    typer.echo("\n".join(_show_lines(assess(snapshot, config, date.today()), item_id)))
+
+
+@app.command()
+def clear(
+    item_ids: Annotated[list[str] | None, typer.Argument(help="Items to clear")] = None,
+    unpinned: Annotated[
+        bool, typer.Option("--unpinned", help="Pin only never-pinned citations (all items if no IDs)")
+    ] = False,
+) -> None:
+    """Accept that what the items cite changed: pin current fingerprints in state/."""
+    config, snapshot = _open()
+    if not item_ids and not unpinned:
+        _fail("give item IDs, or --unpinned")
+    try:
+        if unpinned:
+            changed = actions.clear_unpinned(snapshot, config.root, item_ids or None)
+        else:
+            changed = actions.clear(snapshot, config.root, item_ids or [])
+    except actions.UnknownItemError as error:
+        _fail(str(error))
+    typer.echo(f"cleared {len(changed)} item(s)" + (f": {', '.join(changed)}" if changed else ""))
+
+
+@app.command()
+def review(item_ids: Annotated[list[str], typer.Argument(help="Items to mark reviewed")]) -> None:
+    """Record a sign-off on items as they are now."""
+    config, snapshot = _open()
+    try:
+        actions.review(snapshot, config.root, item_ids, date.today())
+    except actions.UnknownItemError as error:
+        _fail(str(error))
+    typer.echo(f"reviewed {', '.join(item_ids)}")
+
+
+@app.command()
+def view(
+    port: Annotated[int | None, typer.Option(help="Port; default derived from the ledger path")] = None,
+    open_browser: Annotated[bool, typer.Option("--open", help="Open the index in a browser")] = False,
+) -> None:
+    """Serve live pages on 127.0.0.1 with a review button."""
+    from claim_ledger.view import serve
+
+    serve(_config(), port, open_browser)
+
+
+def main() -> None:
+    app()

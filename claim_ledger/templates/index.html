@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "macros.html" import ref %}
+{% block content %}
+<h1>{{ ledger }}</h1>
+<p class="muted">{{ questions|length }} questions, {{ claims|length }} claims, {{ sources|length }} sources</p>
+
+<h2>Questions</h2>
+{% if questions %}
+<table>
+<tr><th>Question</th><th>Mode</th><th>State</th><th>Chosen</th><th>Evidence</th></tr>
+{% for id, q in questions %}
+<tr><td>{{ ref(page, id) }}<br><span class="muted">{{ q.question }}</span></td><td>{{ q.mode.value }}</td><td>{{ q.state.value }}</td>
+<td>{{ q.chosen or '' }}</td><td>{{ q.evidence|length }}</td></tr>
+{% endfor %}
+</table>
+{% else %}<p class="muted">none yet</p>{% endif %}
+
+<h2>Verify next</h2>
+{% if verify %}
+<table><tr><th>Claim</th><th>Why</th><th>Dependents</th></tr>
+{% for c in verify %}<tr><td>{{ ref(page, c.claim) }}</td><td>{{ c.reasons|join('; ') }}</td><td>{{ c.dependents }}</td></tr>{% endfor %}
+</table>
+{% if verify_total > verify|length %}<p class="muted">showing {{ verify|length }} of {{ verify_total }}, most depended-on first</p>{% endif %}
+{% else %}<p class="muted">nothing stale or weak</p>{% endif %}
+
+{% if unused %}
+<h2>Unused claims</h2>
+<ul>{% for id in unused %}<li>{{ ref(page, id) }}</li>{% endfor %}</ul>
+{% endif %}
+
+<h2>Issues</h2>
+{% if problems %}
+<table><tr><th>Severity</th><th>Item</th><th>Code</th><th>Message</th></tr>
+{% for i in problems[:300] %}<tr class="{{ i.severity.value }}"><td>{{ i.severity.value }}</td>
+<td>{% if i.item and page.exists(i.item) %}<a class="id" href="/item/{{ i.item }}">{{ i.item }}</a>{% else %}<span class="id">{{ i.item or '' }}</span>{% endif %}</td>
+<td class="id">{{ i.code.value }}</td><td>{{ i.message }}</td></tr>{% endfor %}
+</table>
+{% if problems|length > 300 %}<p class="muted">{{ problems|length - 300 }} more; run <code>ledger check</code></p>{% endif %}
+{% else %}<p class="muted">none</p>{% endif %}
+
+<details><summary>All claims ({{ claims|length }})</summary>
+<ul>{% for id in claims %}<li>{{ ref(page, id) }}</li>{% endfor %}</ul></details>
+<details><summary>All sources ({{ sources|length }})</summary>
+<ul>{% for id in sources %}<li>{{ ref(page, id) }}</li>{% endfor %}</ul></details>
+{% endblock %}

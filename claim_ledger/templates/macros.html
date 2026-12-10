@@ -1,0 +1,32 @@
+{% macro ref(page, id) -%}
+<a class="id" href="/item/{{ id }}">{{ id }}</a> {{ page.title(id) }}
+{%- if page.status(id) and page.status(id) != 'active' %} <span class="flag">{{ page.status(id) }}</span>{% endif %}
+{%- if page.basis(id) %} <span class="chip{{ ' weak' if page.is_weak(id) }}">{{ page.basis(id) }}</span>{% endif %}
+{%- for f in page.flags(id) %} <span class="flag {{ f }}">{{ f }}</span>{% endfor %}
+{%- if page.affected_by(id) %} <span class="flag stale" title="upstream flagged: {{ page.affected_by(id)|join(', ') }}">possibly affected</span>{% endif %}
+{%- if page.reviewed(id) %} <span class="reviewed" title="{{ page.reviewed(id) }}">✓</span>{% endif %}
+{%- endmacro %}
+
+{% macro effect(page, e) -%}
+<span class="mark {{ e.effect.value }}" title="{{ e.effect.value }}">{{ page.mark(e.effect) }}</span>
+{%- endmacro %}
+
+{% macro review_bar(page, id) -%}
+<p>
+{% if page.reviewed(id) %}<span class="reviewed">✓ {{ page.reviewed(id) }}</span>
+{% else %}<span class="muted">not reviewed</span> <button onclick="markReviewed('{{ id }}')">mark reviewed</button>{% endif %}
+</p>
+{%- endmacro %}
+
+{% macro issue_list(page, id) -%}
+{% set found = page.issues(id) %}
+{% if found %}
+<h2>Issues</h2>
+<ul>{% for severity, code, message in found %}<li class="{{ severity }}">{{ severity }} <span class="id">{{ code }}</span>: {{ message }}</li>{% endfor %}</ul>
+{% endif %}
+{%- endmacro %}
+
+{% macro cited_by_list(page, cited_by) -%}
+<h2>Cited by</h2>
+{% if cited_by %}<ul>{% for c in cited_by %}<li>{{ ref(page, c) }}</li>{% endfor %}</ul>{% else %}<p class="muted">nothing</p>{% endif %}
+{%- endmacro %}

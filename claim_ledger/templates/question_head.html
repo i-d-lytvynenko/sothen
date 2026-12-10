@@ -1,0 +1,10 @@
+{% from "macros.html" import review_bar %}
+<p class="muted id">{{ item_id }} · {{ q.mode.value }} · {{ q.state.value }}</p>
+<h1>{{ q.title }}</h1>
+<p><strong>{{ q.question }}</strong></p>
+{{ review_bar(page, item_id) }}
+{% if q.state.value == 'decided' %}
+<p>Chosen: <strong>{{ q.chosen or '—' }}</strong>{% if q.probability %} · probability {{ q.probability }}{% endif %}
+{% if q.decided_on %} · decided {{ q.decided_on }}{% endif %}{% if q.revisit %} · revisit {{ q.revisit }}{% endif %}</p>
+{% endif %}
+{% if q.scope %}<div class="prose">{{ q.scope }}</div>{% endif %}

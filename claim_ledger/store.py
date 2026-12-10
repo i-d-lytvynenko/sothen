@@ -1,0 +1,350 @@
+"""File I/O. Authored item files are only ever created here, never rewritten (ADR-0003);
+everything written later goes to `state/<id>.yml`."""
+
+import hashlib
+import os
+import secrets
+import tempfile
+from dataclasses import dataclass, field
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+import yaml
+from pydantic import ValidationError
+from pydantic_core import ErrorDetails
+
+from claim_ledger.config import CONFIG_FILE, STATE_DIR, Config, Profile
+from claim_ledger.issues import Code, Issue
+from claim_ledger.model import (
+    BASIS_KEYS,
+    DIRECTORY,
+    ID_ALPHABET,
+    ID_LENGTH,
+    MODEL_OF,
+    PREFIX,
+    ItemState,
+    ItemType,
+    LedgerItem,
+    Mode,
+    item_type_of,
+)
+
+_BaseLoader: type[yaml.SafeLoader] = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+
+class _Loader(_BaseLoader):
+    pass
+
+
+def _construct_mapping(loader: yaml.SafeLoader, node: yaml.MappingNode) -> dict[Any, Any]:
+    loader.flatten_mapping(node)
+    seen: set[Any] = set()
+    for key_node, _ in node.value:
+        key = loader.construct_object(key_node, deep=True)
+        if key in seen:
+            raise yaml.constructor.ConstructorError(
+                None, None, f"duplicate key {key!r}", key_node.start_mark
+            )
+        seen.add(key)
+    return loader.construct_mapping(node, deep=True)
+
+
+_Loader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _construct_mapping)
+
+
+@dataclass
+class Loaded:
+    items: dict[str, LedgerItem] = field(default_factory=dict[str, LedgerItem])
+    states: dict[str, ItemState] = field(default_factory=dict[str, ItemState])
+    issues: list[Issue] = field(default_factory=list[Issue])
+    # IDs whose file exists but failed to load; references to them are not "unknown".
+    broken: set[str] = field(default_factory=set[str])
+
+
+def _read_yaml(path: Path) -> tuple[object, str | None]:
+    try:
+        return yaml.load(path.read_text(encoding="utf-8"), Loader=_Loader), None
+    except (OSError, UnicodeDecodeError, yaml.YAMLError) as error:
+        return None, " ".join(str(error).split())
+
+
+def _error_path(loc: tuple[int | str, ...]) -> str:
+    parts: list[str] = []
+    previous: int | str | None = None
+    for part in loc:
+        if isinstance(part, int):
+            parts.append(f"[{part}]")
+        elif isinstance(previous, int) and part in BASIS_KEYS and parts[:1] == ["basis"]:
+            pass  # union tag inserted by pydantic, not a field
+        else:
+            parts.append(("." if parts else "") + part)
+        previous = part
+    return "".join(parts)
+
+
+def _error_hint(error: ErrorDetails) -> str | None:
+    value = error.get("input")
+    match error["type"]:
+        case "string_type" if value is not None:
+            return "quote the value, e.g. '1.90' or 'no'"
+        case "date_type" | "date_from_datetime_inexact" | "date_from_datetime_parsing":
+            return "write a date as YYYY-MM-DD"
+        case "extra_forbidden":
+            return "unknown field: check the spelling"
+        case "enum" if isinstance(value, bool):
+            return "quote the value"
+        case _:
+            return None
+
+
+def schema_issues(item_id: str, error: ValidationError) -> list[Issue]:
+    issues: list[Issue] = []
+    for detail in error.errors():
+        where = _error_path(detail["loc"])
+        shown = detail.get("input")
+        got = "" if detail["type"] == "missing" else f" (got {shown!r})"
+        if isinstance(shown, dict | list):
+            got = ""
+        issues.append(
+            Issue(
+                Code.SCHEMA,
+                item_id,
+                f"{where or 'file'}: {detail['msg'].removeprefix('Value error, ')}{got}",
+                _error_hint(detail),
+            )
+        )
+    return issues
+
+
+def _load_items(root: Path, item_type: ItemType, loaded: Loaded) -> None:
+    directory = root / DIRECTORY[item_type]
+    if not directory.is_dir():
+        return
+    model = MODEL_OF[item_type]
+    for path in sorted(directory.iterdir()):
+        if path.name.startswith(".") or not path.is_file():
+            continue
+        relative = path.relative_to(root)
+        if path.suffix != ".yml":
+            loaded.issues.append(Issue(Code.STRAY_FILE, None, f"{relative}: not a .yml file"))
+            continue
+        item_id = path.stem
+        if item_type_of(item_id) is not item_type:
+            loaded.issues.append(
+                Issue(
+                    Code.BAD_ID,
+                    None,
+                    f"{relative}: file name is not a {item_type.value} ID",
+                    f"expected {PREFIX[item_type]}- and {ID_LENGTH} characters; mint one with `ledger id {item_type.value}`",
+                )
+            )
+            continue
+        raw, parse_error = _read_yaml(path)
+        if parse_error is not None or not isinstance(raw, dict):
+            loaded.broken.add(item_id)
+            loaded.issues.append(
+                Issue(Code.PARSE_ERROR, item_id, parse_error or "the file is not a YAML mapping")
+            )
+            continue
+        try:
+            data = model.model_validate(raw)
+        except ValidationError as error:
+            loaded.broken.add(item_id)
+            loaded.issues.extend(schema_issues(item_id, error))
+            continue
+        loaded.items[item_id] = LedgerItem(item_id, item_type, relative, data)
+
+
+def _load_states(root: Path, loaded: Loaded) -> None:
+    directory = root / STATE_DIR
+    if not directory.is_dir():
+        return
+    for path in sorted(directory.glob("*.yml")):
+        relative = path.relative_to(root)
+        if item_type_of(path.stem) is None:
+            loaded.issues.append(Issue(Code.BAD_ID, None, f"{relative}: file name is not an item ID"))
+            continue
+        raw, parse_error = _read_yaml(path)
+        if parse_error is not None or not isinstance(raw, dict | None):
+            loaded.issues.append(
+                Issue(Code.PARSE_ERROR, path.stem, f"{relative}: {parse_error or 'not a YAML mapping'}")
+            )
+            continue
+        try:
+            loaded.states[path.stem] = ItemState.model_validate(raw or {})
+        except ValidationError as error:
+            loaded.issues.extend(schema_issues(path.stem, error))
+
+
+def load(root: Path) -> Loaded:
+    loaded = Loaded()
+    for item_type in ItemType:
+        _load_items(root, item_type, loaded)
+    _load_states(root, loaded)
+    return loaded
+
+
+def version(root: Path) -> str:
+    """Changes whenever a ledger file is added, removed or modified."""
+    digest = hashlib.sha256()
+    directories = [root, *(root / d for d in DIRECTORY.values()), root / STATE_DIR]
+    for directory in directories:
+        try:
+            entries = sorted(os.scandir(directory), key=lambda e: e.name)
+        except OSError:
+            continue
+        for entry in entries:
+            if entry.is_file():
+                stat = entry.stat()
+                digest.update(f"{entry.path}\0{stat.st_mtime_ns}\0{stat.st_size}\n".encode())
+    return digest.hexdigest()[:16]
+
+
+# ---- writing ----
+
+
+def _atomic_write(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(
+        "w", encoding="utf-8", dir=path.parent, prefix=".tmp-", suffix=".yml", delete=False
+    ) as handle:
+        handle.write(text)
+        handle.flush()
+        os.fsync(handle.fileno())
+    os.replace(handle.name, path)
+
+
+def _create_exclusive(path: Path, text: str) -> None:
+    """Write a new file atomically; fail if it exists."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(
+        "w", encoding="utf-8", dir=path.parent, prefix=".tmp-", suffix=".yml", delete=False
+    ) as handle:
+        handle.write(text)
+    try:
+        os.link(handle.name, path)
+    finally:
+        os.unlink(handle.name)
+
+
+def state_path(root: Path, item_id: str) -> Path:
+    return root / STATE_DIR / f"{item_id}.yml"
+
+
+def write_state(root: Path, item_id: str, state: ItemState) -> None:
+    path = state_path(root, item_id)
+    if state.is_empty():
+        path.unlink(missing_ok=True)
+        return
+    data = state.model_dump(exclude_none=True, exclude_defaults=True)
+    _atomic_write(path, yaml.safe_dump(data, sort_keys=True, allow_unicode=True))
+
+
+def mint_ids(root: Path, item_type: ItemType, count: int) -> list[str]:
+    directory = root / DIRECTORY[item_type]
+    taken = {p.stem for p in directory.glob("*.yml")} if directory.is_dir() else set[str]()
+    ids: list[str] = []
+    while len(ids) < count:
+        candidate = f"{PREFIX[item_type]}-" + "".join(
+            secrets.choice(ID_ALPHABET) for _ in range(ID_LENGTH)
+        )
+        if candidate not in taken:
+            taken.add(candidate)
+            ids.append(candidate)
+    return ids
+
+
+def template(
+    config: Config, item_type: ItemType, today: date, mode: Mode, channel: str | None
+) -> str:
+    match item_type:
+        case ItemType.SOURCE:
+            return f'''title: ""
+source_type: official
+url: ""
+publisher: ""
+accessed: {today.isoformat()}
+'''
+        case ItemType.CLAIM:
+            duration = config.recheck_after(channel)
+            recheck = duration.after(today).isoformat() if duration else "null"
+            if config.profile is Profile.ML:
+                return f'''title: ""
+statement: ""
+status: active
+components: []
+recheck_by: {recheck}
+basis:
+  - claim: ""
+reasoning: |
+  ""
+'''
+            return f'''title: ""
+statement: ""
+status: active
+recheck_by: {recheck}
+basis:
+  - url: ""
+    publisher: ""
+    source_type: official
+    channel: "{channel or ""}"
+    quote: ""
+    accessed: {today.isoformat()}
+'''
+        case ItemType.QUESTION if mode is Mode.EXPLAIN:
+            return '''title: ""
+question: ""
+mode: explain
+state: open
+options:
+  - id: h1
+    text: ""
+    prior: ""
+    moves_if: ""
+    outcome: open
+evidence: []
+notes: null
+'''
+        case ItemType.QUESTION:
+            return '''title: ""
+question: ""
+mode: choose
+state: open
+options:
+  - id: ""
+criteria:
+  - {id: "", kind: must}
+evidence: []
+open_checks: []
+chosen: null
+probability: null
+decided_on: null
+revisit: null
+scope: null
+'''
+
+
+def create_items(
+    config: Config,
+    item_type: ItemType,
+    count: int,
+    today: date,
+    mode: Mode = Mode.CHOOSE,
+    channel: str | None = None,
+) -> list[Path]:
+    text = template(config, item_type, today, mode, channel)
+    paths: list[Path] = []
+    for item_id in mint_ids(config.root, item_type, count):
+        path = config.root / DIRECTORY[item_type] / f"{item_id}.yml"
+        _create_exclusive(path, text)
+        paths.append(path)
+    return paths
+
+
+def init_ledger(directory: Path, config_text: str) -> Path:
+    directory.mkdir(parents=True)
+    for name in [*DIRECTORY.values(), STATE_DIR]:
+        (directory / name).mkdir()
+    (directory / CONFIG_FILE).write_text(config_text, encoding="utf-8")
+    return directory

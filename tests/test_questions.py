@@ -1,0 +1,202 @@
+from typing import Any
+
+from claim_ledger.issues import Code
+from tests.helpers import LedgerDir, choose_question, web_claim
+
+
+def support(claim_id: str, option: str | None = "alpha", criterion: str | None = "cost") -> dict[str, Any]:
+    return {"claim": claim_id, "option": option, "criterion": criterion, "effect": "supports"}
+
+
+def decided(evidence: list[dict[str, Any]], **extra: Any) -> dict[str, Any]:
+    fields: dict[str, Any] = {
+        "state": "decided",
+        "chosen": "alpha",
+        "decided_on": "2026-12-01",
+        "probability": "75%",
+        "revisit": "2027-06-01",
+    }
+    fields.update(extra)
+    return choose_question(evidence, **fields)
+
+
+def test_evidence_must_name_known_options_and_criteria(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", web_claim())
+    ledger.write("q-qqqqq", choose_question([support("clm-aaaaa", option="gamma"), support("clm-aaaaa", criterion=None)]))
+
+    assert {Code.UNKNOWN_OPTION, Code.UNKNOWN_CRITERION} <= ledger.codes("q-qqqqq")
+
+
+def test_choose_evidence_without_criterion_points_to_holds_if(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", web_claim())
+    ledger.write("q-qqqqq", choose_question([support("clm-aaaaa", criterion=None)]))
+
+    [issue] = [i for i in ledger.assess().report.issues if i.code is Code.UNKNOWN_CRITERION]
+
+    assert "needs a criterion" in issue.message and "None" not in issue.message
+    assert issue.hint is not None and "holds_if" in issue.hint
+
+
+def test_evidence_must_cite_a_claim(ledger: LedgerDir) -> None:
+    ledger.write("src-sssss", {"title": "t", "source_type": "official", "url": "https://x", "publisher": "p"})
+    ledger.write("q-qqqqq", choose_question([support("src-sssss"), support("clm-zzzzz")]))
+
+    messages = [i.message for i in ledger.assess().report.issues if i.code is Code.UNKNOWN_REF]
+
+    assert len(messages) == 2
+
+
+def test_choose_question_rejects_hypothesis_fields_and_needs_criteria(ledger: LedgerDir) -> None:
+    ledger.write("q-qqqqq", choose_question(criteria=[], options=[{"id": "alpha", "prior": "50%"}]))
+
+    assert {Code.NO_CRITERIA, Code.MODE_FIELD} <= ledger.codes("q-qqqqq")
+
+
+def test_duplicate_options_are_errors(ledger: LedgerDir) -> None:
+    ledger.write("q-qqqqq", choose_question(options=[{"id": "alpha"}, {"id": "alpha"}]))
+
+    assert Code.DUPLICATE_OPTION in ledger.codes("q-qqqqq")
+
+
+def test_open_question_must_not_carry_a_choice(ledger: LedgerDir) -> None:
+    ledger.write("q-qqqqq", choose_question(chosen="alpha"))
+
+    assert Code.UNDECIDED_HAS_CHOICE in ledger.codes("q-qqqqq")
+
+
+def test_complete_well_supported_decision_has_no_decision_issues(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", web_claim())
+    ledger.write("q-qqqqq", decided([support("clm-aaaaa")]))
+
+    decision_codes = {
+        Code.DECISION_INCOMPLETE,
+        Code.DECISION_WITHOUT_FORECAST,
+        Code.CHOSEN_WEAK_SUPPORT,
+        Code.CHOSEN_RULED_OUT,
+        Code.REVISIT_DUE,
+    }
+    assert not decision_codes & ledger.codes("q-qqqqq")
+
+
+def test_decision_without_date_or_forecast(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", web_claim())
+    ledger.write("q-qqqqq", decided([support("clm-aaaaa")], decided_on=None, probability=None))
+
+    assert {Code.DECISION_INCOMPLETE, Code.DECISION_WITHOUT_FORECAST} <= ledger.codes("q-qqqqq")
+
+
+def test_choosing_a_ruled_out_option_is_an_error(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", web_claim())
+    ruling = {"claim": "clm-aaaaa", "option": "alpha", "criterion": "eligible", "effect": "rules_out"}
+    ledger.write("q-qqqqq", decided([ruling, support("clm-aaaaa")]))
+
+    assert Code.CHOSEN_RULED_OUT in ledger.codes("q-qqqqq")
+
+
+def test_choice_resting_only_on_weak_claims_is_warned(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", web_claim(source_type="secondary"))
+    ledger.write("q-qqqqq", decided([support("clm-aaaaa")]))
+
+    assert Code.CHOSEN_WEAK_SUPPORT in ledger.codes("q-qqqqq")
+
+
+def test_criterion_level_evidence_does_not_support_the_chosen_option(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", web_claim())
+    ledger.write("q-qqqqq", decided([{"claim": "clm-aaaaa", "option": None, "criterion": "cost", "effect": "supports"}]))
+
+    assert Code.CHOSEN_WEAK_SUPPORT in ledger.codes("q-qqqqq")
+
+
+def test_passed_revisit_date_is_warned(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", web_claim())
+    ledger.write("q-qqqqq", decided([support("clm-aaaaa")], revisit="2026-12-01"))
+
+    assert Code.REVISIT_DUE in ledger.codes("q-qqqqq")
+
+
+def test_decided_explain_question_needs_an_outcome(ledger: LedgerDir) -> None:
+    ledger.write(
+        "q-qqqqq",
+        {"title": "t", "question": "Why?", "mode": "explain", "state": "decided", "options": [{"id": "h1", "text": "x"}]},
+    )
+
+    assert Code.EXPLAIN_UNRESOLVED in ledger.codes("q-qqqqq")
+
+
+def test_hypothesis_needs_text(ledger: LedgerDir) -> None:
+    ledger.write("q-qqqqq", {"title": "t", "question": "Why?", "mode": "explain", "options": [{"id": "h1"}]})
+
+    assert Code.MODE_FIELD in ledger.codes("q-qqqqq")
+
+
+def test_ignore_entries_drop_matching_issues(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", web_claim())
+    assert Code.CLAIM_UNUSED in ledger.codes("clm-aaaaa")
+
+    ledger.configure('profile = "web"\n[[ignore]]\nitem = "clm-aaaaa"\ncode = "claim-unused"\n')
+    report = ledger.assess().report
+
+    assert Code.CLAIM_UNUSED not in {i.code for i in report.issues}
+    assert report.ignored == 1
+
+
+def test_channel_outside_the_vocabulary_is_warned(ledger: LedgerDir) -> None:
+    ledger.configure('profile = "web"\n[vocab]\nchannel = ["terms"]\n')
+    claim = web_claim()
+    claim["basis"][0]["channel"] = "price_list"
+    ledger.write("clm-aaaaa", claim)
+
+    assert Code.UNKNOWN_CHANNEL in ledger.codes("clm-aaaaa")
+
+
+def test_web_claim_without_recheck_date_is_warned(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", web_claim(recheck_by=None))
+
+    assert Code.NO_RECHECK in ledger.codes("clm-aaaaa")
+
+
+def personal_claim(recheck_by: str | None = None) -> dict[str, Any]:
+    claim: dict[str, Any] = {
+        "title": "Personal fact",
+        "statement": "I hold a valid passport.",
+        "basis": [{"said": "stated in chat", "said_on": "2026-03-01"}, {"test": "checked it", "done_on": "2026-05-31"}],
+    }
+    if recheck_by is not None:
+        claim["recheck_by"] = recheck_by
+    return claim
+
+
+def test_personal_claim_without_recheck_date_gets_the_configured_default_as_hint(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", personal_claim())
+
+    [issue] = [i for i in ledger.assess().report.issues if i.code is Code.NO_RECHECK]
+    assert issue.hint is not None and "2027-05-31" in issue.hint
+
+
+def test_personal_claim_with_recheck_date_is_not_warned(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", personal_claim(recheck_by="2027-03-01"))
+
+    assert Code.NO_RECHECK not in ledger.codes("clm-aaaaa")
+
+
+def test_personal_claim_needs_no_recheck_date_without_a_personal_default(ledger: LedgerDir) -> None:
+    ledger.configure('profile = "web"\n[recheck]\ndefault = "6 months"\n')
+    ledger.write("clm-aaaaa", personal_claim())
+
+    assert Code.NO_RECHECK not in ledger.codes("clm-aaaaa")
+
+
+def test_ml_profile_requires_components(ledger: LedgerDir) -> None:
+    ledger.configure('profile = "ml"\n')
+    ledger.write("clm-aaaaa", {"title": "t", "statement": "s", "basis": [{"run": "r1"}]})
+    ledger.write("clm-bbbbb", {"title": "t", "statement": "s", "basis": [{"run": "r1"}], "components": ["model"]})
+
+    assert Code.REQUIRED_FIELD in ledger.codes("clm-aaaaa")
+    assert Code.REQUIRED_FIELD not in ledger.codes("clm-bbbbb")
+
+
+def test_url_inline_in_many_claims_suggests_a_source_item(ledger: LedgerDir) -> None:
+    for item_id in ("clm-aaaaa", "clm-bbbbb", "clm-ccccc"):
+        ledger.write(item_id, web_claim())
+
+    assert Code.REPEATED_URL in ledger.codes()

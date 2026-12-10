@@ -1,0 +1,430 @@
+"""Validation rules. `check`, `show` and the viewer all go through `assess`, so they agree."""
+
+from collections.abc import Iterator
+from dataclasses import dataclass
+from datetime import date
+
+from claim_ledger.analysis import (
+    DerivedBasis,
+    claim_cycles,
+    derive_bases,
+    option_support,
+    possibly_affected,
+    ruled_out,
+)
+from claim_ledger.config import PERSONAL_RECHECK, Config
+from claim_ledger.deps import DepKind, DepResult, DepStatus, evaluate_all, flagged
+from claim_ledger.graph import Snapshot
+from claim_ledger.issues import Code, Issue, Severity
+from claim_ledger.model import (
+    Basis,
+    Claim,
+    ClaimStatus,
+    CriterionKind,
+    Effect,
+    ItemType,
+    LedgerItem,
+    Mode,
+    Outcome,
+    SaidBasis,
+    TestedBasis,
+    Question,
+    QuestionState,
+    Source,
+    SourceType,
+    UrlBasis,
+    item_type_of,
+)
+
+LONG_STATEMENT = 300
+REPEATED_URL_MIN = 3
+
+_DEP_CODE: dict[tuple[DepKind, DepStatus], Code] = {
+    (DepKind.EXPIRY, DepStatus.STALE): Code.STALE,
+    (DepKind.CITES, DepStatus.INVALID): Code.CITES_INVALID,
+    (DepKind.CITES, DepStatus.SUSPECT): Code.CITES_CHANGED,
+    (DepKind.CITES, DepStatus.STALE): Code.CITES_STALE,
+    (DepKind.CITES, DepStatus.UNPINNED): Code.UNPINNED,
+}
+_SEVERITY_ORDER = {Severity.ERROR: 0, Severity.WARNING: 1, Severity.INFO: 2}
+
+
+@dataclass(frozen=True)
+class Report:
+    issues: list[Issue]
+    ignored: int
+
+    def count(self, severity: Severity) -> int:
+        return sum(1 for issue in self.issues if issue.severity is severity)
+
+    @property
+    def ok(self) -> bool:
+        return self.count(Severity.ERROR) == 0
+
+    def for_item(self, item_id: str) -> list[Issue]:
+        return [issue for issue in self.issues if issue.item == item_id]
+
+
+@dataclass(frozen=True)
+class Assessment:
+    snapshot: Snapshot
+    config: Config
+    today: date
+    bases: dict[str, DerivedBasis]
+    deps: dict[str, list[DepResult]]
+    flagged: set[str]
+    affected: dict[str, set[str]]
+    report: Report
+
+    def is_reviewed(self, item_id: str) -> bool:
+        state = self.snapshot.states.get(item_id)
+        return (
+            state is not None
+            and state.reviewed is not None
+            and state.reviewed.fingerprint == self.snapshot.fingerprints.get(item_id)
+        )
+
+
+def assess(snapshot: Snapshot, config: Config, today: date) -> Assessment:
+    bases = derive_bases(snapshot)
+    deps = evaluate_all(snapshot, today)
+    flagged_ids = flagged(deps)
+    issues = list(snapshot.load_issues)
+    issues.extend(_reference_issues(snapshot))
+    issues.extend(_dependency_issues(snapshot, deps))
+    issues.extend(_state_issues(snapshot))
+    issues.extend(
+        Issue(Code.CYCLE, cycle[0], f"claims cite each other in a loop: {' -> '.join(cycle)}")
+        for cycle in claim_cycles(snapshot)
+    )
+    for item in snapshot.items.values():
+        issues.extend(_required_fields(config, item))
+        match item.data:
+            case Claim() as claim:
+                issues.extend(_claim_issues(snapshot, config, bases, item.id, claim))
+            case Source() as source:
+                issues.extend(_source_issues(snapshot, config, item.id, source))
+            case Question() as question:
+                issues.extend(_question_issues(snapshot, config, bases, today, item.id, question))
+    issues.extend(_repeated_urls(snapshot))
+    issues.extend(_review_issues(snapshot))
+    kept = [i for i in issues if not any(i.item == g.item and i.code is g.code for g in config.ignores)]
+    kept.sort(key=lambda i: (_SEVERITY_ORDER[i.severity], i.item or "", i.code.value, i.message))
+    return Assessment(
+        snapshot=snapshot,
+        config=config,
+        today=today,
+        bases=bases,
+        deps=deps,
+        flagged=flagged_ids,
+        affected=possibly_affected(snapshot, flagged_ids),
+        report=Report(kept, len(issues) - len(kept)),
+    )
+
+
+def _is_live(item: LedgerItem) -> bool:
+    """Dead items (superseded or refuted claims, withdrawn questions) raise no dependency flags."""
+    match item.data:
+        case Claim() as claim:
+            return claim.status is ClaimStatus.ACTIVE
+        case Question() as question:
+            return question.state is not QuestionState.WITHDRAWN
+        case Source():
+            return True
+
+
+def _reference_issues(snapshot: Snapshot) -> Iterator[Issue]:
+    for item_id, found in snapshot.cites.items():
+        for citation in found:
+            yield from _check_ref(snapshot, item_id, citation.target, citation.expected, citation.field)
+        claim = snapshot.claim(item_id)
+        if claim is not None:
+            for target in claim.superseded_by:
+                yield from _check_ref(snapshot, item_id, target, ItemType.CLAIM, "superseded_by")
+
+
+def _check_ref(
+    snapshot: Snapshot, item_id: str, target: str, expected: ItemType, where: str
+) -> Iterator[Issue]:
+    if item_type_of(target) is not expected:
+        yield Issue(Code.UNKNOWN_REF, item_id, f"{where}: {target!r} is not a {expected.value} ID")
+    elif target not in snapshot.items and target not in snapshot.broken:
+        yield Issue(Code.UNKNOWN_REF, item_id, f"{where}: no {expected.value} {target}")
+
+
+def _dependency_issues(snapshot: Snapshot, deps: dict[str, list[DepResult]]) -> Iterator[Issue]:
+    for item_id, results in deps.items():
+        if not _is_live(snapshot.items[item_id]):
+            continue
+        for result in results:
+            code = _DEP_CODE.get((result.kind, result.status))
+            if code is None:
+                continue
+            hint: str | None = None
+            match code:
+                case Code.CITES_CHANGED:
+                    hint = f"check that {item_id} still holds, then `ledger clear {item_id}`"
+                case Code.CITES_INVALID:
+                    hint = "cite the replacement claim instead"
+                case Code.UNPINNED:
+                    hint = f"`ledger clear {item_id}` (or `ledger clear --unpinned`)"
+                case Code.STALE:
+                    hint = "re-verify the basis and move recheck_by forward"
+                case _:
+                    pass
+            yield Issue(code, item_id, result.reason, hint)
+
+
+def _state_issues(snapshot: Snapshot) -> Iterator[Issue]:
+    for item_id, state in snapshot.states.items():
+        if item_id not in snapshot.items:
+            if item_id not in snapshot.broken:
+                yield Issue(Code.ORPHAN_STATE, item_id, f"state/{item_id}.yml has no item", "delete the state file")
+            continue
+        cited = set(snapshot.targets(item_id))
+        for target in sorted(set(state.accepted) - cited):
+            yield Issue(
+                Code.STALE_ACCEPT,
+                item_id,
+                f"state pins {target}, which {item_id} no longer cites",
+                f"`ledger clear {item_id}`",
+            )
+
+
+def _required_fields(config: Config, item: LedgerItem) -> Iterator[Issue]:
+    for name in config.required.get(item.type, ()):
+        value: object = getattr(item.data, name, None)
+        if value is None or value == [] or value == "":
+            yield Issue(Code.REQUIRED_FIELD, item.id, f"{name} is required by the {config.profile.value} profile")
+
+
+def _unknown_channel(config: Config, item_id: str, where: str, channel: str | None) -> Iterator[Issue]:
+    if channel and config.channels and channel not in config.channels:
+        yield Issue(
+            Code.UNKNOWN_CHANNEL,
+            item_id,
+            f"{where}channel {channel!r} is not in the ledger's vocabulary",
+            "use a [vocab] channel value from ledger.toml, or add it there",
+        )
+
+
+def _missing_recheck(config: Config, item_id: str, claim: Claim, kind: Basis) -> Iterator[Issue]:
+    if kind in (Basis.OFFICIAL, Basis.SECONDARY):
+        yield Issue(Code.NO_RECHECK, item_id, "web-sourced claim without recheck_by")
+    elif kind is Basis.PERSONAL and (duration := config.personal_recheck) is not None:
+        latest = max(
+            e.said_on if isinstance(e, SaidBasis) else e.done_on
+            for e in claim.basis
+            if isinstance(e, SaidBasis | TestedBasis)
+        )
+        yield Issue(
+            Code.NO_RECHECK,
+            item_id,
+            "personal claim without recheck_by",
+            f"set recheck_by: {duration.after(latest).isoformat()} ([recheck] {PERSONAL_RECHECK} after {latest})",
+        )
+
+
+def _claim_issues(
+    snapshot: Snapshot, config: Config, bases: dict[str, DerivedBasis], item_id: str, claim: Claim
+) -> Iterator[Issue]:
+    if claim.status is ClaimStatus.SUPERSEDED and not claim.superseded_by:
+        yield Issue(Code.SUPERSEDED_WITHOUT_SUCCESSOR, item_id, "superseded claim without superseded_by")
+    if claim.status is not ClaimStatus.SUPERSEDED and claim.superseded_by:
+        yield Issue(Code.SUCCESSOR_ON_ACTIVE, item_id, f"superseded_by is set but status is {claim.status.value}")
+    for index, entry in enumerate(claim.basis):
+        if isinstance(entry, UrlBasis):
+            yield from _unknown_channel(config, item_id, f"basis[{index}]: ", entry.channel)
+    if claim.status is not ClaimStatus.ACTIVE:
+        return
+    derived = bases.get(item_id)
+    if claim.recheck_by is None and derived is not None:
+        yield from _missing_recheck(config, item_id, claim, derived.kind)
+    if len(claim.statement) > LONG_STATEMENT:
+        yield Issue(
+            Code.LONG_STATEMENT,
+            item_id,
+            f"statement is {len(claim.statement)} characters (limit {LONG_STATEMENT})",
+            "keep the statement to one sentence; move explanation to `reasoning`",
+        )
+    if not snapshot.cited_by.get(item_id):
+        yield Issue(Code.CLAIM_UNUSED, item_id, "no question or claim cites this claim")
+
+
+def _source_issues(snapshot: Snapshot, config: Config, item_id: str, source: Source) -> Iterator[Issue]:
+    if source.source_type in (SourceType.OFFICIAL, SourceType.SECONDARY):
+        if not (source.url or source.local_copy):
+            yield Issue(Code.SOURCE_INCOMPLETE, item_id, f"{source.source_type.value} source without url or local_copy")
+        if not source.publisher:
+            yield Issue(Code.SOURCE_INCOMPLETE, item_id, f"{source.source_type.value} source without publisher")
+    yield from _unknown_channel(config, item_id, "", source.channel)
+    if not snapshot.cited_by.get(item_id):
+        yield Issue(Code.SOURCE_UNUSED, item_id, "no claim cites this source")
+
+
+def _duplicates(ids: list[str]) -> list[str]:
+    seen: set[str] = set()
+    return sorted({i for i in ids if i in seen or seen.add(i)})
+
+
+def _question_issues(
+    snapshot: Snapshot,
+    config: Config,
+    bases: dict[str, DerivedBasis],
+    today: date,
+    item_id: str,
+    question: Question,
+) -> Iterator[Issue]:
+    option_ids = [o.id for o in question.options]
+    kinds = {c.id: c.kind for c in question.criteria}
+    choose = question.mode is Mode.CHOOSE
+
+    if not option_ids:
+        yield Issue(Code.NO_OPTIONS, item_id, "options must be a non-empty list")
+    for duplicate in _duplicates(option_ids):
+        yield Issue(Code.DUPLICATE_OPTION, item_id, f"option {duplicate} appears twice")
+    for duplicate in _duplicates([c.id for c in question.criteria]):
+        yield Issue(Code.DUPLICATE_CRITERION, item_id, f"criterion {duplicate} appears twice")
+    if choose and not question.criteria:
+        yield Issue(Code.NO_CRITERIA, item_id, "a choose question needs criteria")
+    for option in question.options:
+        if choose:
+            extra = [n for n in ("prior", "moves_if", "outcome") if getattr(option, n) is not None]
+            if extra:
+                yield Issue(
+                    Code.MODE_FIELD, item_id, f"option {option.id}: {', '.join(extra)} belong to explain mode"
+                )
+        elif not option.text:
+            yield Issue(Code.MODE_FIELD, item_id, f"hypothesis {option.id} needs text")
+
+    for index, evidence in enumerate(question.evidence):
+        where = f"evidence[{index}] ({evidence.claim})"
+        if evidence.option is not None and evidence.option not in option_ids:
+            yield Issue(Code.UNKNOWN_OPTION, item_id, f"{where}: unknown option {evidence.option}")
+        if choose and evidence.criterion is None:
+            yield Issue(
+                Code.UNKNOWN_CRITERION,
+                item_id,
+                f"{where}: evidence in a choose question needs a criterion",
+                "for a fact the whole choice rests on, list the claim in holds_if or breaks_if",
+            )
+        elif evidence.criterion is not None and evidence.criterion not in kinds:
+            yield Issue(Code.UNKNOWN_CRITERION, item_id, f"{where}: unknown criterion {evidence.criterion}")
+        if evidence.effect is not Effect.RULES_OUT:
+            continue
+        if evidence.option is None:
+            yield Issue(Code.RULES_OUT_NEEDS_OPTION, item_id, f"{where}: rules_out needs an option")
+            continue
+        if choose and kinds.get(evidence.criterion or "") is not CriterionKind.MUST:
+            yield Issue(
+                Code.RULES_OUT_NEEDS_MUST,
+                item_id,
+                f"{where}: rules_out is only allowed on a must criterion",
+                "use effect: against for consider criteria",
+            )
+            continue
+        derived = bases.get(evidence.claim)
+        claim = snapshot.claim(evidence.claim)
+        if derived is not None and claim is not None and claim.status is ClaimStatus.ACTIVE:
+            if derived.effective not in config.can_rule_out:
+                yield Issue(
+                    Code.WEAK_RULES_OUT,
+                    item_id,
+                    f"{where}: basis {derived.effective.value} cannot rule out {evidence.option}",
+                    f"allowed: {', '.join(sorted(b.value for b in config.can_rule_out))}",
+                )
+
+    for check in question.open_checks:
+        if check.option is not None and check.option not in option_ids:
+            yield Issue(Code.UNKNOWN_OPTION, item_id, f"open check: unknown option {check.option}")
+        if check.criterion is not None and check.criterion not in kinds:
+            yield Issue(Code.UNKNOWN_CRITERION, item_id, f"open check: unknown criterion {check.criterion}")
+
+    for target in question.breaks_if:
+        derived = bases.get(target)
+        if derived is not None and derived.effective in config.weak:
+            yield Issue(Code.BREAKS_IF_WEAK, item_id, f"breaks_if {target} rests on a {derived.effective.value} basis")
+
+    if question.state is QuestionState.DECIDED:
+        yield from _decided_issues(snapshot, config, bases, today, item_id, question, option_ids)
+    else:
+        present = [n for n in ("chosen", "probability", "decided_on") if getattr(question, n) is not None]
+        if present:
+            yield Issue(
+                Code.UNDECIDED_HAS_CHOICE,
+                item_id,
+                f"{question.state.value} question has {', '.join(present)}",
+                "set state: decided, or clear these fields",
+            )
+        if question.state is QuestionState.OPEN and not question.evidence:
+            yield Issue(Code.NO_EVIDENCE, item_id, "no evidence yet")
+
+
+def _decided_issues(
+    snapshot: Snapshot,
+    config: Config,
+    bases: dict[str, DerivedBasis],
+    today: date,
+    item_id: str,
+    question: Question,
+    option_ids: list[str],
+) -> Iterator[Issue]:
+    if question.chosen is not None and question.chosen not in option_ids:
+        yield Issue(Code.UNKNOWN_OPTION, item_id, f"chosen option {question.chosen} is not in options")
+    if question.revisit is not None and question.revisit < today:
+        yield Issue(Code.REVISIT_DUE, item_id, f"revisit date {question.revisit} has passed")
+    if question.mode is Mode.EXPLAIN:
+        if all(o.outcome in (None, Outcome.OPEN) for o in question.options):
+            yield Issue(Code.EXPLAIN_UNRESOLVED, item_id, "decided, but every hypothesis outcome is open")
+        return
+    missing = [n for n in ("chosen", "decided_on") if getattr(question, n) is None]
+    if missing:
+        yield Issue(Code.DECISION_INCOMPLETE, item_id, f"decided question without {', '.join(missing)}")
+    unforecast = [n for n in ("probability", "revisit") if getattr(question, n) is None]
+    if unforecast:
+        yield Issue(Code.DECISION_WITHOUT_FORECAST, item_id, f"decided question without {', '.join(unforecast)}")
+    if question.open_checks:
+        yield Issue(Code.DECIDED_OPEN_CHECKS, item_id, f"decided with {len(question.open_checks)} open checks left")
+    if question.chosen is None or question.chosen not in option_ids:
+        return
+    eliminated = ruled_out(snapshot, config, bases, question)
+    if question.chosen in eliminated:
+        yield Issue(
+            Code.CHOSEN_RULED_OUT,
+            item_id,
+            f"chosen option {question.chosen} is ruled out by {', '.join(eliminated[question.chosen])}",
+        )
+    support = next(s for s in option_support(snapshot, config, bases, question) if s.option == question.chosen)
+    if support.supports == 0:
+        yield Issue(Code.CHOSEN_WEAK_SUPPORT, item_id, f"chosen option {question.chosen} has no supporting evidence")
+    elif len(support.weak_support) == support.supports:
+        yield Issue(
+            Code.CHOSEN_WEAK_SUPPORT,
+            item_id,
+            f"all support for chosen option {question.chosen} is weak: {', '.join(support.weak_support)}",
+        )
+
+
+def _repeated_urls(snapshot: Snapshot) -> Iterator[Issue]:
+    users: dict[str, list[str]] = {}
+    for item_id, item in snapshot.items.items():
+        if isinstance(item.data, Claim):
+            for url in dict.fromkeys(e.url.strip() for e in item.data.basis if isinstance(e, UrlBasis)):
+                users.setdefault(url, []).append(item_id)
+    for url, claim_ids in sorted(users.items()):
+        if len(claim_ids) >= REPEATED_URL_MIN:
+            yield Issue(
+                Code.REPEATED_URL,
+                None,
+                f"{url} is inline in {len(claim_ids)} claims: {', '.join(claim_ids)}",
+                "consider a source item (`ledger new source`) cited with `source:`",
+            )
+
+
+def _review_issues(snapshot: Snapshot) -> Iterator[Issue]:
+    for item_id in snapshot.items:
+        state = snapshot.states.get(item_id)
+        if state is None or state.reviewed is None:
+            yield Issue(Code.UNREVIEWED, item_id, "never reviewed")
+        elif state.reviewed.fingerprint != snapshot.fingerprints[item_id]:
+            yield Issue(Code.UNREVIEWED, item_id, f"changed since its review on {state.reviewed.date}")

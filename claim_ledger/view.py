@@ -1,0 +1,389 @@
+"""Live viewer (ADR-0010): renders on request from a cached assessment that is rebuilt when any
+ledger file changes. Binds 127.0.0.1; `POST /review/<id>` needs the per-server token and a
+matching Origin."""
+
+import hashlib
+import hmac
+import secrets
+import shutil
+import subprocess
+import threading
+import webbrowser
+from dataclasses import dataclass, field
+from datetime import date
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import cast
+from urllib.parse import unquote
+
+from jinja2 import Environment, PackageLoader, select_autoescape
+
+from claim_ledger import actions
+from claim_ledger.analysis import option_support, ruled_out, verify_next
+from claim_ledger.config import Config, ConfigError, load_config
+from claim_ledger.graph import Snapshot
+from claim_ledger.issues import Code, Severity
+from claim_ledger.model import (
+    Claim,
+    ClaimBasis,
+    Effect,
+    ItemType,
+    Mode,
+    Question,
+    Source,
+    item_type_of,
+)
+from claim_ledger.rules import Assessment, assess
+from claim_ledger.store import load, version
+
+PORT_BASE = 8100
+PORT_SPAN = 800
+PORT_TRIES = 50
+
+VERIFY_SHOWN = 25
+_EFFECT_MARK = {Effect.SUPPORTS: "+", Effect.AGAINST: "−", Effect.RULES_OUT: "✗"}
+
+
+def derived_port(root: Path) -> int:
+    """Stable per ledger path, so bookmarks survive restarts."""
+    digest = hashlib.sha256(str(root.resolve()).encode()).hexdigest()
+    return PORT_BASE + int(digest[:8], 16) % PORT_SPAN
+
+
+def _safe_url(url: str) -> str:
+    """The URL if it is http(s), else "": autoescaping does not stop `javascript:` links."""
+    stripped = url.strip()
+    return stripped if stripped.startswith(("https://", "http://")) else ""
+
+
+def _git_committers(root: Path) -> dict[str, str]:
+    """Item ID -> author of the last commit touching its state file."""
+    git = shutil.which("git")
+    if git is None:
+        return {}
+    try:
+        result = subprocess.run(
+            [git, "-C", str(root), "log", "--format=%x00%an", "--name-only", "--relative", "--", "state/"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return {}
+    if result.returncode != 0:
+        return {}
+    committers: dict[str, str] = {}
+    author = ""
+    for line in result.stdout.splitlines():
+        if line.startswith("\0"):
+            author = line[1:]
+        elif line.strip():
+            committers.setdefault(Path(line.strip()).stem, author)
+    return committers
+
+
+@dataclass
+class Page:
+    """What templates call to describe any item."""
+
+    assessment: Assessment
+    committers: dict[str, str]
+
+    @property
+    def snapshot(self) -> Snapshot:
+        return self.assessment.snapshot
+
+    def title(self, item_id: str) -> str:
+        item = self.snapshot.items.get(item_id)
+        return item.title if item is not None else "(missing)"
+
+    def exists(self, item_id: str) -> bool:
+        return item_id in self.snapshot.items
+
+    def basis(self, item_id: str) -> str:
+        derived = self.assessment.bases.get(item_id)
+        if derived is None:
+            return ""
+        if derived.kind is not derived.effective:
+            return f"{derived.kind.value}→{derived.effective.value}"
+        return derived.kind.value
+
+    def is_weak(self, item_id: str) -> bool:
+        derived = self.assessment.bases.get(item_id)
+        return derived is not None and derived.effective in self.assessment.config.weak
+
+    def status(self, item_id: str) -> str:
+        claim = self.snapshot.claim(item_id)
+        return claim.status.value if claim is not None else ""
+
+    def flags(self, item_id: str) -> list[str]:
+        """Dependency statuses that need attention, deduplicated."""
+        found = [r.status.value for r in self.assessment.deps.get(item_id, []) if r.status.value != "ok"]
+        return list(dict.fromkeys(found))
+
+    def affected_by(self, item_id: str) -> list[str]:
+        return sorted(self.assessment.affected.get(item_id, ()))
+
+    def reviewed(self, item_id: str) -> str | None:
+        if not self.assessment.is_reviewed(item_id):
+            return None
+        state = self.snapshot.states[item_id]
+        assert state.reviewed is not None
+        who = self.committers.get(item_id)
+        return f"reviewed {state.reviewed.date}" + (f" by {who}" if who else "")
+
+    def issues(self, item_id: str) -> list[tuple[str, str, str]]:
+        return [
+            (i.severity.value, i.code.value, i.message)
+            for i in self.assessment.report.for_item(item_id)
+            if i.severity is not Severity.INFO
+        ]
+
+    def mark(self, effect: Effect) -> str:
+        return _EFFECT_MARK[effect]
+
+    def basis_children(self, item_id: str) -> list[str]:
+        claim = self.snapshot.claim(item_id)
+        if claim is None:
+            return []
+        return [e.claim for e in claim.basis if isinstance(e, ClaimBasis)]
+
+
+def _environment() -> Environment:
+    environment = Environment(
+        loader=PackageLoader("claim_ledger", "templates"),
+        autoescape=select_autoescape(["html"]),
+        trim_blocks=True,
+        lstrip_blocks=True,
+    )
+    environment.filters["safe_url"] = _safe_url
+    return environment
+
+
+@dataclass
+class Site:
+    root: Path
+    token: str = field(default_factory=lambda: secrets.token_urlsafe(24))
+    port: int = 0
+    _lock: threading.Lock = field(default_factory=threading.Lock)
+    _key: tuple[str, date] | None = None
+    _assessment: Assessment | None = None
+    _committers: dict[str, str] | None = None
+    _error: str | None = None
+    _environment: Environment = field(default_factory=_environment)
+
+    def current(self) -> tuple[Assessment | None, str, str | None]:
+        """The assessment for the files as they are now, the version, and a config error if
+        the last reload failed (the last good assessment is kept)."""
+        key = (version(self.root), date.today())
+        with self._lock:
+            if key != self._key:
+                try:
+                    config = load_config(self.root)
+                    self._assessment = assess(Snapshot.from_loaded(load(self.root)), config, key[1])
+                    self._error = None
+                except ConfigError as error:
+                    self._error = str(error)
+                self._key = key
+                self._committers = None
+            return self._assessment, key[0], self._error
+
+    def committers(self) -> dict[str, str]:
+        with self._lock:
+            if self._committers is None:
+                self._committers = _git_committers(self.root)
+            return self._committers
+
+    def _render(self, template: str, assessment: Assessment | None, current: str, error: str | None, **context: object) -> str:
+        page = Page(assessment, self.committers()) if assessment is not None else None
+        counts = (
+            {s.value: assessment.report.count(s) for s in Severity} if assessment is not None else {}
+        )
+        return self._environment.get_template(template).render(
+            page=page,
+            version=current,
+            token=self.token,
+            error=error,
+            counts=counts,
+            ledger=self.root.resolve().parent.name,
+            **context,
+        )
+
+    def get(self, path: str) -> tuple[HTTPStatus, str, str]:
+        assessment, current, error = self.current()
+        if path == "/__version":
+            return HTTPStatus.OK, "text/plain; charset=utf-8", current
+        if assessment is None:
+            return HTTPStatus.SERVICE_UNAVAILABLE, "text/html; charset=utf-8", self._render(
+                "error.html", None, current, error, message="the ledger could not be loaded"
+            )
+        if path == "/":
+            return HTTPStatus.OK, "text/html; charset=utf-8", self._index(assessment, current, error)
+        if path.startswith("/item/"):
+            item_id = unquote(path.removeprefix("/item/"))
+            if item_id in assessment.snapshot.items:
+                return HTTPStatus.OK, "text/html; charset=utf-8", self._item(assessment, current, error, item_id)
+        return HTTPStatus.NOT_FOUND, "text/html; charset=utf-8", self._render(
+            "error.html", assessment, current, error, message=f"not found: {path}"
+        )
+
+    def _index(self, assessment: Assessment, current: str, error: str | None) -> str:
+        snapshot = assessment.snapshot
+        questions = [
+            (item_id, item.data)
+            for item_id, item in sorted(snapshot.items.items())
+            if isinstance(item.data, Question)
+        ]
+        by_type = {t: sorted(i for i, item in snapshot.items.items() if item.type is t) for t in ItemType}
+        unused = [i.item for i in assessment.report.issues if i.code is Code.CLAIM_UNUSED and i.item]
+        candidates = verify_next(snapshot, assessment.config, assessment.bases, assessment.deps, assessment.today)
+        problems = [i for i in assessment.report.issues if i.severity is not Severity.INFO]
+        return self._render(
+            "index.html",
+            assessment,
+            current,
+            error,
+            questions=questions,
+            claims=by_type[ItemType.CLAIM],
+            sources=by_type[ItemType.SOURCE],
+            unused=unused,
+            verify=candidates[:VERIFY_SHOWN],
+            verify_total=len(candidates),
+            problems=problems,
+        )
+
+    def _item(self, assessment: Assessment, current: str, error: str | None, item_id: str) -> str:
+        snapshot = assessment.snapshot
+        item = snapshot.items[item_id]
+        cited_by = sorted(snapshot.cited_by.get(item_id, ()))
+        common = {"item_id": item_id, "item": item, "cited_by": cited_by}
+        match item.data:
+            case Question() as question:
+                support = {
+                    s.option: s for s in option_support(snapshot, assessment.config, assessment.bases, question)
+                }
+                eliminated = ruled_out(snapshot, assessment.config, assessment.bases, question)
+                template = "choose.html" if question.mode is Mode.CHOOSE else "explain.html"
+                return self._render(
+                    template,
+                    assessment,
+                    current,
+                    error,
+                    q=question,
+                    support=support,
+                    eliminated=eliminated,
+                    has_general=any(e.option is None for e in question.evidence),
+                    **common,
+                )
+            case Claim() as claim:
+                return self._render(
+                    "claim.html",
+                    assessment,
+                    current,
+                    error,
+                    claim=claim,
+                    deps=assessment.deps.get(item_id, []),
+                    **common,
+                )
+            case Source() as source:
+                return self._render("source.html", assessment, current, error, source=source, **common)
+
+    def allowed_hosts(self) -> set[str]:
+        return {f"127.0.0.1:{self.port}", f"localhost:{self.port}"}
+
+    def review(self, item_id: str, token: str | None, origin: str | None) -> HTTPStatus:
+        if token is None or not hmac.compare_digest(token, self.token):
+            return HTTPStatus.FORBIDDEN
+        if origin is None or origin.removeprefix("http://") not in self.allowed_hosts():
+            return HTTPStatus.FORBIDDEN
+        if item_type_of(item_id) is None:
+            return HTTPStatus.NOT_FOUND
+        assessment, _, _ = self.current()
+        if assessment is None:
+            return HTTPStatus.SERVICE_UNAVAILABLE
+        try:
+            actions.review(assessment.snapshot, self.root, [item_id], date.today())
+        except actions.UnknownItemError:
+            return HTTPStatus.NOT_FOUND
+        return HTTPStatus.NO_CONTENT
+
+
+class _Server(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def __init__(self, root: Path, port: int) -> None:
+        super().__init__(("127.0.0.1", port), _Handler)
+        self.site = Site(root, port=self.server_address[1])
+
+
+class _Handler(BaseHTTPRequestHandler):
+    def _site(self) -> Site:
+        return cast(_Server, self.server).site
+
+    def _host_ok(self) -> bool:
+        # Blocks DNS-rebinding pages from reading the ledger.
+        return self.headers.get("Host", "") in self._site().allowed_hosts()
+
+    def _send(self, status: HTTPStatus, content_type: str, body: str) -> None:
+        data = body.encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self) -> None:
+        if not self._host_ok():
+            self._send(HTTPStatus.FORBIDDEN, "text/plain", "forbidden host")
+            return
+        self._send(*self._site().get(self.path.split("?", 1)[0]))
+
+    def do_POST(self) -> None:
+        path = self.path.split("?", 1)[0]
+        if not self._host_ok() or not path.startswith("/review/"):
+            self._send(HTTPStatus.FORBIDDEN, "text/plain", "forbidden")
+            return
+        status = self._site().review(
+            unquote(path.removeprefix("/review/")),
+            self.headers.get("X-Ledger-Token"),
+            self.headers.get("Origin"),
+        )
+        self.send_response(status)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def log_message(self, format: str, *args: object) -> None:
+        pass
+
+
+def make_server(root: Path, port: int) -> _Server:
+    return _Server(root, port)
+
+
+def _bind(root: Path, port: int | None) -> _Server:
+    if port is not None:
+        return make_server(root, port)
+    start = derived_port(root)
+    for candidate in range(start, start + PORT_TRIES):
+        try:
+            return make_server(root, candidate)
+        except OSError:
+            continue
+    raise OSError(f"no free port in {start}-{start + PORT_TRIES - 1}")
+
+
+def serve(config: Config, port: int | None, open_browser: bool) -> None:
+    server = _bind(config.root, port)
+    url = f"http://127.0.0.1:{server.site.port}/"
+    print(f"serving {config.root} at {url}  (Ctrl-C to stop)", flush=True)
+    if open_browser:
+        webbrowser.open(url)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()

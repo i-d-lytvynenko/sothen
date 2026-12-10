@@ -1,0 +1,107 @@
+# claim_ledger
+
+A ledger of sources, claims and questions kept as YAML files in a project's `ledger/`
+directory. `ledger check` flags claims that went stale and citations whose target changed;
+`ledger view` serves live pages with a review button.
+
+## Why
+
+Research notes go stale. Prices change, rules get revised, and a claim a decision rests on gets
+replaced. claim_ledger keeps each claim with its source and quote, and links questions to the
+claims they rest on. When a claim expires or its text changes, `ledger check` flags everything
+that cites it, so you know which decisions to look at again.
+
+It suits research done with agents: an agent writes claims as YAML files in bulk, and a person
+reviews them in the viewer.
+
+## Status
+
+Early, used by its author. The file format may still change.
+
+## Example
+
+A claim with its source:
+
+```yaml
+# ledger/claims/clm-7hx3p.yml
+title: Broker A outbound transfer free
+statement: Broker A charges nothing for an outbound transfer.
+status: active
+recheck_by: 2027-02-28
+basis:
+  - url: https://example.org/broker-a/price-list.pdf
+    publisher: Broker A
+    source_type: official
+    quote: "Custody account transfer (outbound): free"
+    accessed: 2026-11-29
+```
+
+A question that cites it:
+
+```yaml
+# ledger/questions/q-4dw8n.yml
+title: Broker for the ETF portfolio
+question: Which broker should hold the ETF portfolio?
+mode: choose
+state: open
+options:
+  - id: broker_a
+  - id: broker_b
+criteria:
+  - {id: cost, kind: consider}
+evidence:
+  - {claim: clm-7hx3p, option: broker_a, criterion: cost, effect: supports}
+```
+
+`ledger clear q-4dw8n` pins what the question cites. If the claim's statement is edited later:
+
+```
+$ ledger check
+ERROR   q-4dw8n   cites-changed: clm-7hx3p changed since the last clear
+                  -> check that q-4dw8n still holds, then `ledger clear q-4dw8n`
+2 items: 1 errors, 0 warnings, 2 info; 0 unpinned citations, 2 unreviewed items
+```
+
+## Install
+
+```bash
+uv tool install --editable .
+```
+
+## Commands
+
+| Command | Does |
+|---|---|
+| `ledger init [--profile web\|ml]` | Create `ledger/` in the current directory |
+| `ledger new claim\|source\|question [-n N] [--mode explain] [--channel C]` | Create template files with fresh IDs; print paths |
+| `ledger id claim\|source\|question [-n N]` | Print fresh IDs for scripts that write files themselves |
+| `ledger check [--json] [-v]` | Validate everything; exit 1 on any error; writes nothing |
+| `ledger show ID` | The item, its basis, dependencies, citers and flags |
+| `ledger clear ID...` | Accept the current state of everything the items cite |
+| `ledger clear --unpinned [ID...]` | Pin only citations never pinned before (all items without IDs) |
+| `ledger review ID...` | Sign off on items as they are now |
+| `ledger view [--port N] [--open]` | Serve pages on 127.0.0.1; port derived from the ledger path |
+
+Commands find the ledger by walking up from the working directory to a `ledger/ledger.toml`.
+
+## Files
+
+The layout of `ledger/`, every item field and what `check` flags are in
+[docs/format.md](docs/format.md). Design decisions are in [docs/adr/](docs/adr/README.md).
+
+## Issue codes
+
+`check --json` and `[[ignore]]` entries use the codes in
+[claim_ledger/issues.py](claim_ledger/issues.py), each with a fixed severity. Errors fail
+`check`; `info` issues (unreviewed items, URLs repeated inline) print only with `-v`.
+
+## Development
+
+```bash
+uv run pytest
+uv run --group typecheck basedpyright
+```
+
+## License
+
+[Mozilla Public License 2.0](LICENSE).
