@@ -154,7 +154,7 @@ def ruled_out(
     kinds = {c.id: c.kind for c in question.criteria}
     out: dict[str, list[str]] = {}
     for evidence in question.evidence:
-        if evidence.effect is not Effect.RULES_OUT or evidence.option is None:
+        if evidence.effect is not Effect.RULES_OUT or not evidence.option_ids:
             continue
         if question.mode is Mode.CHOOSE and kinds.get(evidence.criterion or "") is not CriterionKind.MUST:
             continue
@@ -162,7 +162,8 @@ def ruled_out(
         if not _active(snapshot, evidence.claim) or derived is None:
             continue
         if derived.effective in config.can_rule_out:
-            out.setdefault(evidence.option, []).append(evidence.claim)
+            for option_id in evidence.option_ids:
+                out.setdefault(option_id, []).append(evidence.claim)
     return out
 
 
@@ -187,7 +188,7 @@ def option_support(
         supports = 0
         for evidence in question.evidence:
             # Option-less evidence is about the criterion, not support for every option.
-            if evidence.option != option.id:
+            if option.id not in evidence.option_ids:
                 continue
             derived = bases.get(evidence.claim)
             if derived is None:

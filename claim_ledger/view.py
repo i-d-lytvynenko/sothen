@@ -283,7 +283,7 @@ class Site:
                     q=question,
                     support=support,
                     eliminated=eliminated,
-                    has_general=any(e.option is None for e in question.evidence),
+                    has_general=any(not e.option_ids for e in question.evidence),
                     **common,
                 )
             case Claim() as claim:

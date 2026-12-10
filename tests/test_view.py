@@ -153,3 +153,13 @@ def test_ids_in_text_link_to_existing_items(server: tuple[int, str, LedgerDir]) 
     assert page.count('<a class="id" href="/item/clm-aaaaa">clm-aaaaa</a>') == 3
     assert "clm-zzzzz is gone" in page and 'href="/item/clm-zzzzz"' not in page
     assert "&lt;b&gt;" in page
+
+
+def test_evidence_naming_several_options_shows_in_each_column(server: tuple[int, str, LedgerDir]) -> None:
+    port, _, ledger = server
+    evidence = {"claim": "clm-aaaaa", "option": ["alpha", "beta"], "criterion": "cost", "effect": "supports", "note": "Same for both"}
+    ledger.write("q-bbbbb", choose_question([evidence]))
+
+    _, page = request(port, "GET", "/item/q-bbbbb")
+
+    assert page.count("Same for both") == 2

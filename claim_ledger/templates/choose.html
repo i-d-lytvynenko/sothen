@@ -10,9 +10,9 @@
 {% for o in q.options %}<th class="{{ 'struck' if o.id in eliminated }}" title="{{ ('ruled out by ' ~ eliminated[o.id]|join(', ')) if o.id in eliminated }}">{{ o.id }}{% if q.chosen == o.id %} ★{% endif %}</th>{% endfor %}</tr>
 {% for c in q.criteria %}
 <tr><th class="criterion">{{ c.id }}<br><span class="chip">{{ c.kind.value }}</span>{% if c.text %}<br><span class="muted">{{ page.prose(c.text) }}</span>{% endif %}</th>
-{% if has_general %}<td><ul class="ev">{% for e in q.evidence if e.criterion == c.id and e.option is none %}<li>{{ effect(page, e) }} {{ ref(page, e.claim) }}</li>{% endfor %}</ul></td>{% endif %}
+{% if has_general %}<td><ul class="ev">{% for e in q.evidence if e.criterion == c.id and not e.option_ids %}<li>{{ effect(page, e) }} {{ ref(page, e.claim) }}</li>{% endfor %}</ul></td>{% endif %}
 {% for o in q.options %}<td class="{{ 'struck' if o.id in eliminated }}"><ul class="ev">
-{% for e in q.evidence if e.criterion == c.id and e.option == o.id %}<li>{{ effect(page, e) }} {{ ref(page, e.claim) }}{% if e.note %} <span class="muted">{{ page.prose(e.note) }}</span>{% endif %}</li>{% endfor %}
+{% for e in q.evidence if e.criterion == c.id and o.id in e.option_ids %}<li>{{ effect(page, e) }} {{ ref(page, e.claim) }}{% if e.note %} <span class="muted">{{ page.prose(e.note) }}</span>{% endif %}</li>{% endfor %}
 </ul></td>{% endfor %}
 </tr>
 {% endfor %}

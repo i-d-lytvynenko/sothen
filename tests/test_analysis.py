@@ -15,7 +15,9 @@ def eliminated(ledger: LedgerDir, question_id: str = "q-qqqqq") -> dict[str, lis
     return ruled_out(assessment.snapshot, assessment.config, assessment.bases, question)
 
 
-def rules_out(claim_id: str, option: str = "beta", criterion: str = "eligible") -> dict[str, str]:
+def rules_out(
+    claim_id: str, option: str | list[str] = "beta", criterion: str = "eligible"
+) -> dict[str, str | list[str]]:
     return {"claim": claim_id, "option": option, "criterion": criterion, "effect": "rules_out"}
 
 
@@ -85,6 +87,13 @@ def test_gating_follows_the_ledger_configuration(ledger: LedgerDir) -> None:
     ledger.write("q-qqqqq", choose_question([rules_out("clm-bbbbb")]))
 
     assert eliminated(ledger) == {"beta": ["clm-bbbbb"]}
+
+
+def test_rules_out_on_several_options_eliminates_each(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", web_claim())
+    ledger.write("q-qqqqq", choose_question([rules_out("clm-aaaaa", option=["alpha", "beta"])]))
+
+    assert eliminated(ledger) == {"alpha": ["clm-aaaaa"], "beta": ["clm-aaaaa"]}
 
 
 def test_inactive_claim_does_not_rule_out(ledger: LedgerDir) -> None:

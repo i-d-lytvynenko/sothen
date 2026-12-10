@@ -74,6 +74,24 @@ def _yaml_bool_to_text(value: object) -> object:
     return value
 
 
+def _option_ref(value: object) -> str | list[str]:
+    # One validator for both shapes: a pydantic union would report each branch's error.
+    if isinstance(value, str):
+        return value
+    if not isinstance(value, list):
+        raise ValueError("must be an option ID or a list of them; quote a number or yes/no")
+    ids: list[str] = []
+    for entry in value:
+        if not isinstance(entry, str):
+            raise ValueError(f"option IDs must be text, got {entry!r}; quote it")
+        ids.append(entry)
+    if not ids:
+        raise ValueError("must name at least one option; use null for a fact about the criterion")
+    if len(set(ids)) < len(ids):
+        raise ValueError("names an option twice")
+    return ids
+
+
 Str = Annotated[str, Strict()]
 Text = Annotated[str, Strict(), AfterValidator(_not_blank)]
 Date = Annotated[date, Strict(), BeforeValidator(_iso_date)]
@@ -419,15 +437,15 @@ class Criterion(Model):
 
 
 class Evidence(Model):
-    """A claim cited for or against an option. Evidence is a citation: a change to the claim flags
-    the question until `ledger clear`. For a fact about several options, repeat the entry once per
-    option."""
+    """A claim cited for or against options. Evidence is a citation: a change to the claim flags
+    the question until `ledger clear`."""
 
     claim: Str
     """Claim ID."""
-    option: Str | None = None
-    """Option ID. `null` for a fact about the criterion itself: `supports` says why the criterion
-    matters, `against` that it matters less; it counts toward no option."""
+    option: Annotated[str | list[str], PlainValidator(_option_ref)] | None = None
+    """Option ID, or a list of option IDs for a fact that bears the same way on each. `null` for a
+    fact about the criterion itself: `supports` says why the criterion matters, `against` that it
+    matters less; it counts toward no option."""
     criterion: Str | None = None
     """Criterion ID; required in `choose` mode."""
     effect: Effect
@@ -435,6 +453,13 @@ class Evidence(Model):
     only when the claim's basis is in `[basis] can_rule_out`."""
     note: Str | None = None
     """How the claim bears on the option."""
+
+    @property
+    def option_ids(self) -> list[str]:
+        """The options this entry counts toward; empty for a fact about the criterion."""
+        if self.option is None:
+            return []
+        return [self.option] if isinstance(self.option, str) else self.option
 
 
 class OpenCheck(Model):
@@ -456,7 +481,8 @@ class Question(Model):
     Where a sentence goes:
 
     - What you want from the options: a criterion.
-    - A fact about one option: a claim, cited as evidence with that option and a criterion.
+    - A fact about an option: a claim, cited as evidence with that option, or a list of the
+      options it bears on the same way, and a criterion.
     - A fact that explains why a criterion matters, or matters less: a claim, cited as evidence
       with `option: null` and that criterion.
     - A fact the whole choice rests on, tied to no criterion: a claim in `holds_if` or

@@ -1,10 +1,12 @@
 from typing import Any
 
+import pytest
+
 from claim_ledger.issues import Code
 from tests.helpers import LedgerDir, choose_question, web_claim
 
 
-def support(claim_id: str, option: str | None = "alpha", criterion: str | None = "cost") -> dict[str, Any]:
+def support(claim_id: str, option: str | list[Any] | None = "alpha", criterion: str | None = "cost") -> dict[str, Any]:
     return {"claim": claim_id, "option": option, "criterion": criterion, "effect": "supports"}
 
 
@@ -200,3 +202,29 @@ def test_url_inline_in_many_claims_suggests_a_source_item(ledger: LedgerDir) -> 
         ledger.write(item_id, web_claim())
 
     assert Code.REPEATED_URL in ledger.codes()
+
+
+def test_evidence_naming_several_options_counts_for_each(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", web_claim())
+    ledger.write("q-qqqqq", decided([support("clm-aaaaa", option=["beta", "alpha"])]))
+
+    assert Code.CHOSEN_WEAK_SUPPORT not in ledger.codes("q-qqqqq")
+
+
+def test_unknown_option_in_a_list_is_named(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", web_claim())
+    ledger.write("q-qqqqq", choose_question([support("clm-aaaaa", option=["alpha", "gamma"])]))
+
+    [issue] = [i for i in ledger.assess().report.issues if i.code is Code.UNKNOWN_OPTION]
+
+    assert issue.message.endswith("unknown option gamma")
+
+
+@pytest.mark.parametrize("options", [[], ["alpha", "alpha"], ["alpha", 5]])
+def test_bad_option_list_is_one_schema_error_at_its_path(ledger: LedgerDir, options: list[Any]) -> None:
+    ledger.write("clm-aaaaa", web_claim())
+    ledger.write("q-qqqqq", choose_question([support("clm-aaaaa", option=options)]))
+
+    [message] = [i.message for i in ledger.assess().report.issues if i.code is Code.SCHEMA]
+
+    assert message.startswith("evidence[0].option: ")

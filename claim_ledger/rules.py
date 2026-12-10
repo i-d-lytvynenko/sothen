@@ -340,8 +340,9 @@ def _question_issues(
 
     for index, evidence in enumerate(question.evidence):
         where = f"evidence[{index}] ({evidence.claim})"
-        if evidence.option is not None and evidence.option not in option_ids:
-            yield Issue(Code.UNKNOWN_OPTION, item_id, f"{where}: unknown option {evidence.option}")
+        for option_id in evidence.option_ids:
+            if option_id not in option_ids:
+                yield Issue(Code.UNKNOWN_OPTION, item_id, f"{where}: unknown option {option_id}")
         if choose and evidence.criterion is None:
             yield Issue(
                 Code.UNKNOWN_CRITERION,
@@ -353,7 +354,7 @@ def _question_issues(
             yield Issue(Code.UNKNOWN_CRITERION, item_id, f"{where}: unknown criterion {evidence.criterion}")
         if evidence.effect is not Effect.RULES_OUT:
             continue
-        if evidence.option is None:
+        if not evidence.option_ids:
             yield Issue(Code.RULES_OUT_NEEDS_OPTION, item_id, f"{where}: rules_out needs an option")
             continue
         if choose and kinds.get(evidence.criterion or "") is not CriterionKind.MUST:
@@ -371,7 +372,7 @@ def _question_issues(
                 yield Issue(
                     Code.WEAK_RULES_OUT,
                     item_id,
-                    f"{where}: basis {derived.effective.value} cannot rule out {evidence.option}",
+                    f"{where}: basis {derived.effective.value} cannot rule out {', '.join(evidence.option_ids)}",
                     f"allowed: {', '.join(sorted(b.value for b in config.can_rule_out))}",
                 )
 
