@@ -235,3 +235,42 @@ def test_bad_option_list_is_one_schema_error_at_its_path(ledger: LedgerDir, opti
     [message] = [i.message for i in ledger.assess().report.issues if i.code is Code.SCHEMA]
 
     assert message.startswith("evidence[0].option: ")
+
+
+def explain_question(*priors: str | None) -> dict[str, Any]:
+    options = [{"id": f"h{n}", "text": "An explanation"} for n in range(1, len(priors) + 1)]
+    for option, prior in zip(options, priors):
+        if prior is not None:
+            option["prior"] = prior
+    return {"title": "t", "question": "Why did the total change?", "mode": "explain", "options": options}
+
+
+@pytest.mark.parametrize("priors", [("30%", "70%"), ("0.25", "0.75"), ("33%", "33%", "33%"), ("12.5 %", "87.5%"), ("1", "0")])
+def test_priors_as_percentages_or_decimals_summing_to_100_pass(ledger: LedgerDir, priors: tuple[str, ...]) -> None:
+    ledger.write("q-qqqqq", explain_question(*priors))
+
+    assert not {Code.BAD_PRIOR, Code.PRIORS_SUM} & ledger.codes("q-qqqqq")
+
+
+@pytest.mark.parametrize("prior", ["likely", "30", "150%", "1.5", "-0.2"])
+def test_prior_that_is_not_a_probability_is_warned(ledger: LedgerDir, prior: str) -> None:
+    ledger.write("q-qqqqq", explain_question(prior, "50%"))
+
+    [issue] = [i for i in ledger.assess().report.issues if i.code is Code.BAD_PRIOR]
+
+    assert issue.message.startswith("hypothesis h1:")
+
+
+def test_priors_not_summing_to_100_are_warned(ledger: LedgerDir) -> None:
+    ledger.write("q-qqqqq", explain_question("30%", "0.5"))
+
+    [issue] = [i for i in ledger.assess().report.issues if i.code is Code.PRIORS_SUM]
+
+    assert issue.message == "priors sum to 80%"
+
+
+@pytest.mark.parametrize("missing", [None, ""])
+def test_sum_is_not_checked_while_a_prior_is_missing(ledger: LedgerDir, missing: str | None) -> None:
+    ledger.write("q-qqqqq", explain_question("30%", missing))
+
+    assert not {Code.BAD_PRIOR, Code.PRIORS_SUM} & ledger.codes("q-qqqqq")

@@ -418,8 +418,9 @@ class Option(Model):
     """What the option or hypothesis is. Required in `explain` mode."""
     # explain mode only
     prior: Str | None = None
-    """`explain` only: how likely it is before the evidence, free text. Written before the check
-    runs and not edited after."""
+    """`explain` only: how likely it is before the evidence, as a percentage such as `30%` or a
+    decimal from 0 to 1. A question's priors sum to 100%. Written before the check runs and not
+    edited after."""
     moves_if: Str | None = None
     """`explain` only: the result that would count most against it, written before the check."""
     outcome: Annotated[Outcome, BeforeValidator(_yaml_bool_to_text)] | None = None

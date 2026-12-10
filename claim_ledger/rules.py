@@ -1,5 +1,6 @@
 """Validation rules. `check`, `show` and the viewer all go through `assess`, so they agree."""
 
+import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import date
@@ -308,6 +309,48 @@ def _duplicates(ids: list[str]) -> list[str]:
     return sorted({i for i in ids if i in seen or seen.add(i)})
 
 
+_PERCENT = re.compile(r"(\d+(?:\.\d+)?)\s*%")
+_DECIMAL = re.compile(r"0(?:\.\d+)?|1(?:\.0+)?|\.\d+")
+PRIOR_SUM_SLACK = 1.0  # percentage points; lets 33% three times pass
+
+
+def prior_percent(text: str) -> float | None:
+    """A prior as a percentage, or None if it is not `N%` or a decimal from 0 to 1."""
+    text = text.strip()
+    if match := _PERCENT.fullmatch(text):
+        value = float(match.group(1))
+        return value if value <= 100 else None
+    if _DECIMAL.fullmatch(text):
+        return float(text) * 100
+    return None
+
+
+def _prior_issues(item_id: str, question: Question) -> Iterator[Issue]:
+    percents: list[float] = []
+    for option in question.options:
+        if option.prior is None or not option.prior.strip():
+            continue
+        percent = prior_percent(option.prior)
+        if percent is None:
+            yield Issue(
+                Code.BAD_PRIOR,
+                item_id,
+                f"hypothesis {option.id}: prior {option.prior!r} is not a probability",
+                "write a percentage such as 30% or a decimal from 0 to 1",
+            )
+        else:
+            percents.append(percent)
+    if percents and len(percents) == len(question.options):
+        total = sum(percents)
+        if abs(total - 100) > PRIOR_SUM_SLACK:
+            yield Issue(
+                Code.PRIORS_SUM,
+                item_id,
+                f"priors sum to {total:g}%",
+                "the hypotheses are rivals: add one for something not listed, or rescale",
+            )
+
+
 def _question_issues(
     snapshot: Snapshot,
     config: Config,
@@ -337,6 +380,8 @@ def _question_issues(
                 )
         elif not option.text:
             yield Issue(Code.MODE_FIELD, item_id, f"hypothesis {option.id} needs text")
+    if not choose:
+        yield from _prior_issues(item_id, question)
 
     for index, evidence in enumerate(question.evidence):
         where = f"evidence[{index}] ({evidence.claim})"

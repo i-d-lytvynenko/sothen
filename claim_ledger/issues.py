@@ -61,6 +61,8 @@ class Code(StrEnum):
     CHOSEN_WEAK_SUPPORT = "chosen-weak-support"
     DECIDED_OPEN_CHECKS = "decided-open-checks"
     EXPLAIN_UNRESOLVED = "explain-unresolved"
+    BAD_PRIOR = "bad-prior"
+    PRIORS_SUM = "priors-sum"
     REVISIT_DUE = "revisit-due"
     BREAKS_IF_WEAK = "breaks-if-weak"
     # review
@@ -127,6 +129,8 @@ SPEC: dict[Code, CodeSpec] = {
     Code.CHOSEN_WEAK_SUPPORT: CodeSpec(_W, "the chosen option has no supporting evidence, or only weak"),
     Code.DECIDED_OPEN_CHECKS: CodeSpec(_W, "a decided question still has open checks"),
     Code.EXPLAIN_UNRESOLVED: CodeSpec(_W, "a decided explain question has every outcome open"),
+    Code.BAD_PRIOR: CodeSpec(_W, "a prior is not a percentage such as 30% or a decimal from 0 to 1"),
+    Code.PRIORS_SUM: CodeSpec(_W, "every hypothesis has a prior and together they are more than 1 point off 100%"),
     Code.REVISIT_DUE: CodeSpec(_W, "a decided question is past its revisit date"),
     Code.BREAKS_IF_WEAK: CodeSpec(_W, "a breaks_if claim rests on a weak basis"),
     Code.UNREVIEWED: CodeSpec(_I, "an item was never reviewed, or changed since its review"),
