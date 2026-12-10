@@ -1,5 +1,5 @@
 """Help text generated from the models and issue codes, so the reference cannot drift from the
-code. `ledger new --help` shows the fields; `ledger check --help` shows the issue codes."""
+code. `ledger new TYPE --help` shows the fields; `ledger check --help` shows the issue codes."""
 
 import inspect
 import types
@@ -98,27 +98,25 @@ def _basis_section() -> list[str]:
     return lines
 
 
-def field_reference() -> str:
-    """Every authored field, its allowed values and what it holds."""
-    lines: list[str] = []
-    for item_type in (ItemType.CLAIM, ItemType.SOURCE, ItemType.QUESTION):
-        model = MODEL_OF[item_type]
-        lines += [
-            f"**{item_type.value.capitalize()}**: `{DIRECTORY[item_type]}/{PREFIX[item_type]}-xxxxx.yml`",
-            "",
-            _doc(model.__doc__),
-            "",
-            "Fields:",
-            "",
-        ]
-        lines += _fields(model)
+def field_reference(item_type: ItemType) -> str:
+    """Every authored field of one item type, its allowed values and what it holds."""
+    model = MODEL_OF[item_type]
+    lines = [
+        f"**{item_type.value.capitalize()}**: `{DIRECTORY[item_type]}/{PREFIX[item_type]}-xxxxx.yml`",
+        "",
+        _doc(model.__doc__),
+        "",
+        "Fields:",
+        "",
+    ]
+    lines += _fields(model)
+    lines.append("")
+    if model is Claim:
+        lines += _basis_section()
+    for name, nested in _NESTED[item_type]:
+        lines += [f"*Each item of `{name}`*: {_one_line(nested.__doc__)}", ""]
+        lines += _fields(nested)
         lines.append("")
-        if model is Claim:
-            lines += _basis_section()
-        for name, nested in _NESTED[item_type]:
-            lines += [f"*Each item of `{name}`*: {_one_line(nested.__doc__)}", ""]
-            lines += _fields(nested)
-            lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 
 

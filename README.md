@@ -73,7 +73,9 @@ uv tool install --editable .
 | Command | Does |
 |---|---|
 | `ledger init [--profile web\|ml]` | Create `ledger/` in the current directory |
-| `ledger new claim\|source\|question [-n N] [--mode explain] [--channel C]` | Create template files with fresh IDs; print paths |
+| `ledger new claim [-n N] [--channel C]` | Create claim template files with fresh IDs; print paths |
+| `ledger new source [-n N]` | The same for sources |
+| `ledger new question [-n N] [--mode explain]` | The same for questions |
 | `ledger id claim\|source\|question [-n N]` | Print fresh IDs for scripts that write files themselves |
 | `ledger check [--json] [-v]` | Validate everything; exit 1 on any error; writes nothing |
 | `ledger show ID` | The item, its basis, dependencies, citers and flags |
@@ -88,8 +90,8 @@ Commands find the ledger by walking up from the working directory to a `ledger/l
 
 ## Files
 
-`ledger new --help` lists every item field and what it holds; `ledger check --help` lists what
-`check` flags. Design decisions are in [docs/adr/](docs/adr/README.md).
+`ledger new TYPE --help` lists every field of that item type and what it holds;
+`ledger check --help` lists what `check` flags. Design decisions are in [docs/adr/](docs/adr/README.md).
 
 ## Issue codes
 

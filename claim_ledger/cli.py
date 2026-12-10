@@ -33,7 +33,8 @@ GUIDE = """A ledger of sources, claims and questions, kept as YAML files in ledg
 
 1. `ledger new claim|source|question` writes template files with fresh IDs. Scripts that write
    files in bulk take IDs from `ledger id`.
-2. Fill in the templates. `ledger new --help` lists every field and what it holds.
+2. Fill in the templates. `ledger new claim --help` (or `source`, `question`) lists every
+   field and what it holds.
 3. Run `ledger check` and fix every error; each issue prints a hint, and `ledger check --help`
    lists the issue codes. `ledger show ID` explains one item.
 4. When `check` says a cited item changed, confirm the citing item still holds, edit it if not,
@@ -111,17 +112,42 @@ def init(profile: Annotated[Profile, typer.Option(help="Built-in profile")] = Pr
     typer.echo("tell agents in AGENTS.md: run `ledger --help` before editing ledger/")
 
 
-@app.command(epilog=field_reference())
-def new(
-    item_type: Annotated[ItemType, typer.Argument(help="What to create")],
-    count: Annotated[int, typer.Option("-n", "--count", min=1)] = 1,
-    mode: Annotated[Mode, typer.Option(help="Question mode")] = Mode.CHOOSE,
-    channel: Annotated[str | None, typer.Option(help="Claim channel; sets the recheck_by default")] = None,
-) -> None:
-    """Create template files with fresh IDs and print their paths."""
+new_app = typer.Typer(
+    no_args_is_help=True,
+    help="Create template files with fresh IDs and print their paths. "
+    "`ledger new TYPE --help` lists the fields of that item type.",
+    rich_markup_mode="markdown",
+)
+app.add_typer(new_app, name="new")
+
+Count = Annotated[int, typer.Option("-n", "--count", min=1)]
+
+
+def _create(item_type: ItemType, count: int, mode: Mode = Mode.CHOOSE, channel: str | None = None) -> None:
     config = _config()
     for path in create_items(config, item_type, count, date.today(), mode, channel):
         typer.echo(_shown(path))
+
+
+@new_app.command("claim", epilog=field_reference(ItemType.CLAIM))
+def new_claim(
+    count: Count = 1,
+    channel: Annotated[str | None, typer.Option(help="Sets the recheck_by default")] = None,
+) -> None:
+    """Create claim templates."""
+    _create(ItemType.CLAIM, count, channel=channel)
+
+
+@new_app.command("source", epilog=field_reference(ItemType.SOURCE))
+def new_source(count: Count = 1) -> None:
+    """Create source templates."""
+    _create(ItemType.SOURCE, count)
+
+
+@new_app.command("question", epilog=field_reference(ItemType.QUESTION))
+def new_question(count: Count = 1, mode: Annotated[Mode, typer.Option(help="choose or explain")] = Mode.CHOOSE) -> None:
+    """Create question templates."""
+    _create(ItemType.QUESTION, count, mode=mode)
 
 
 @app.command("id")

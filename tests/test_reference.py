@@ -8,7 +8,7 @@ from typer.testing import CliRunner
 
 from claim_ledger.cli import app
 from claim_ledger.issues import Code
-from claim_ledger.model import DIRECTORY, MODEL_OF
+from claim_ledger.model import DIRECTORY, MODEL_OF, ItemType
 from claim_ledger.reference import documented_models
 
 runner = CliRunner()
@@ -24,7 +24,9 @@ def test_every_field_says_what_it_holds(model: type[BaseModel]) -> None:
 
 
 def test_new_help_lists_every_field() -> None:
-    output = runner.invoke(app, ["new", "--help"], terminal_width=200).output
+    output = "".join(
+        runner.invoke(app, ["new", item_type.value, "--help"], terminal_width=200).output for item_type in ItemType
+    )
 
     missing = [name for model in documented_models() for name in model.model_fields if name not in output]
     assert missing == []
@@ -43,3 +45,11 @@ def test_readme_examples_are_valid_items() -> None:
     assert blocks
     for folder, body in blocks:
         MODEL_OF[folder_type[folder]].model_validate(yaml.safe_load(body))
+
+
+def test_new_help_lists_only_its_own_type() -> None:
+    output = runner.invoke(app, ["new", "source", "--help"], terminal_width=200).output
+
+    assert "sha256" in output
+    assert "superseded_by" not in output
+
