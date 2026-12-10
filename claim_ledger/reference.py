@@ -61,27 +61,33 @@ def _one_line(text: str | None) -> str:
 _Seen = dict[tuple[str, str], str]
 
 
-def _field_line(name: str, info: FieldInfo, seen: _Seen, where: str) -> str:
-    facts: list[str] = []
-    if info.is_required():
-        facts.append("required")
-    values = [m.value for e in _enums(info.annotation) for m in e]
-    if values:
-        facts.append(" | ".join(values))
-    default = info.get_default()
-    if isinstance(default, StrEnum):
-        facts.append(f"default {default.value}")
-    shown = f" ({'; '.join(facts)})" if facts else ""
+def _field_row(name: str, info: FieldInfo, seen: _Seen, where: str) -> str:
+    label = f"`{name}` required" if info.is_required() else f"`{name}`"
     description = _one_line(info.description)
     first = seen.setdefault((name, description), where)
-    text = description if first == where else f"as in {first}."
-    return f"- `{name}`{shown}: {text}"
+    text = description if first == where else f"As in {first}."
+    values = [f"`{m.value}`" for e in _enums(info.annotation) for m in e]
+    if values:
+        default = info.get_default()
+        shown = f"; default `{default.value}`" if isinstance(default, StrEnum) else ""
+        text = f"One of {', '.join(values)}{shown}. {text}"
+    return f"| {label} | {text.replace('|', '\\|')} |"
+
+
+# Fields go in tables so the names line up in a column of their own.
+_TABLE_HEAD = ["| Field | Holds |", "|---|---|"]
 
 
 def _fields(model: type[BaseModel], seen: _Seen, where: str) -> list[str]:
+    """Table rows for the model's fields."""
     # Required fields first, so a reader filling in a template sees what it cannot leave out.
     ordered = sorted(model.model_fields.items(), key=lambda item: not item[1].is_required())
-    return [_field_line(name, info, seen, where) for name, info in ordered]
+    return [_field_row(name, info, seen, where) for name, info in ordered]
+
+
+def _part_rows(name: str, model: type[BaseModel], seen: _Seen, where: str) -> list[str]:
+    """A heading row for a nested model, then its fields, in a table shared with its siblings."""
+    return ["| | |", f"| **{name}** | {_one_line(model.__doc__)} |", *_fields(model, seen, where)]
 
 
 def documented_models() -> list[type[BaseModel]]:
@@ -99,10 +105,10 @@ def _basis_section(seen: _Seen) -> list[str]:
         f"A claim takes its strongest entry. Strength, strongest first: {order}.",
         "",
     ]
+    lines += _TABLE_HEAD
     for model in BASIS_TYPES:
         key = str(getattr(model, "KEY"))
-        lines.append(f"- *`{key}` entry*: {_one_line(model.__doc__)}")
-        lines += ["  " + line for line in _fields(model, seen, f"the `{key}` entry")]
+        lines += _part_rows(f"{key} entry", model, seen, f"the `{key}` entry")
     lines.append("")
     return lines
 
@@ -117,16 +123,16 @@ def field_reference(item_type: ItemType) -> str:
         _doc(model.__doc__),
         "",
         "**Fields**",
+        "",
     ]
-    lines += _fields(model, seen, f"the {item_type.value} fields")
+    lines += [*_TABLE_HEAD, *_fields(model, seen, f"the {item_type.value} fields")]
     lines.append("")
     if model is Claim:
         lines += _basis_section(seen)
     if _NESTED[item_type]:
-        lines += ["", "**List items**"]
+        lines += ["", "**List items**", "", *_TABLE_HEAD]
     for name, nested in _NESTED[item_type]:
-        lines.append(f"- *`{name}`*: {_one_line(nested.__doc__)}")
-        lines += ["  " + line for line in _fields(nested, seen, f"`{name}`")]
+        lines += _part_rows(f"each of {name}", nested, seen, f"`{name}`")
     return "\n".join(lines).rstrip() + "\n"
 
 

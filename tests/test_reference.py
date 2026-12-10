@@ -56,13 +56,13 @@ def test_new_help_lists_only_its_own_type() -> None:
 
 def test_new_help_lists_required_fields_first() -> None:
     output = runner.invoke(app, ["new", "question", "--help"], terminal_width=200).output
-    evidence = output[output.index("evidence:", output.index("List items")) :]
+    evidence = output[output.index("each of evidence") : output.index("each of open_checks")]
 
-    assert evidence.index("effect (required") < evidence.index("option:")
+    assert evidence.index("effect required") < evidence.index("option ")
 
 
 def test_new_help_points_back_to_a_repeated_field() -> None:
     output = runner.invoke(app, ["new", "claim", "--help"], terminal_width=200).output
     source_entry = output[output.index("source entry") : output.index("said entry")]
 
-    assert "quote: as in the url entry." in source_entry
+    assert re.search(r"quote +As in the url entry\.", source_entry)
