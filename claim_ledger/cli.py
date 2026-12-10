@@ -21,6 +21,7 @@ from claim_ledger.config import (
 from claim_ledger.graph import Snapshot
 from claim_ledger.issues import Code, Severity
 from claim_ledger.model import Claim, ItemType, Mode, Question, Source
+from claim_ledger.reference import check_reference, field_reference
 from claim_ledger.rules import Assessment, assess
 from claim_ledger.store import create_items, init_ledger, load, mint_ids
 
@@ -32,12 +33,20 @@ GUIDE = """A ledger of sources, claims and questions, kept as YAML files in ledg
 
 1. `ledger new claim|source|question` writes template files with fresh IDs. Scripts that write
    files in bulk take IDs from `ledger id`.
-2. Fill in the templates. `check` names each wrong field and the values it allows.
-3. Run `ledger check` and fix every error; each issue prints a hint. `ledger show ID` explains
-   one item.
+2. Fill in the templates. `ledger new --help` lists every field and what it holds.
+3. Run `ledger check` and fix every error; each issue prints a hint, and `ledger check --help`
+   lists the issue codes. `ledger show ID` explains one item.
 4. When `check` says a cited item changed, confirm the citing item still holds, edit it if not,
    then run `ledger clear ID`.
 5. Commit ledger/ with the rest of the work, state/ included.
+
+**Files**
+
+ledger/ holds ledger.toml (settings, explained by its comments), sources/, claims/ and
+questions/ with one YAML file per item, and state/, which only `clear` and `review` write. The
+file name is the item's ID. Quote text that YAML would read as a number, date or yes/no, and
+text that contains ` #`, which starts a comment. An ID written in text links to that item in
+the viewer but does not cite it.
 
 **Rules**
 
@@ -102,7 +111,7 @@ def init(profile: Annotated[Profile, typer.Option(help="Built-in profile")] = Pr
     typer.echo("tell agents in AGENTS.md: run `ledger --help` before editing ledger/")
 
 
-@app.command()
+@app.command(epilog=field_reference())
 def new(
     item_type: Annotated[ItemType, typer.Argument(help="What to create")],
     count: Annotated[int, typer.Option("-n", "--count", min=1)] = 1,
@@ -125,7 +134,7 @@ def id_(
         typer.echo(item_id)
 
 
-@app.command()
+@app.command(epilog=check_reference())
 def check(
     as_json: Annotated[bool, typer.Option("--json", help="Machine-readable output")] = False,
     verbose: Annotated[bool, typer.Option("--verbose", "-v", help="Also print info issues")] = False,

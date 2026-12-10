@@ -187,7 +187,8 @@ def load_config(root: Path) -> Config:
 
 
 def config_template(profile: Profile) -> str:
-    return f'''profile = "{profile.value}"
+    return f'''# Built-in profile: web or ml. The ml profile requires `components` on claims.
+profile = "{profile.value}"
 
 [basis]
 # Bases whose rules_out evidence may eliminate an option, and bases counted as weak.
@@ -201,10 +202,16 @@ channel = []
 [recheck]
 # Default recheck_by offsets used by `ledger new claim --channel ...`.
 default = "6 months"
+# price_list = "3 months"
 # Claims with basis personal (a person's own statement or test): `check` warns when one has no recheck_by.
 personal = "1 year"
 
+# [required]
+# Extra required fields per item type.
+# claim = ["components"]
+
 # [[ignore]]
+# An expected issue on one item; codes are listed in `ledger check --help`.
 # item = "clm-xxxxx"
 # code = "claim-unused"
 '''

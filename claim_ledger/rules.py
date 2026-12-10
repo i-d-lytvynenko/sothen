@@ -18,6 +18,7 @@ from claim_ledger.graph import Snapshot
 from claim_ledger.issues import Code, Issue, Severity
 from claim_ledger.model import (
     ID_IN_TEXT,
+    LONG_STATEMENT,
     Basis,
     Claim,
     ClaimStatus,
@@ -37,7 +38,7 @@ from claim_ledger.model import (
     item_type_of,
 )
 
-LONG_STATEMENT = 300
+
 REPEATED_URL_MIN = 3
 
 _DEP_CODE: dict[tuple[DepKind, DepStatus], Code] = {

@@ -88,14 +88,14 @@ Commands find the ledger by walking up from the working directory to a `ledger/l
 
 ## Files
 
-The layout of `ledger/`, every item field and what `check` flags are in
-[docs/format.md](docs/format.md). Design decisions are in [docs/adr/](docs/adr/README.md).
+`ledger new --help` lists every item field and what it holds; `ledger check --help` lists what
+`check` flags. Design decisions are in [docs/adr/](docs/adr/README.md).
 
 ## Issue codes
 
-`check --json` and `[[ignore]]` entries use the codes in
-[claim_ledger/issues.py](claim_ledger/issues.py), each with a fixed severity. Errors fail
-`check`; `info` issues (unreviewed items, URLs repeated inline) print only with `-v`.
+`check --json` and `[[ignore]]` entries use the codes listed in `ledger check --help`, each
+with a fixed severity. Errors fail `check`; `info` issues (unreviewed items, URLs repeated
+inline) print only with `-v`.
 
 ## Development
 

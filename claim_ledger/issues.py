@@ -4,6 +4,8 @@ entries in `ledger.toml` and `check --json` consumers refer to them."""
 from dataclasses import dataclass
 from enum import StrEnum
 
+from claim_ledger.model import LONG_STATEMENT
+
 
 class Severity(StrEnum):
     ERROR = "error"
@@ -65,52 +67,69 @@ class Code(StrEnum):
     UNREVIEWED = "unreviewed"
 
 
-SEVERITY: dict[Code, Severity] = {
-    Code.PARSE_ERROR: Severity.ERROR,
-    Code.SCHEMA: Severity.ERROR,
-    Code.BAD_ID: Severity.ERROR,
-    Code.STRAY_FILE: Severity.WARNING,
-    Code.UNKNOWN_REF: Severity.ERROR,
-    Code.UNKNOWN_ID_IN_TEXT: Severity.WARNING,
-    Code.CITES_INVALID: Severity.ERROR,
-    Code.CITES_CHANGED: Severity.ERROR,
-    Code.CITES_STALE: Severity.WARNING,
-    Code.UNPINNED: Severity.WARNING,
-    Code.CYCLE: Severity.ERROR,
-    Code.ORPHAN_STATE: Severity.ERROR,
-    Code.STALE_ACCEPT: Severity.ERROR,
-    Code.STALE: Severity.WARNING,
-    Code.NO_RECHECK: Severity.WARNING,
-    Code.SUPERSEDED_WITHOUT_SUCCESSOR: Severity.ERROR,
-    Code.SUCCESSOR_ON_ACTIVE: Severity.ERROR,
-    Code.LONG_STATEMENT: Severity.WARNING,
-    Code.CLAIM_UNUSED: Severity.WARNING,
-    Code.SOURCE_UNUSED: Severity.WARNING,
-    Code.SOURCE_INCOMPLETE: Severity.ERROR,
-    Code.UNKNOWN_CHANNEL: Severity.WARNING,
-    Code.REQUIRED_FIELD: Severity.ERROR,
-    Code.REPEATED_URL: Severity.INFO,
-    Code.NO_OPTIONS: Severity.ERROR,
-    Code.NO_CRITERIA: Severity.ERROR,
-    Code.DUPLICATE_OPTION: Severity.ERROR,
-    Code.DUPLICATE_CRITERION: Severity.ERROR,
-    Code.UNKNOWN_OPTION: Severity.ERROR,
-    Code.UNKNOWN_CRITERION: Severity.ERROR,
-    Code.MODE_FIELD: Severity.ERROR,
-    Code.RULES_OUT_NEEDS_OPTION: Severity.ERROR,
-    Code.RULES_OUT_NEEDS_MUST: Severity.ERROR,
-    Code.WEAK_RULES_OUT: Severity.WARNING,
-    Code.NO_EVIDENCE: Severity.WARNING,
-    Code.DECISION_INCOMPLETE: Severity.ERROR,
-    Code.DECISION_WITHOUT_FORECAST: Severity.WARNING,
-    Code.UNDECIDED_HAS_CHOICE: Severity.ERROR,
-    Code.CHOSEN_RULED_OUT: Severity.ERROR,
-    Code.CHOSEN_WEAK_SUPPORT: Severity.WARNING,
-    Code.DECIDED_OPEN_CHECKS: Severity.WARNING,
-    Code.EXPLAIN_UNRESOLVED: Severity.WARNING,
-    Code.REVISIT_DUE: Severity.WARNING,
-    Code.BREAKS_IF_WEAK: Severity.WARNING,
-    Code.UNREVIEWED: Severity.INFO,
+@dataclass(frozen=True)
+class CodeSpec:
+    severity: Severity
+    meaning: str
+    """What `check` found, as listed in `ledger check --help`."""
+
+
+_E, _W, _I = Severity.ERROR, Severity.WARNING, Severity.INFO
+
+SPEC: dict[Code, CodeSpec] = {
+    Code.PARSE_ERROR: CodeSpec(_E, "the file is not valid YAML, or not a mapping"),
+    Code.SCHEMA: CodeSpec(_E, "a field is missing, unknown, or has the wrong type or value"),
+    Code.BAD_ID: CodeSpec(_E, "a file name is not a well-formed ID for its folder"),
+    Code.STRAY_FILE: CodeSpec(_W, "a file in an item folder is not a .yml file"),
+    Code.UNKNOWN_REF: CodeSpec(_E, "a citation names no item of the expected type"),
+    Code.UNKNOWN_ID_IN_TEXT: CodeSpec(_W, "an ID written in text names no item"),
+    Code.CITES_INVALID: CodeSpec(_E, "a cited claim is superseded or refuted"),
+    Code.CITES_CHANGED: CodeSpec(_E, "a cited item changed since the last `ledger clear`"),
+    Code.CITES_STALE: CodeSpec(_W, "a cited claim is past its recheck_by"),
+    Code.UNPINNED: CodeSpec(_W, "a citation was never pinned by `ledger clear`"),
+    Code.CYCLE: CodeSpec(_E, "claims cite each other in a loop"),
+    Code.ORPHAN_STATE: CodeSpec(_E, "a state file has no item"),
+    Code.STALE_ACCEPT: CodeSpec(_E, "the state file pins an item the item no longer cites"),
+    Code.STALE: CodeSpec(_W, "the claim is past its recheck_by"),
+    Code.NO_RECHECK: CodeSpec(
+        _W, "a web-sourced claim, or a personal one while `[recheck] personal` is set, has no recheck_by"
+    ),
+    Code.SUPERSEDED_WITHOUT_SUCCESSOR: CodeSpec(_E, "a superseded claim has no superseded_by"),
+    Code.SUCCESSOR_ON_ACTIVE: CodeSpec(_E, "superseded_by is set on a claim that is not superseded"),
+    Code.LONG_STATEMENT: CodeSpec(_W, f"a statement is over {LONG_STATEMENT} characters"),
+    Code.CLAIM_UNUSED: CodeSpec(_W, "no question or claim cites the claim"),
+    Code.SOURCE_UNUSED: CodeSpec(_W, "no claim cites the source"),
+    Code.SOURCE_INCOMPLETE: CodeSpec(
+        _E, "an official or secondary source has no publisher, or neither url nor local_copy"
+    ),
+    Code.UNKNOWN_CHANNEL: CodeSpec(_W, "a channel is not in `[vocab] channel`"),
+    Code.REQUIRED_FIELD: CodeSpec(_E, "a field the profile or `[required]` asks for is missing"),
+    Code.REPEATED_URL: CodeSpec(_I, "one URL is written inline in several claims"),
+    Code.NO_OPTIONS: CodeSpec(_E, "a question has no options"),
+    Code.NO_CRITERIA: CodeSpec(_E, "a choose question has no criteria"),
+    Code.DUPLICATE_OPTION: CodeSpec(_E, "two options share an id"),
+    Code.DUPLICATE_CRITERION: CodeSpec(_E, "two criteria share an id"),
+    Code.UNKNOWN_OPTION: CodeSpec(_E, "evidence, an open check or chosen names an option not in options"),
+    Code.UNKNOWN_CRITERION: CodeSpec(
+        _E, "evidence or an open check names a criterion not in criteria, or choose evidence has none"
+    ),
+    Code.MODE_FIELD: CodeSpec(_E, "prior, moves_if or outcome in choose mode, or a hypothesis without text"),
+    Code.RULES_OUT_NEEDS_OPTION: CodeSpec(_E, "rules_out evidence has no option"),
+    Code.RULES_OUT_NEEDS_MUST: CodeSpec(_E, "rules_out is on a consider criterion"),
+    Code.WEAK_RULES_OUT: CodeSpec(
+        _W, "rules_out rests on a basis not in `[basis] can_rule_out`, so the option stays in"
+    ),
+    Code.NO_EVIDENCE: CodeSpec(_W, "an open question cites no evidence"),
+    Code.DECISION_INCOMPLETE: CodeSpec(_E, "a decided choose question has no chosen or decided_on"),
+    Code.DECISION_WITHOUT_FORECAST: CodeSpec(_W, "a decided choose question has no probability or revisit"),
+    Code.UNDECIDED_HAS_CHOICE: CodeSpec(_E, "an open or withdrawn question has chosen, probability or decided_on"),
+    Code.CHOSEN_RULED_OUT: CodeSpec(_E, "the chosen option is ruled out"),
+    Code.CHOSEN_WEAK_SUPPORT: CodeSpec(_W, "the chosen option has no supporting evidence, or only weak"),
+    Code.DECIDED_OPEN_CHECKS: CodeSpec(_W, "a decided question still has open checks"),
+    Code.EXPLAIN_UNRESOLVED: CodeSpec(_W, "a decided explain question has every outcome open"),
+    Code.REVISIT_DUE: CodeSpec(_W, "a decided question is past its revisit date"),
+    Code.BREAKS_IF_WEAK: CodeSpec(_W, "a breaks_if claim rests on a weak basis"),
+    Code.UNREVIEWED: CodeSpec(_I, "an item was never reviewed, or changed since its review"),
 }
 
 
@@ -123,7 +142,7 @@ class Issue:
 
     @property
     def severity(self) -> Severity:
-        return SEVERITY[self.code]
+        return SPEC[self.code].severity
 
     def as_json(self) -> dict[str, str | None]:
         return {

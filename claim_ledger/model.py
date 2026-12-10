@@ -102,7 +102,7 @@ PartialDate = Annotated[date | str, PlainValidator(_published)]
 
 
 class Model(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
+    model_config = ConfigDict(extra="forbid", frozen=True, use_attribute_docstrings=True)
 
 
 # ---- derived basis (ADR-0008) ----
@@ -143,77 +143,138 @@ class WebSourceType(StrEnum):
 
 
 class Source(Model):
+    """A source many claims cite, or one with a local copy. Claims cite it with a `source:` basis
+    entry and keep their own quote. Official and secondary sources need `publisher` and either
+    `url` or `local_copy`."""
+
     title: Text
+    """Short name shown next to the ID."""
     source_type: SourceType
+    """`official`: the publisher speaks for the fact (a government on its rules, a firm on its own
+    prices). `secondary`: anyone else reporting it. `observed`: your own analysis; `url` names the
+    script."""
     url: Str | None = None
+    """Where the source is."""
     publisher: Str | None = None
+    """Who published it."""
     channel: Str | None = None
+    """Kind of publication, such as `price_list`. Must be in `[vocab] channel` when that list is
+    set."""
     language: Str | None = None
+    """Language of the source text."""
     published: PartialDate | None = None
+    """Publication date: `YYYY`, `YYYY-MM` or `YYYY-MM-DD`, quoted."""
     accessed: Date | None = None
+    """Date the source was read."""
     fetched_via: Str | None = None
+    """The tool or mirror it was fetched through, when not opened at `url` directly."""
     local_copy: Str | None = None
+    """Path of a saved copy, relative to ledger/."""
     sha256: Str | None = None
+    """Checksum of `local_copy`."""
     notes: Str | None = None
+    """Prose about the source."""
 
 
 # ---- basis entries ----
 
 
 class UrlBasis(Model):
+    """A web source written inline. Derived basis: its `source_type`."""
+
     KEY: ClassVar[str] = "url"
     url: Text
+    """Address of the page or file."""
     publisher: Text
+    """Who published it."""
     source_type: WebSourceType
+    """`official`: the publisher speaks for the fact. `secondary`: anyone else reporting it."""
     channel: Str | None = None
+    """Kind of publication, such as `price_list`. Must be in `[vocab] channel` when that list is
+    set."""
     quote: Text
+    """The source's words that back the statement, copied exactly."""
     accessed: Date
+    """Date the source was read."""
     published: PartialDate | None = None
+    """Publication date: `YYYY`, `YYYY-MM` or `YYYY-MM-DD`, quoted."""
     fetched_via: Str | None = None
+    """The tool or mirror it was fetched through, when not opened at `url` directly."""
     locator: Str | None = None
+    """Where in the source the quote is: page, table, column or query."""
 
 
 class SourceBasis(Model):
+    """A source item. Derived basis: the source's `source_type`."""
+
     KEY: ClassVar[str] = "source"
     source: Str
+    """Source ID."""
     quote: Str | None = None
+    """The source's words that back the statement, copied exactly."""
     locator: Str | None = None
+    """Where in the source the quote is: page, table, column or query."""
 
 
 class SaidBasis(Model):
+    """A person's own statement, such as a plan or a fact about themselves. Derived basis:
+    `personal`."""
+
     KEY: ClassVar[str] = "said"
     said: Text
+    """What the person said, in their words where they exist."""
     said_on: Date
+    """Date they said it."""
 
 
 class TestedBasis(Model):
+    """A person's own test, with nothing saved to rerun. Derived basis: `personal`."""
+
     KEY: ClassVar[str] = "test"
     test: Text
+    """What was tried and what happened."""
     done_on: Date
+    """Date of the test."""
 
 
 class ClaimBasis(Model):
+    """Another claim. Derived basis: `inferred`, as weak as its weakest input."""
+
     KEY: ClassVar[str] = "claim"
     claim: Str
+    """Claim ID."""
     note: Str | None = None
+    """How that claim bears on this one."""
 
 
 class RunBasis(Model):
+    """A run that shows the claim, such as an experiment. Derived basis: `observed`."""
+
     KEY: ClassVar[str] = "run"
     run: Text
+    """Run ID or link."""
     note: Str | None = None
+    """What the run shows."""
 
 
 class DatasetBasis(Model):
+    """A dataset that shows the claim. Derived basis: `observed`."""
+
     KEY: ClassVar[str] = "dataset"
     dataset: Text
+    """Dataset name, path or link."""
     note: Str | None = None
+    """What in the dataset shows it."""
 
 
 class ScriptBasis(Model):
+    """A script whose output shows the claim. Derived basis: `observed`."""
+
     KEY: ClassVar[str] = "script"
     script: Text
+    """Script path, with the commit when it matters."""
     note: Str | None = None
+    """What the output shows."""
 
 
 BASIS_TYPES: tuple[type[Model], ...] = (
@@ -264,16 +325,35 @@ class ClaimStatus(StrEnum):
     REFUTED = "refuted"
 
 
+# `check` warns on statements longer than this.
+LONG_STATEMENT = 300
+
+
 class Claim(Model):
+    """One sentence currently believed, with what it rests on. Its basis is derived from the
+    `basis` entries: the strongest entry counts, a claim with no entries is `asserted`, and claims
+    that cite each other in a loop count as `asserted`."""
+
     title: Text
+    """Short name shown next to the ID. Editing it flags nothing."""
     statement: Text
+    """The claim in one sentence, with its unit and period."""
     status: ClaimStatus = ClaimStatus.ACTIVE
+    """`active`: believed now. `superseded`: replaced by the claims in `superseded_by`.
+    `refuted`: shown to be false. Items citing a superseded or refuted claim fail `check`."""
     superseded_by: list[Str] = []
+    """IDs of the claims that replace this one; set only when `status` is `superseded`."""
     recheck_by: Date | None = None
+    """Date after which the claim is stale and its citers are flagged. Web-sourced claims need
+    one; `[recheck]` in ledger.toml sets the default for `ledger new claim --channel`."""
     basis: list[BasisEntry] = []
+    """What the claim rests on: a list of basis entries, listed below."""
     reasoning: Str | None = None
+    """Prose: how the basis supports the statement, its limits, claims it conflicts with."""
     components: list[Str] = []
+    """Names of the components the claim depends on; required by the `ml` profile."""
     verify: Str | None = None
+    """Path of a script that re-checks the claim (`ml` profile; not run yet)."""
 
 
 # ---- questions ----
@@ -309,51 +389,115 @@ class Outcome(StrEnum):
 
 
 class Option(Model):
+    """In `choose` mode, an option to pick. In `explain` mode, a rival hypothesis."""
+
     id: Text
+    """Short name that evidence, open checks and `chosen` refer to."""
     text: Str | None = None
+    """What the option or hypothesis is. Required in `explain` mode."""
     # explain mode only
     prior: Str | None = None
+    """`explain` only: how likely it is before the evidence, free text. Written before the check
+    runs and not edited after."""
     moves_if: Str | None = None
+    """`explain` only: the result that would count most against it, written before the check."""
     outcome: Annotated[Outcome, BeforeValidator(_yaml_bool_to_text)] | None = None
+    """`explain` only: what the evidence showed."""
 
 
 class Criterion(Model):
+    """What you want from the options. A preference is a criterion, not a claim: it is not true or
+    false, and there is nothing to recheck."""
+
     id: Text
+    """Short name that evidence and open checks refer to."""
     kind: CriterionKind
+    """`must`: an option that fails it is out; only `must` criteria take `rules_out`.
+    `consider`: weighed with the rest."""
     text: Str | None = None
+    """What the criterion asks for, such as "Annual fees under 0.2%"."""
 
 
 class Evidence(Model):
+    """A claim cited for or against an option. Evidence is a citation: a change to the claim flags
+    the question until `ledger clear`. For a fact about several options, repeat the entry once per
+    option."""
+
     claim: Str
+    """Claim ID."""
     option: Str | None = None
+    """Option ID. `null` for a fact about the criterion itself: `supports` says why the criterion
+    matters, `against` that it matters less; it counts toward no option."""
     criterion: Str | None = None
+    """Criterion ID; required in `choose` mode."""
     effect: Effect
+    """`supports` or `against` the option. `rules_out` eliminates it, only on a `must` criterion and
+    only when the claim's basis is in `[basis] can_rule_out`."""
     note: Str | None = None
+    """How the claim bears on the option."""
 
 
 class OpenCheck(Model):
+    """A task that belongs to this question, such as a fact still to look up."""
+
     text: Text
+    """What to check."""
     option: Str | None = None
+    """Option ID it concerns, if one."""
     criterion: Str | None = None
+    """Criterion ID it concerns, if one."""
 
 
 class Question(Model):
+    """A question worked in one of two modes. `choose`: options weighed against criteria, ending in
+    `chosen`. `explain`: options are rival hypotheses with priors, ending in outcomes; criteria are
+    optional and results go in `notes`.
+
+    Where a sentence goes:
+
+    - What you want from the options: a criterion.
+    - A fact about one option: a claim, cited as evidence with that option and a criterion.
+    - A fact that explains why a criterion matters, or matters less: a claim, cited as evidence
+      with `option: null` and that criterion.
+    - A fact the whole choice rests on, tied to no criterion: a claim in `holds_if` or
+      `breaks_if`.
+    - What the question covers and leaves out: `scope`."""
+
     title: Text
+    """Short name shown next to the ID."""
     question: Text
+    """The question in one sentence."""
     mode: Mode
+    """`choose` or `explain`, as above."""
     state: QuestionState = QuestionState.OPEN
+    """A decided `choose` question needs `chosen` and `decided_on`, and warns without
+    `probability` and `revisit`. A decided `explain` question needs an outcome other than
+    `open`."""
     options: list[Option] = []
+    """The options, or in `explain` mode the hypotheses."""
     criteria: list[Criterion] = []
+    """What you want from the options; required in `choose` mode."""
     evidence: list[Evidence] = []
+    """Claims cited for or against options."""
     open_checks: list[OpenCheck] = []
+    """Tasks left on this question."""
     chosen: Str | None = None
+    """`choose` only: ID of the option picked; set when decided."""
     probability: Str | None = None
+    """How likely the choice is to turn out right, free text; set when decided."""
     decided_on: Date | None = None
+    """Date of the decision."""
     revisit: Date | None = None
+    """Date to look at the decision again; `check` warns once it passes."""
     holds_if: list[Str] = []
+    """Claim IDs the choice rests on. These are citations, like evidence."""
     breaks_if: list[Str] = []
+    """Claim IDs that would overturn the choice. These are citations; `check` warns when one rests
+    on a weak basis."""
     scope: Str | None = None
+    """Prose: what the question covers and leaves out."""
     notes: Str | None = None
+    """Prose. In `explain` mode, the results."""
 
 
 ItemData = Source | Claim | Question
