@@ -11,7 +11,7 @@
 {% endfor %}
 {% if source.url %}<tr><th>url</th><td>{% set href = source.url|safe_url %}{% if href %}<a href="{{ href }}">{{ source.url }}</a>{% else %}{{ source.url }}{% endif %}</td></tr>{% endif %}
 </table>
-{% if source.notes %}<h2>Notes</h2><div class="prose">{{ source.notes }}</div>{% endif %}
+{% if source.notes %}<h2>Notes</h2><div class="prose">{{ page.prose(source.notes) }}</div>{% endif %}
 {{ cited_by_list(page, cited_by) }}
 {{ issue_list(page, item_id) }}
 {% endblock %}

@@ -13,25 +13,25 @@
   source {{ ref(page, e.source) }}{% if e.locator %} <span class="muted">{{ e.locator }}</span>{% endif %}
   {% if e.quote %}<blockquote>{{ e.quote }}</blockquote>{% endif %}
 {% elif e.said is defined %}
-  <span class="chip">said</span> {{ e.said }} <span class="muted">({{ e.said_on }})</span>
+  <span class="chip">said</span> {{ page.prose(e.said) }} <span class="muted">({{ e.said_on }})</span>
 {% elif e.test is defined %}
-  <span class="chip">tested</span> {{ e.test }} <span class="muted">({{ e.done_on }})</span>
+  <span class="chip">tested</span> {{ page.prose(e.test) }} <span class="muted">({{ e.done_on }})</span>
 {% elif e.claim is defined %}
-  {{ ref(page, e.claim) }}{% if e.note %} <span class="muted">{{ e.note }}</span>{% endif %}
+  {{ ref(page, e.claim) }}{% if e.note %} <span class="muted">{{ page.prose(e.note) }}</span>{% endif %}
   {% if depth < 4 and e.claim not in seen and page.exists(e.claim) %}
   {% set inner = page.snapshot.items[e.claim].data %}
   <ul>{% for sub in inner.basis %}<li>{{ basis_entry(sub, depth + 1, seen + [e.claim]) }}</li>{% endfor %}</ul>
   {% endif %}
-{% elif e.run is defined %}<span class="chip">run</span> {{ e.run }}{% if e.note %} <span class="muted">{{ e.note }}</span>{% endif %}
-{% elif e.dataset is defined %}<span class="chip">dataset</span> {{ e.dataset }}{% if e.note %} <span class="muted">{{ e.note }}</span>{% endif %}
-{% elif e.script is defined %}<span class="chip">script</span> {{ e.script }}{% if e.note %} <span class="muted">{{ e.note }}</span>{% endif %}
+{% elif e.run is defined %}<span class="chip">run</span> {{ e.run }}{% if e.note %} <span class="muted">{{ page.prose(e.note) }}</span>{% endif %}
+{% elif e.dataset is defined %}<span class="chip">dataset</span> {{ e.dataset }}{% if e.note %} <span class="muted">{{ page.prose(e.note) }}</span>{% endif %}
+{% elif e.script is defined %}<span class="chip">script</span> {{ e.script }}{% if e.note %} <span class="muted">{{ page.prose(e.note) }}</span>{% endif %}
 {% endif %}
 {%- endmacro %}
 
 {% block content %}
 <p class="muted id">{{ item_id }} · claim · {{ claim.status.value }}</p>
 <h1>{{ claim.title }}</h1>
-<p><strong>{{ claim.statement }}</strong></p>
+<p><strong>{{ page.prose(claim.statement) }}</strong></p>
 <p>Basis: <span class="chip{{ ' weak' if page.is_weak(item_id) }}">{{ page.basis(item_id) }}</span>
 {% if claim.recheck_by %} · recheck by {{ claim.recheck_by }}{% endif %}
 {% if claim.components %} · components {% for c in claim.components %}<span class="chip">{{ c }}</span>{% endfor %}{% endif %}
@@ -43,7 +43,7 @@
 <h2>Basis</h2>
 {% if claim.basis %}<ul>{% for e in claim.basis %}<li>{{ basis_entry(e, 0, [item_id]) }}</li>{% endfor %}</ul>
 {% else %}<p class="muted">reasoning only</p>{% endif %}
-{% if claim.reasoning %}<h2>Reasoning</h2><div class="prose">{{ claim.reasoning }}</div>{% endif %}
+{% if claim.reasoning %}<h2>Reasoning</h2><div class="prose">{{ page.prose(claim.reasoning) }}</div>{% endif %}
 
 {% if deps %}
 <h2>Dependencies</h2>

@@ -1,10 +1,10 @@
 {% from "macros.html" import ref, issue_list %}
 {% if q.open_checks %}
 <h2>Open checks</h2>
-<ul>{% for c in q.open_checks %}<li>{% if c.option %}<span class="chip">{{ c.option }}</span>{% endif %}{% if c.criterion %}<span class="chip">{{ c.criterion }}</span>{% endif %} {{ c.text }}</li>{% endfor %}</ul>
+<ul>{% for c in q.open_checks %}<li>{% if c.option %}<span class="chip">{{ c.option }}</span>{% endif %}{% if c.criterion %}<span class="chip">{{ c.criterion }}</span>{% endif %} {{ page.prose(c.text) }}</li>{% endfor %}</ul>
 {% endif %}
 {% for name, ids in [('Holds if', q.holds_if), ('Breaks if', q.breaks_if)] if ids %}
 <h2>{{ name }}</h2><ul>{% for id in ids %}<li>{{ ref(page, id) }}</li>{% endfor %}</ul>
 {% endfor %}
-{% if q.notes %}<h2>Notes</h2><div class="prose">{{ q.notes }}</div>{% endif %}
+{% if q.notes %}<h2>Notes</h2><div class="prose">{{ page.prose(q.notes) }}</div>{% endif %}
 {{ issue_list(page, item_id) }}

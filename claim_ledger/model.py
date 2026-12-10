@@ -40,6 +40,7 @@ DIRECTORY: dict[ItemType, str] = {
 ID_ALPHABET = "23456789abcdefghijkmnpqrstuvwxyz"
 ID_LENGTH = 5
 _ID_PATTERN = re.compile(rf"^(src|clm|q)-[{ID_ALPHABET}]{{{ID_LENGTH}}}$")
+ID_IN_TEXT = re.compile(rf"\b(?:src|clm|q)-[{ID_ALPHABET}]{{{ID_LENGTH}}}\b")
 
 
 def item_type_of(item_id: str) -> ItemType | None:

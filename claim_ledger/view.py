@@ -18,6 +18,7 @@ from typing import cast
 from urllib.parse import unquote
 
 from jinja2 import Environment, PackageLoader, select_autoescape
+from markupsafe import Markup, escape
 
 from claim_ledger import actions
 from claim_ledger.analysis import option_support, ruled_out, verify_next
@@ -25,6 +26,7 @@ from claim_ledger.config import Config, ConfigError, load_config
 from claim_ledger.graph import Snapshot
 from claim_ledger.issues import Code, Severity
 from claim_ledger.model import (
+    ID_IN_TEXT,
     Claim,
     ClaimBasis,
     Effect,
@@ -143,6 +145,13 @@ class Page:
 
     def mark(self, effect: Effect) -> str:
         return _EFFECT_MARK[effect]
+
+    def prose(self, text: str | None) -> Markup:
+        """Escaped text with the IDs of existing items turned into links."""
+        return Markup(ID_IN_TEXT.sub(
+            lambda m: f'<a class="id" href="/item/{m[0]}">{m[0]}</a>' if self.exists(m[0]) else m[0],
+            str(escape(text or "")),
+        ))
 
     def basis_children(self, item_id: str) -> list[str]:
         claim = self.snapshot.claim(item_id)

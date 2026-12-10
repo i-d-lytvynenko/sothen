@@ -8,9 +8,9 @@
 <tr><th>Hypothesis</th><th>Prior</th><th>Moves if</th><th>Outcome</th><th>Evidence</th></tr>
 {% for o in q.options %}
 <tr class="{{ 'struck' if o.id in eliminated or (o.outcome and o.outcome.value == 'false') }}">
-<td><strong>{{ o.id }}</strong> {{ o.text or '' }}{% if o.id in eliminated %}<br><span class="flag">ruled out</span> by {{ eliminated[o.id]|join(', ') }}{% endif %}</td>
+<td><strong>{{ o.id }}</strong> {{ page.prose(o.text) }}{% if o.id in eliminated %}<br><span class="flag">ruled out</span> by {{ eliminated[o.id]|join(', ') }}{% endif %}</td>
 <td>{{ o.prior or '' }}</td><td>{{ o.moves_if or '' }}</td><td>{{ o.outcome.value if o.outcome else 'open' }}</td>
-<td><ul class="ev">{% for e in q.evidence if e.option == o.id %}<li>{{ effect(page, e) }} {{ ref(page, e.claim) }}{% if e.criterion %} <span class="chip">{{ e.criterion }}</span>{% endif %}{% if e.note %} <span class="muted">{{ e.note }}</span>{% endif %}</li>{% endfor %}</ul></td>
+<td><ul class="ev">{% for e in q.evidence if e.option == o.id %}<li>{{ effect(page, e) }} {{ ref(page, e.claim) }}{% if e.criterion %} <span class="chip">{{ e.criterion }}</span>{% endif %}{% if e.note %} <span class="muted">{{ page.prose(e.note) }}</span>{% endif %}</li>{% endfor %}</ul></td>
 </tr>
 {% endfor %}
 </table>

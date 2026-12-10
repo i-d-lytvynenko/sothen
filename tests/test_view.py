@@ -136,3 +136,20 @@ def test_claim_page_shows_personal_basis_entries(server: tuple[int, str, LedgerD
 
     assert status == 200
     assert "stated in chat" in page and "opened the passport and read the expiry date" in page
+
+
+def test_ids_in_text_link_to_existing_items(server: tuple[int, str, LedgerDir]) -> None:
+    port, _, ledger = server
+    ledger.write(
+        "q-bbbbb",
+        choose_question(
+            scope="Fees from clm-aaaaa; clm-zzzzz is gone; <b>clm-aaaaa</b>",
+            open_checks=[{"text": "Recheck clm-aaaaa."}],
+        ),
+    )
+
+    _, page = request(port, "GET", "/item/q-bbbbb")
+
+    assert page.count('<a class="id" href="/item/clm-aaaaa">clm-aaaaa</a>') == 3
+    assert "clm-zzzzz is gone" in page and 'href="/item/clm-zzzzz"' not in page
+    assert "&lt;b&gt;" in page

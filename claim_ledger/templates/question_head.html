@@ -7,4 +7,4 @@
 <p>Chosen: <strong>{{ q.chosen or '—' }}</strong>{% if q.probability %} · probability {{ q.probability }}{% endif %}
 {% if q.decided_on %} · decided {{ q.decided_on }}{% endif %}{% if q.revisit %} · revisit {{ q.revisit }}{% endif %}</p>
 {% endif %}
-{% if q.scope %}<div class="prose">{{ q.scope }}</div>{% endif %}
+{% if q.scope %}<div class="prose">{{ page.prose(q.scope) }}</div>{% endif %}

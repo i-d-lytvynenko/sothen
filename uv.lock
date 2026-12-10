@@ -38,6 +38,7 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "jinja2" },
+    { name = "markupsafe" },
     { name = "pydantic" },
     { name = "pyyaml" },
     { name = "typer" },
@@ -56,6 +57,7 @@ typecheck = [
 [package.metadata]
 requires-dist = [
     { name = "jinja2", specifier = ">=3.1,<4" },
+    { name = "markupsafe", specifier = ">=2.1,<4" },
     { name = "pydantic", specifier = ">=2.10,<3" },
     { name = "pyyaml", specifier = ">=6.0,<7" },
     { name = "typer", specifier = ">=0.15,<1" },
