@@ -84,6 +84,8 @@ uv tool install --editable .
 
 Commands find the ledger by walking up from the working directory to a `ledger/ledger.toml`.
 
+`ledger --help` holds the workflow and rules for agents. Point a project's `AGENTS.md` at it.
+
 ## Files
 
 The layout of `ledger/`, every item field and what `check` flags are in

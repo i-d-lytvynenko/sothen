@@ -24,7 +24,44 @@ from claim_ledger.model import Claim, ItemType, Mode, Question, Source
 from claim_ledger.rules import Assessment, assess
 from claim_ledger.store import create_items, init_ledger, load, mint_ids
 
-app = typer.Typer(no_args_is_help=True, help="A ledger of sources, claims and questions.")
+# The guide for agents lives in the help text so it changes with the code; `--help` is what an
+# agent tries first on an unknown command.
+GUIDE = """A ledger of sources, claims and questions, kept as YAML files in ledger/.
+
+**Workflow**
+
+1. `ledger new claim|source|question` writes template files with fresh IDs. Scripts that write
+   files in bulk take IDs from `ledger id`.
+2. Fill in the templates. `check` names each wrong field and the values it allows.
+3. Run `ledger check` and fix every error; each issue prints a hint. `ledger show ID` explains
+   one item.
+4. When `check` says a cited item changed, confirm the citing item still holds, edit it if not,
+   then run `ledger clear ID`.
+5. Commit ledger/ with the rest of the work, state/ included.
+
+**Rules**
+
+- `ledger review` records that a person read the item. Agents do not run it: the viewer and
+  `check` use it to show which items no person has read yet.
+- Do not write an ID by hand. `new` and `id` pick IDs at random and skip ones already taken;
+  an ID typed by hand can overwrite an item or clash with one added on another branch.
+- Never delete an item. Set a claim's `status` to `superseded` (with `superseded_by`) or
+  `refuted`, or a question's `state` to `withdrawn`, and say why. Deleting loses the record of
+  what was believed and why it changed, and leaves the items that cite it pointing at nothing.
+- One fact per claim, with its unit and period. Citations, recheck dates and change flags apply
+  to a whole claim, so two facts in one claim go stale together, and a number without its unit
+  and period cannot be checked again.
+- A quote is copied word for word from the source, so a reader can check the statement against
+  it without opening the source.
+- When two claims conflict, keep both; each names the other in `reasoning`, and a question
+  settles them. Dropping one hides that the sources disagree.
+- The ledger holds only what is true or false. Items are cited, rechecked and flagged when they
+  change, and a note or a task can be none of these. Handoff notes and to-do lists go
+  elsewhere; a task that belongs to one question is an `open_checks` entry on it.
+- Project conventions, if any, are in ledger/README.md. Read it before writing items.
+"""
+
+app = typer.Typer(no_args_is_help=True, help=GUIDE, rich_markup_mode="markdown")
 
 
 def _fail(message: str, code: int = 2) -> NoReturn:
@@ -62,6 +99,7 @@ def init(profile: Annotated[Profile, typer.Option(help="Built-in profile")] = Pr
         _fail(f"{_shown(directory)} already exists")
     init_ledger(directory, config_template(profile))
     typer.echo(f"created {_shown(directory)} ({profile.value} profile)")
+    typer.echo("tell agents in AGENTS.md: run `ledger --help` before editing ledger/")
 
 
 @app.command()
@@ -190,7 +228,10 @@ def clear(
         bool, typer.Option("--unpinned", help="Pin only never-pinned citations (all items if no IDs)")
     ] = False,
 ) -> None:
-    """Accept that what the items cite changed: pin current fingerprints in state/."""
+    """Accept that what the items cite changed: pin current fingerprints in state/.
+
+    Clear an item only after confirming it still holds with what it cites as they are now.
+    """
     config, snapshot = _open()
     if not item_ids and not unpinned:
         _fail("give item IDs, or --unpinned")
@@ -206,7 +247,10 @@ def clear(
 
 @app.command()
 def review(item_ids: Annotated[list[str], typer.Argument(help="Items to mark reviewed")]) -> None:
-    """Record a sign-off on items as they are now."""
+    """Record a sign-off on items as they are now.
+
+    This is a person's statement that they read the items. Agents do not run it.
+    """
     config, snapshot = _open()
     try:
         actions.review(snapshot, config.root, item_ids, date.today())

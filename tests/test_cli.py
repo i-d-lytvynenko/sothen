@@ -107,3 +107,16 @@ def test_review_then_check_counts_no_unreviewed_items(project: Path) -> None:
 
     summary = json.loads(runner.invoke(app, ["check", "--json"]).output)["summary"]
     assert summary["unreviewed"] == 0
+
+
+def test_help_carries_the_guide_for_agents() -> None:
+    result = runner.invoke(app, ["--help"])
+
+    assert "ledger clear" in result.output
+    assert "Agents do not run it" in result.output
+
+
+def test_init_tells_how_to_point_agents_at_the_guide(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(tmp_path)
+
+    assert "ledger --help" in runner.invoke(app, ["init"]).output
