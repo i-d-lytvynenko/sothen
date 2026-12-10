@@ -53,3 +53,16 @@ def test_new_help_lists_only_its_own_type() -> None:
     assert "sha256" in output
     assert "superseded_by" not in output
 
+
+def test_new_help_lists_required_fields_first() -> None:
+    output = runner.invoke(app, ["new", "question", "--help"], terminal_width=200).output
+    evidence = output[output.index("evidence:", output.index("List items")) :]
+
+    assert evidence.index("effect (required") < evidence.index("option:")
+
+
+def test_new_help_points_back_to_a_repeated_field() -> None:
+    output = runner.invoke(app, ["new", "claim", "--help"], terminal_width=200).output
+    source_entry = output[output.index("source entry") : output.index("said entry")]
+
+    assert "quote: as in the url entry." in source_entry

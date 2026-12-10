@@ -57,7 +57,11 @@ def _one_line(text: str | None) -> str:
     return " ".join(_doc(text).split())
 
 
-def _field_line(name: str, info: FieldInfo) -> str:
+# Text already shown on this page, by field name and description, mapped to where it was shown.
+_Seen = dict[tuple[str, str], str]
+
+
+def _field_line(name: str, info: FieldInfo, seen: _Seen, where: str) -> str:
     facts: list[str] = []
     if info.is_required():
         facts.append("required")
@@ -68,11 +72,16 @@ def _field_line(name: str, info: FieldInfo) -> str:
     if isinstance(default, StrEnum):
         facts.append(f"default {default.value}")
     shown = f" ({'; '.join(facts)})" if facts else ""
-    return f"- `{name}`{shown}: {_one_line(info.description)}"
+    description = _one_line(info.description)
+    first = seen.setdefault((name, description), where)
+    text = description if first == where else f"as in {first}."
+    return f"- `{name}`{shown}: {text}"
 
 
-def _fields(model: type[BaseModel]) -> list[str]:
-    return [_field_line(name, info) for name, info in model.model_fields.items()]
+def _fields(model: type[BaseModel], seen: _Seen, where: str) -> list[str]:
+    # Required fields first, so a reader filling in a template sees what it cannot leave out.
+    ordered = sorted(model.model_fields.items(), key=lambda item: not item[1].is_required())
+    return [_field_line(name, info, seen, where) for name, info in ordered]
 
 
 def documented_models() -> list[type[BaseModel]]:
@@ -83,7 +92,7 @@ def documented_models() -> list[type[BaseModel]]:
     return models
 
 
-def _basis_section() -> list[str]:
+def _basis_section(seen: _Seen) -> list[str]:
     order = ", ".join(b.value for b in sorted(STRENGTH, key=lambda b: -STRENGTH[b]))
     lines = [
         "**Basis entries** (each item of `basis`; the first key tells the kind apart).",
@@ -92,31 +101,32 @@ def _basis_section() -> list[str]:
     ]
     for model in BASIS_TYPES:
         key = str(getattr(model, "KEY"))
-        lines += [f"*`{key}` entry*: {_one_line(model.__doc__)}", ""]
-        lines += _fields(model)
-        lines.append("")
+        lines.append(f"- *`{key}` entry*: {_one_line(model.__doc__)}")
+        lines += ["  " + line for line in _fields(model, seen, f"the `{key}` entry")]
+    lines.append("")
     return lines
 
 
 def field_reference(item_type: ItemType) -> str:
     """Every authored field of one item type, its allowed values and what it holds."""
     model = MODEL_OF[item_type]
+    seen: _Seen = {}
     lines = [
         f"**{item_type.value.capitalize()}**: `{DIRECTORY[item_type]}/{PREFIX[item_type]}-xxxxx.yml`",
         "",
         _doc(model.__doc__),
         "",
-        "Fields:",
-        "",
+        "**Fields**",
     ]
-    lines += _fields(model)
+    lines += _fields(model, seen, f"the {item_type.value} fields")
     lines.append("")
     if model is Claim:
-        lines += _basis_section()
+        lines += _basis_section(seen)
+    if _NESTED[item_type]:
+        lines += ["", "**List items**"]
     for name, nested in _NESTED[item_type]:
-        lines += [f"*Each item of `{name}`*: {_one_line(nested.__doc__)}", ""]
-        lines += _fields(nested)
-        lines.append("")
+        lines.append(f"- *`{name}`*: {_one_line(nested.__doc__)}")
+        lines += ["  " + line for line in _fields(nested, seen, f"`{name}`")]
     return "\n".join(lines).rstrip() + "\n"
 
 
