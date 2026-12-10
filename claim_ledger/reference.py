@@ -136,13 +136,20 @@ def field_reference(item_type: ItemType) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
+_SEVERITY_HEADING = {Severity.ERROR: "Errors", Severity.WARNING: "Warnings", Severity.INFO: "Info"}
+_SEVERITY_EFFECT = {
+    Severity.ERROR: "Fail `check`.",
+    Severity.WARNING: "Print, and do not fail `check`.",
+    Severity.INFO: "Print only with `-v`.",
+}
+
+
 def check_reference() -> str:
     """The issue codes `check` reports, and which fields count as a change."""
-    lines = ["**Issue codes**", ""]
+    lines = ["**Issue codes**", "", "| Code | Means |", "|---|---|"]
     for severity in Severity:
-        for code, spec in SPEC.items():
-            if spec.severity is severity:
-                lines.append(f"- `{code.value}` ({severity.value}): {spec.meaning}")
+        lines += ["| | |", f"| **{_SEVERITY_HEADING[severity]}** | {_SEVERITY_EFFECT[severity]} |"]
+        lines += [f"| `{code.value}` | {spec.meaning} |" for code, spec in SPEC.items() if spec.severity is severity]
     excluded = " and ".join(f"`{f}`" for f in sorted(BASIS_EXCLUDED))
     claim_fields = ", ".join(
         f"`{f}`" + (f" (without each entry's {excluded})" if f == "basis" else "")
@@ -163,8 +170,7 @@ def check_reference() -> str:
         "Items further from a flagged item, such as a question citing a claim that cites a changed",
         "claim, show as possibly affected in `show` and the viewer, and do not fail `check`.",
         "",
-        "Errors fail `check`. Info issues print only with `-v`. An expected issue on one item can be",
-        "silenced with an `[[ignore]]` entry in ledger.toml.",
+        "An expected issue on one item can be silenced with an `[[ignore]]` entry in ledger.toml.",
     ]
     return "\n".join(lines) + "\n"
 
