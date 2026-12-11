@@ -1,4 +1,5 @@
 import pytest
+import yaml
 
 from claim_ledger.issues import Code
 from tests.helpers import LedgerDir, web_claim
@@ -142,3 +143,40 @@ def test_unquoted_published_year_asks_for_quotes(ledger: LedgerDir) -> None:
     [(message, _)] = schema_messages(ledger, "clm-aaaaa")
 
     assert "quote a year: '2023'" in message
+
+
+def language_claim(language: object) -> dict[str, object]:
+    claim = web_claim()
+    claim["basis"][0]["language"] = language
+    return claim
+
+
+def test_url_entry_accepts_a_language_code(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", language_claim("nl"))
+
+    assert schema_messages(ledger, "clm-aaaaa") == []
+
+
+@pytest.mark.parametrize("language", ["Dutch", "NL", "nld"])
+def test_language_rejects_anything_but_a_two_letter_code(ledger: LedgerDir, language: str) -> None:
+    ledger.write("clm-aaaaa", language_claim(language))
+
+    [(message, _)] = schema_messages(ledger, "clm-aaaaa")
+
+    assert message.startswith("basis[0].language:") and "ISO 639-1" in message
+
+
+def test_unquoted_norwegian_code_asks_for_quotes(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", yaml.safe_dump(language_claim("no")).replace("language: 'no'", "language: no"))
+
+    [(message, _)] = schema_messages(ledger, "clm-aaaaa")
+
+    assert "quote the code: 'no'" in message
+
+
+def test_source_language_takes_the_same_codes(ledger: LedgerDir) -> None:
+    ledger.write("src-aaaaa", {"title": "t", "source_type": "official", "publisher": "p", "url": "https://x.org", "language": "Dutch"})
+
+    [(message, _)] = schema_messages(ledger, "src-aaaaa")
+
+    assert message.startswith("language:")

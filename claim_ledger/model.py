@@ -118,6 +118,21 @@ def _published(value: object) -> date | str:
 # Sources often show only a year.
 PartialDate = Annotated[date | str, PlainValidator(_published)]
 
+_LANGUAGE = re.compile(r"^[a-z]{2}$")
+
+
+def _language(value: object) -> str:
+    # YAML reads Norwegian `no` as false.
+    if isinstance(value, bool):
+        raise ValueError("quote the code: 'no'" if value is False else "quote the code")
+    if isinstance(value, str) and _LANGUAGE.match(value):
+        return value
+    raise ValueError("use a two-letter ISO 639-1 code in lower case, such as nl")
+
+
+# A fixed code, so a later tool can group by it.
+Language = Annotated[str, PlainValidator(_language)]
+
 
 class Model(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, use_attribute_docstrings=True)
@@ -178,8 +193,8 @@ class Source(Model):
     channel: Str | None = None
     """Kind of publication, such as `price_list`. Must be in `[vocab] channel` when that list is
     set."""
-    language: Str | None = None
-    """Language of the source text."""
+    language: Language | None = None
+    """Language of the source text: a two-letter ISO 639-1 code, such as `nl`."""
     published: PartialDate | None = None
     """Publication date: `YYYY`, `YYYY-MM` or `YYYY-MM-DD`, quoted."""
     accessed: Date | None = None
@@ -212,6 +227,8 @@ class UrlBasis(Model):
     set."""
     quote: Text
     """The source's words that back the statement, copied exactly."""
+    language: Language | None = None
+    """Language of the page and quote: a two-letter ISO 639-1 code, such as `nl`."""
     accessed: Date
     """Date the source was read."""
     published: PartialDate | None = None
