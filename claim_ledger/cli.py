@@ -8,7 +8,6 @@ from typing import Annotated, NoReturn
 import typer
 
 from claim_ledger import actions
-from claim_ledger.analysis import option_support
 from claim_ledger.config import (
     LEDGER_DIR,
     Config,
@@ -20,9 +19,10 @@ from claim_ledger.config import (
 )
 from claim_ledger.graph import Snapshot
 from claim_ledger.issues import Code, Severity
-from claim_ledger.model import Claim, ItemType, Mode, Question, Source
+from claim_ledger.model import ItemType, Mode
 from claim_ledger.reference import check_reference, field_reference
-from claim_ledger.rules import Assessment, assess
+from claim_ledger.rules import assess
+from claim_ledger.show import Focus, FocusError, show_lines
 from claim_ledger.store import create_items, init_ledger, load, mint_ids
 
 # The guide for agents lives in the help text so it changes with the code; `--help` is what an
@@ -196,64 +196,33 @@ def check(
     raise typer.Exit(0 if report.ok else 1)
 
 
-def _label(assessment: Assessment, item_id: str) -> str:
-    item = assessment.snapshot.items.get(item_id)
-    return f"{item_id}  {item.title}" if item is not None else f"{item_id}  (missing)"
-
-
-def _show_lines(assessment: Assessment, item_id: str) -> list[str]:
-    snapshot = assessment.snapshot
-    item = snapshot.items[item_id]
-    lines = [f"{item_id}  [{item.type.value}]  {item.title}", f"  file: {item.path}"]
-    lines.append(f"  reviewed: {'yes' if assessment.is_reviewed(item_id) else 'no'}")
-    match item.data:
-        case Claim() as claim:
-            derived = assessment.bases[item_id]
-            basis = derived.kind.value
-            if derived.effective is not derived.kind:
-                basis += f" (as weak as {derived.effective.value})"
-            lines += [
-                f"  statement: {claim.statement}",
-                f"  status: {claim.status.value}   basis: {basis}   recheck_by: {claim.recheck_by or '-'}",
-            ]
-            if claim.superseded_by:
-                lines.append(f"  superseded by: {', '.join(claim.superseded_by)}")
-        case Question() as question:
-            lines.append(f"  question: {question.question}")
-            lines.append(f"  mode: {question.mode.value}   state: {question.state.value}")
-            if question.chosen:
-                lines.append(f"  chosen: {question.chosen} ({question.probability or 'no probability'})")
-            for support in option_support(snapshot, assessment.config, assessment.bases, question):
-                status = f"ruled out by {', '.join(support.ruled_out_by)}" if support.ruled_out_by else "in play"
-                weak = f", weak support: {', '.join(support.weak_support)}" if support.weak_support else ""
-                lines.append(f"    option {support.option}: {status}; {support.supports} supporting{weak}")
-        case Source() as source:
-            lines.append(f"  source_type: {source.source_type.value}   url: {source.url or '-'}")
-    dependencies = assessment.deps.get(item_id, [])
-    if dependencies:
-        lines.append("  depends on:")
-        lines += [f"    [{d.status.value}] {d.reason}" for d in dependencies]
-    cited_by = sorted(snapshot.cited_by.get(item_id, ()))
-    if cited_by:
-        lines.append("  cited by:")
-        lines += [f"    {_label(assessment, c)}" for c in cited_by]
-    upstream = sorted(assessment.affected.get(item_id, ()))
-    if upstream:
-        lines.append(f"  possibly affected: upstream {', '.join(upstream)} flagged")
-    issues = [i for i in assessment.report.for_item(item_id) if i.severity is not Severity.INFO]
-    if issues:
-        lines.append("  issues:")
-        lines += [f"    {i.severity.value}: {i.code.value}: {i.message}" for i in issues]
-    return lines
-
-
 @app.command()
-def show(item_id: Annotated[str, typer.Argument(help="Item ID")]) -> None:
-    """Show an item, what it cites, what cites it, and its flags."""
+def show(
+    item_id: Annotated[str, typer.Argument(help="Item ID")],
+    evidence: Annotated[
+        bool, typer.Option("--evidence", help="Question: list claims and open checks by option and criterion")
+    ] = False,
+    options: Annotated[
+        list[str] | None, typer.Option("--option", help="Question: show only this option; repeatable")
+    ] = None,
+    criteria: Annotated[
+        list[str] | None, typer.Option("--criterion", help="Question: show only this criterion; repeatable")
+    ] = None,
+) -> None:
+    """Show an item, what it cites, what cites it, and its flags.
+
+    For a question, also a matrix of criteria by options with evidence and open-check counts.
+    Dependencies that are unchanged are counted, not listed.
+    """
     config, snapshot = _open()
     if item_id not in snapshot.items:
         _fail(f"no such item: {item_id}")
-    typer.echo("\n".join(_show_lines(assess(snapshot, config, date.today()), item_id)))
+    focus = Focus(frozenset(options or ()), frozenset(criteria or ()))
+    try:
+        lines = show_lines(assess(snapshot, config, date.today()), item_id, focus, evidence)
+    except FocusError as error:
+        _fail(str(error))
+    typer.echo("\n".join(lines))
 
 
 @app.command()

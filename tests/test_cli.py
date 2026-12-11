@@ -93,6 +93,69 @@ def test_show_lists_citers_and_flags(project: Path) -> None:
     assert "q-qqqqq" in output and "stale" in output
 
 
+def _question_with_evidence(project: Path) -> None:
+    write(project / "claims" / "clm-aaaaa.yml", web_claim(statement="Alpha charges no fee."))
+    write(project / "claims" / "clm-bbbbb.yml", web_claim(statement="Beta charges 2 EUR a trade."))
+    write(project / "claims" / "clm-ccccc.yml", web_claim(statement="Fees add up over 30 years."))
+    evidence = [
+        {"claim": "clm-aaaaa", "option": "alpha", "criterion": "cost", "effect": "supports", "note": "Cheapest."},
+        {"claim": "clm-bbbbb", "option": "beta", "criterion": "cost", "effect": "against"},
+        {"claim": "clm-ccccc", "option": None, "criterion": "cost", "effect": "supports"},
+    ]
+    checks = [{"text": "Does beta charge for custody?", "option": "beta", "criterion": "cost"}]
+    write(project / "questions" / "q-qqqqq.yml", choose_question(evidence, open_checks=checks))
+
+
+def test_show_question_prints_a_matrix_with_open_check_counts(project: Path) -> None:
+    _question_with_evidence(project)
+
+    lines = runner.invoke(app, ["show", "q-qqqqq"]).output.splitlines()
+
+    [cost_row] = [line for line in lines if line.strip().startswith("cost (consider)")]
+    assert cost_row.split()[2:] == ["+1", "-1", "?1", "+1"]
+    assert any("option alpha: in play; 1 supporting" in line for line in lines)
+    assert "Alpha charges no fee." not in "\n".join(lines)
+
+
+def test_show_evidence_lists_statements_and_open_checks_by_option(project: Path) -> None:
+    _question_with_evidence(project)
+
+    output = runner.invoke(app, ["show", "q-qqqqq", "--evidence"]).output
+    evidence = output[output.index("  evidence:") :]
+
+    assert evidence.index("alpha") < evidence.index("Alpha charges no fee.") < evidence.index("Cheapest.")
+    assert evidence.index("beta") < evidence.index("Does beta charge for custody?")
+    assert evidence.index("(all options)") < evidence.index("Fees add up over 30 years.")
+
+
+def test_show_evidence_keeps_only_the_options_asked_for(project: Path) -> None:
+    _question_with_evidence(project)
+
+    output = runner.invoke(app, ["show", "q-qqqqq", "--evidence", "--option", "beta"]).output
+
+    assert "Beta charges 2 EUR a trade." in output
+    assert "Alpha charges no fee." not in output and "Fees add up" not in output
+    assert "option alpha" not in output
+
+
+def test_show_rejects_filters_it_cannot_apply(project: Path) -> None:
+    _question_with_evidence(project)
+
+    assert runner.invoke(app, ["show", "q-qqqqq", "--option", "gamma"]).exit_code == 2
+    assert runner.invoke(app, ["show", "clm-aaaaa", "--evidence"]).exit_code == 2
+
+
+def test_show_counts_unchanged_dependencies_and_lists_the_rest(project: Path) -> None:
+    _question_with_evidence(project)
+    assert runner.invoke(app, ["clear", "q-qqqqq"]).exit_code == 0
+    write(project / "claims" / "clm-bbbbb.yml", web_claim(statement="Beta charges 3 EUR a trade."))
+
+    output = runner.invoke(app, ["show", "q-qqqqq"]).output
+
+    assert "2 more unchanged" in output and "clm-bbbbb changed" in output
+    assert "clm-aaaaa unchanged" not in output
+
+
 @pytest.mark.usefixtures("project")
 def test_review_and_clear_reject_unknown_items() -> None:
     assert runner.invoke(app, ["review", "clm-zzzzz"]).exit_code == 2

@@ -1,0 +1,205 @@
+"""The text `ledger show` prints."""
+
+from collections import Counter
+from collections.abc import Iterable
+from dataclasses import dataclass
+
+from claim_ledger.analysis import option_support
+from claim_ledger.deps import DepStatus
+from claim_ledger.issues import Severity
+from claim_ledger.model import Claim, ClaimStatus, Effect, Question, Source
+from claim_ledger.rules import Assessment
+
+_MARK = {Effect.SUPPORTS: "+", Effect.AGAINST: "-", Effect.RULES_OUT: "X"}
+ALL_OPTIONS = "(all options)"
+NO_CRITERION = "(no criterion)"
+
+
+class FocusError(ValueError):
+    pass
+
+
+@dataclass(frozen=True)
+class Focus:
+    """Which options and criteria of a question to show; empty means all."""
+
+    options: frozenset[str] = frozenset()
+    criteria: frozenset[str] = frozenset()
+
+    def __bool__(self) -> bool:
+        return bool(self.options or self.criteria)
+
+
+def _label(assessment: Assessment, item_id: str) -> str:
+    item = assessment.snapshot.items.get(item_id)
+    return f"{item_id}  {item.title}" if item is not None else f"{item_id}  (missing)"
+
+
+def _basis(assessment: Assessment, claim_id: str) -> str:
+    derived = assessment.bases.get(claim_id)
+    if derived is None:
+        return "-"
+    if derived.effective is not derived.kind:
+        return f"{derived.kind.value} (as weak as {derived.effective.value})"
+    return derived.kind.value
+
+
+def _one_line(text: str) -> str:
+    return " ".join(text.split())
+
+
+def _keys(declared: list[str], used: Iterable[str | None], chosen: frozenset[str]) -> list[str | None]:
+    """Declared IDs in order, then IDs used but not declared, then None if used and nothing is
+    chosen. Undeclared IDs are `check` errors, but `show` still lists what cites them."""
+    used = list(used)
+    keys: list[str | None] = list(dict.fromkeys([*declared, *(u for u in used if u is not None)]))
+    if chosen:
+        return [k for k in keys if k in chosen]
+    if None in used:
+        keys.append(None)
+    return keys
+
+
+def _layout(question: Question, focus: Focus) -> tuple[list[str | None], list[str | None]]:
+    columns = _keys(
+        [o.id for o in question.options],
+        [*(o for e in question.evidence for o in (e.option_ids or [None])), *(c.option for c in question.open_checks)],
+        focus.options,
+    )
+    rows = _keys(
+        [c.id for c in question.criteria],
+        [*(e.criterion for e in question.evidence), *(c.criterion for c in question.open_checks)],
+        focus.criteria,
+    )
+    return columns, rows
+
+
+def check_focus(question: Question, focus: Focus) -> None:
+    for kind, chosen, declared in (
+        ("option", focus.options, {o.id for o in question.options}),
+        ("criterion", focus.criteria, {c.id for c in question.criteria}),
+    ):
+        unknown = sorted(chosen - declared)
+        if unknown:
+            raise FocusError(f"no such {kind} on this question: {', '.join(unknown)}")
+
+
+def _matrix(question: Question, focus: Focus) -> list[str]:
+    columns, rows = _layout(question, focus)
+    if not columns or not rows:
+        return []
+    marks: dict[tuple[str | None, str | None], Counter[Effect]] = {}
+    for evidence in question.evidence:
+        for option in evidence.option_ids or [None]:
+            marks.setdefault((option, evidence.criterion), Counter())[evidence.effect] += 1
+    checks = Counter((c.option, c.criterion) for c in question.open_checks)
+    kinds = {c.id: c.kind.value for c in question.criteria}
+
+    def cell(option: str | None, criterion: str | None) -> str:
+        counts = marks.get((option, criterion), Counter())
+        parts = [f"{_MARK[effect]}{counts[effect]}" for effect in Effect if counts[effect]]
+        if checks[(option, criterion)]:
+            parts.append(f"?{checks[(option, criterion)]}")
+        return " ".join(parts) or "."
+
+    def row_label(criterion: str | None) -> str:
+        if criterion is None:
+            return NO_CRITERION
+        return f"{criterion} ({kinds[criterion]})" if criterion in kinds else criterion
+
+    table = [["criterion", *(o or ALL_OPTIONS for o in columns)]]
+    table += [[row_label(r), *(cell(o, r) for o in columns)] for r in rows]
+    widths = [max(len(line[i]) for line in table) for i in range(len(table[0]))]
+    lines = ["  matrix (+ supports, - against, X rules out, ? open checks):"]
+    lines += ["    " + "  ".join(text.ljust(w) for text, w in zip(line, widths, strict=True)).rstrip() for line in table]
+    return lines
+
+
+def _evidence(assessment: Assessment, question: Question, focus: Focus) -> list[str]:
+    columns, rows = _layout(question, focus)
+    kinds = {c.id: c.kind.value for c in question.criteria}
+    lines = ["  evidence:"]
+    for option in columns:
+        group: list[str] = []
+        for criterion in rows:
+            entries: list[str] = []
+            for evidence in question.evidence:
+                if evidence.criterion != criterion or option not in (evidence.option_ids or [None]):
+                    continue
+                claim = assessment.snapshot.claim(evidence.claim)
+                if claim is None:
+                    entries.append(f"        {_MARK[evidence.effect]} {evidence.claim} (missing)")
+                    continue
+                status = f" [{claim.status.value}]" if claim.status is not ClaimStatus.ACTIVE else ""
+                entries.append(
+                    f"        {_MARK[evidence.effect]} {evidence.claim} [{_basis(assessment, evidence.claim)}]{status} "
+                    + _one_line(claim.statement)
+                )
+                if evidence.note:
+                    entries.append(f"            note: {_one_line(evidence.note)}")
+            entries += [
+                f"        ? {_one_line(c.text)}"
+                for c in question.open_checks
+                if c.option == option and c.criterion == criterion
+            ]
+            if entries:
+                label = NO_CRITERION if criterion is None else f"{criterion} ({kinds.get(criterion, 'undeclared')})"
+                group += [f"      {label}", *entries]
+        if group:
+            lines += [f"    {option or ALL_OPTIONS}", *group]
+    return lines if len(lines) > 1 else ["  evidence: none"]
+
+
+def show_lines(assessment: Assessment, item_id: str, focus: Focus = Focus(), evidence: bool = False) -> list[str]:
+    snapshot = assessment.snapshot
+    item = snapshot.items[item_id]
+    if (focus or evidence) and not isinstance(item.data, Question):
+        raise FocusError("--evidence, --option and --criterion apply only to questions")
+    lines = [f"{item_id}  [{item.type.value}]  {item.title}", f"  file: {item.path}"]
+    lines.append(f"  reviewed: {'yes' if assessment.is_reviewed(item_id) else 'no'}")
+    match item.data:
+        case Claim() as claim:
+            lines += [
+                f"  statement: {claim.statement}",
+                f"  status: {claim.status.value}   basis: {_basis(assessment, item_id)}   recheck_by: {claim.recheck_by or '-'}",
+            ]
+            if claim.superseded_by:
+                lines.append(f"  superseded by: {', '.join(claim.superseded_by)}")
+        case Question() as question:
+            check_focus(question, focus)
+            lines.append(f"  question: {question.question}")
+            lines.append(f"  mode: {question.mode.value}   state: {question.state.value}")
+            if question.chosen:
+                lines.append(f"  chosen: {question.chosen} ({question.probability or 'no probability'})")
+            for support in option_support(snapshot, assessment.config, assessment.bases, question):
+                if focus.options and support.option not in focus.options:
+                    continue
+                status = f"ruled out by {', '.join(support.ruled_out_by)}" if support.ruled_out_by else "in play"
+                weak = f", weak support: {', '.join(support.weak_support)}" if support.weak_support else ""
+                lines.append(f"    option {support.option}: {status}; {support.supports} supporting{weak}")
+            lines += _matrix(question, focus)
+            if evidence:
+                lines += _evidence(assessment, question, focus)
+        case Source() as source:
+            lines.append(f"  source_type: {source.source_type.value}   url: {source.url or '-'}")
+    dependencies = assessment.deps.get(item_id, [])
+    if dependencies:
+        listed = [d for d in dependencies if d.status is not DepStatus.OK]
+        unchanged = len(dependencies) - len(listed)
+        if listed:
+            lines.append("  depends on" + (f" ({unchanged} more unchanged)" if unchanged else "") + ":")
+            lines += [f"    [{d.status.value}] {d.reason}" for d in listed]
+        else:
+            lines.append(f"  depends on: {unchanged} unchanged")
+    cited_by = sorted(snapshot.cited_by.get(item_id, ()))
+    if cited_by:
+        lines.append("  cited by:")
+        lines += [f"    {_label(assessment, c)}" for c in cited_by]
+    upstream = sorted(assessment.affected.get(item_id, ()))
+    if upstream:
+        lines.append(f"  possibly affected: upstream {', '.join(upstream)} flagged")
+    issues = [i for i in assessment.report.for_item(item_id) if i.severity is not Severity.INFO]
+    if issues:
+        lines.append("  issues:")
+        lines += [f"    {i.severity.value}: {i.code.value}: {i.message}" for i in issues]
+    return lines

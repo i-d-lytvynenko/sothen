@@ -78,7 +78,7 @@ uv tool install --editable .
 | `ledger new question [-n N] [--mode explain]` | The same for questions |
 | `ledger id claim\|source\|question [-n N]` | Print fresh IDs for scripts that write files themselves |
 | `ledger check [--json] [-v]` | Validate everything; exit 1 on any error; writes nothing |
-| `ledger show ID` | The item, its basis, dependencies, citers and flags |
+| `ledger show ID` | The item, its basis, dependencies, citers and flags; for a question, a matrix of criteria by options, and with `--evidence` the claims by option and criterion |
 | `ledger clear ID...` | Accept the current state of everything the items cite |
 | `ledger clear --unpinned [ID...]` | Pin only citations never pinned before (all items without IDs) |
 | `ledger review ID...` | Sign off on items as they are now |
