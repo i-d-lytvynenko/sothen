@@ -307,7 +307,8 @@ class ScriptBasis(Model):
 
     KEY: ClassVar[str] = "script"
     script: Text
-    """Script path, with the commit when it matters."""
+    """Path of the script, relative to the project root (the folder that holds ledger/). Commit
+    the script with the project, so the claim can be rerun later."""
     note: Str | None = None
     """What the output shows."""
 
