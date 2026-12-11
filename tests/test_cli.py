@@ -125,16 +125,16 @@ def test_show_evidence_lists_statements_and_open_checks_by_option(project: Path)
 
     assert evidence.index("alpha") < evidence.index("Alpha charges no fee.") < evidence.index("Cheapest.")
     assert evidence.index("beta") < evidence.index("Does beta charge for custody?")
-    assert evidence.index("(all options)") < evidence.index("Fees add up over 30 years.")
+    assert evidence.index("(no option)") < evidence.index("Fees add up over 30 years.")
 
 
-def test_show_evidence_keeps_only_the_options_asked_for(project: Path) -> None:
+def test_show_evidence_keeps_the_options_asked_for_and_criterion_facts(project: Path) -> None:
     _question_with_evidence(project)
 
     output = runner.invoke(app, ["show", "q-qqqqq", "--evidence", "--option", "beta"]).output
 
-    assert "Beta charges 2 EUR a trade." in output
-    assert "Alpha charges no fee." not in output and "Fees add up" not in output
+    assert "Beta charges 2 EUR a trade." in output and "Fees add up over 30 years." in output
+    assert "Alpha charges no fee." not in output
     assert "option alpha" not in output
 
 

@@ -6,7 +6,7 @@
 <h2>Matrix</h2>
 <table>
 <tr><th>Criterion</th>
-{% if has_general %}<th>(all options)</th>{% endif %}
+{% if has_general %}<th>(no option)</th>{% endif %}
 {% for o in q.options %}<th class="{{ 'struck' if o.id in eliminated }}" title="{{ ('ruled out by ' ~ eliminated[o.id]|join(', ')) if o.id in eliminated }}">{{ o.id }}{% if q.chosen == o.id %} ★{% endif %}</th>{% endfor %}</tr>
 {% for c in q.criteria %}
 <tr><th class="criterion">{{ c.id }}<br><span class="chip">{{ c.kind.value }}</span>{% if c.text %}<br><span class="muted">{{ page.prose(c.text) }}</span>{% endif %}</th>

@@ -11,7 +11,7 @@ from claim_ledger.model import Claim, ClaimStatus, Effect, Question, Source
 from claim_ledger.rules import Assessment
 
 _MARK = {Effect.SUPPORTS: "+", Effect.AGAINST: "-", Effect.RULES_OUT: "X"}
-ALL_OPTIONS = "(all options)"
+NO_OPTION = "(no option)"
 NO_CRITERION = "(no criterion)"
 
 
@@ -48,14 +48,17 @@ def _one_line(text: str) -> str:
     return " ".join(text.split())
 
 
-def _keys(declared: list[str], used: Iterable[str | None], chosen: frozenset[str]) -> list[str | None]:
-    """Declared IDs in order, then IDs used but not declared, then None if used and nothing is
-    chosen. Undeclared IDs are `check` errors, but `show` still lists what cites them."""
+def _keys(
+    declared: list[str], used: Iterable[str | None], chosen: frozenset[str], keep_none: bool
+) -> list[str | None]:
+    """Declared IDs in order, then IDs used but not declared, then None if used and either nothing
+    is chosen or `keep_none`. Undeclared IDs are `check` errors, but `show` still lists what cites
+    them."""
     used = list(used)
     keys: list[str | None] = list(dict.fromkeys([*declared, *(u for u in used if u is not None)]))
     if chosen:
-        return [k for k in keys if k in chosen]
-    if None in used:
+        keys = [k for k in keys if k in chosen]
+    if None in used and (keep_none or not chosen):
         keys.append(None)
     return keys
 
@@ -65,11 +68,14 @@ def _layout(question: Question, focus: Focus) -> tuple[list[str | None], list[st
         [o.id for o in question.options],
         [*(o for e in question.evidence for o in (e.option_ids or [None])), *(c.option for c in question.open_checks)],
         focus.options,
+        # Evidence with no option is about the criterion, so it stays beside any option shown.
+        keep_none=True,
     )
     rows = _keys(
         [c.id for c in question.criteria],
         [*(e.criterion for e in question.evidence), *(c.criterion for c in question.open_checks)],
         focus.criteria,
+        keep_none=False,
     )
     return columns, rows
 
@@ -107,7 +113,7 @@ def _matrix(question: Question, focus: Focus) -> list[str]:
             return NO_CRITERION
         return f"{criterion} ({kinds[criterion]})" if criterion in kinds else criterion
 
-    table = [["criterion", *(o or ALL_OPTIONS for o in columns)]]
+    table = [["criterion", *(o or NO_OPTION for o in columns)]]
     table += [[row_label(r), *(cell(o, r) for o in columns)] for r in rows]
     widths = [max(len(line[i]) for line in table) for i in range(len(table[0]))]
     lines = ["  matrix (+ supports, - against, X rules out, ? open checks):"]
@@ -146,7 +152,7 @@ def _evidence(assessment: Assessment, question: Question, focus: Focus) -> list[
                 label = NO_CRITERION if criterion is None else f"{criterion} ({kinds.get(criterion, 'undeclared')})"
                 group += [f"      {label}", *entries]
         if group:
-            lines += [f"    {option or ALL_OPTIONS}", *group]
+            lines += [f"    {option or NO_OPTION}", *group]
     return lines if len(lines) > 1 else ["  evidence: none"]
 
 
