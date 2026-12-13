@@ -184,16 +184,16 @@ def check_reference() -> str:
         "  not fail an unrelated CI run.",
         "- 1: at least one error.",
         "- 2: nothing was checked: no ledger found, a bad sothen.toml, or bad arguments. The",
-        "  message goes to stderr as plain text, also with `--json`.",
+        "  message goes to stderr as plain text, also with `--format json`.",
         "",
-        "**JSON output** (`--json`). New keys may be added; existing keys keep their name and meaning.",
+        "**JSON output** (`--format json`). New keys may be added; existing keys keep their name and meaning.",
         *_json_rows(),
     ]
     return "\n".join(lines) + "\n"
 
 
 def json_models() -> list[type[BaseModel]]:
-    """The models that make up `check --json`, outermost first."""
+    """The models that make up `check --format json`, outermost first."""
     return [CheckOutput, Summary, JsonIssue]
 
 

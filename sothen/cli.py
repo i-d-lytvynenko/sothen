@@ -1,6 +1,8 @@
 """The `sothen` command."""
 
+import os
 from datetime import date
+from enum import StrEnum
 from pathlib import Path
 from typing import Annotated, NoReturn
 
@@ -16,8 +18,9 @@ from sothen.config import (
     find_root,
     load_config,
 )
+from sothen.github import annotation
 from sothen.graph import Snapshot
-from sothen.issues import CheckOutput, Code, JsonIssue, Severity, Summary
+from sothen.issues import CheckOutput, Code, Issue, JsonIssue, Severity, Summary
 from sothen.model import ItemType, Mode
 from sothen.reference import check_reference, field_reference
 from sothen.rules import assess
@@ -93,6 +96,11 @@ def _open() -> tuple[Config, Snapshot]:
     return config, Snapshot.from_loaded(load(config.root))
 
 
+def _file_shown(issue: Issue, root: Path) -> str | None:
+    file = issue.file(root)
+    return None if file is None else _shown(file)
+
+
 def _shown(path: Path) -> str:
     try:
         return str(path.relative_to(Path.cwd()))
@@ -163,9 +171,21 @@ def id_(
         typer.echo(item_id)
 
 
+class OutputFormat(StrEnum):
+    TEXT = "text"
+    JSON = "json"
+    GITHUB = "github"
+
+
 @app.command(epilog=check_reference())
 def check(
-    as_json: Annotated[bool, typer.Option("--json", help="Machine-readable output")] = False,
+    output_format: Annotated[
+        OutputFormat,
+        typer.Option(
+            "--format",
+            help="text; json for scripts; github: text plus annotations for GitHub Actions",
+        ),
+    ] = OutputFormat.TEXT,
     verbose: Annotated[
         bool, typer.Option("--verbose", "-v", help="Also print info issues")
     ] = False,
@@ -182,24 +202,28 @@ def check(
         ignored=report.ignored,
         items=len(snapshot.items),
     )
-    if as_json:
-        output = CheckOutput(issues=[JsonIssue.of(i) for i in report.issues], summary=summary)
-        typer.echo(output.model_dump_json(indent=2))
-    else:
-        for issue in report.issues:
-            if issue.severity is Severity.INFO and not verbose:
-                continue
-            typer.echo(
-                f"{issue.severity.value.upper():7} {issue.item or '-':9} {issue.code.value}: {issue.message}"
-            )
-            if issue.hint:
-                typer.echo(f"{'':17} -> {issue.hint}")
+    if output_format is OutputFormat.JSON:
+        issues = [JsonIssue.of(i, _file_shown(i, config.root)) for i in report.issues]
+        typer.echo(CheckOutput(issues=issues, summary=summary).model_dump_json(indent=2))
+        raise typer.Exit(0 if report.ok else 1)
+    workspace = Path(os.environ.get("GITHUB_WORKSPACE") or Path.cwd())
+    for issue in report.issues:
+        if issue.severity is Severity.INFO and not verbose:
+            continue
+        # Text lines too: GitHub drops annotations past ten per severity, and the log keeps all.
+        if output_format is OutputFormat.GITHUB:
+            typer.echo(annotation(issue, issue.file(config.root), workspace))
         typer.echo(
-            f"{summary.items} items: {summary.errors} errors, {summary.warnings} warnings, "
-            f"{summary.info} info; {summary.unpinned} unpinned citations, "
-            f"{summary.unreviewed} unreviewed items"
-            + (f"; {summary.ignored} ignored" if summary.ignored else "")
+            f"{issue.severity.value.upper():7} {issue.item or '-':9} {issue.code.value}: {issue.message}"
         )
+        if issue.hint:
+            typer.echo(f"{'':17} -> {issue.hint}")
+    typer.echo(
+        f"{summary.items} items: {summary.errors} errors, {summary.warnings} warnings, "
+        f"{summary.info} info; {summary.unpinned} unpinned citations, "
+        f"{summary.unreviewed} unreviewed items"
+        + (f"; {summary.ignored} ignored" if summary.ignored else "")
+    )
     raise typer.Exit(0 if report.ok else 1)
 
 

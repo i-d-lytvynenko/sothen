@@ -80,7 +80,7 @@ def test_bulk_flow_reaches_a_clean_check(project: Path) -> None:
     assert first.exit_code == 0 and "1 unpinned" in first.output
 
     assert runner.invoke(app, ["clear", "--unpinned"]).exit_code == 0
-    final = runner.invoke(app, ["check", "--json"])
+    final = runner.invoke(app, ["check", "--format", "json"])
     summary = json.loads(final.output)["summary"]
     assert final.exit_code == 0
     assert summary["unpinned"] == 0 and summary["errors"] == 0
@@ -90,7 +90,7 @@ def test_bulk_flow_reaches_a_clean_check(project: Path) -> None:
 def test_json_output_keeps_its_keys() -> None:
     runner.invoke(app, ["new", "claim"])
 
-    result = runner.invoke(app, ["check", "--json"])
+    result = runner.invoke(app, ["check", "--format", "json"])
     output = json.loads(result.output)
 
     assert result.exit_code == 1
@@ -106,8 +106,36 @@ def test_json_output_keeps_its_keys() -> None:
     }
     assert output["issues"]
     assert all(
-        set(issue) == {"severity", "code", "item", "message", "hint"} for issue in output["issues"]
+        set(issue) == {"severity", "code", "item", "path", "message", "hint"}
+        for issue in output["issues"]
     )
+
+
+def test_json_issues_name_the_file_they_are_about(project: Path) -> None:
+    write(project / "claims" / "clm-aaaaa.yml", web_claim(statement=""))
+    (project / "state" / "clm-bbbbb.yml").write_text("[not, a, mapping]")
+
+    issues = json.loads(runner.invoke(app, ["check", "--format", "json"]).output)["issues"]
+
+    paths = {issue["path"] for issue in issues if issue["severity"] == "error"}
+    assert paths == {
+        str(Path("sothen", "claims", "clm-aaaaa.yml")),
+        str(Path("sothen", "state", "clm-bbbbb.yml")),
+    }
+
+
+def test_github_format_annotates_files_relative_to_the_workspace(
+    project: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("GITHUB_WORKSPACE", str(project.parent.parent))
+    write(project / "claims" / "clm-aaaaa.yml", web_claim(statement=""))
+
+    result = runner.invoke(app, ["check", "--format", "github"])
+
+    workspace_relative = f"{project.parent.name}/sothen/claims/clm-aaaaa.yml"
+    assert result.exit_code == 1
+    assert f"::error file={workspace_relative},title=sothen schema::clm-aaaaa: " in result.output
+    assert "ERROR   clm-aaaaa schema:" in result.output
 
 
 def test_show_lists_citers_and_flags(project: Path) -> None:
@@ -209,7 +237,7 @@ def test_review_then_check_counts_no_unreviewed_items(project: Path) -> None:
 
     assert runner.invoke(app, ["review", "clm-aaaaa"]).exit_code == 0
 
-    summary = json.loads(runner.invoke(app, ["check", "--json"]).output)["summary"]
+    summary = json.loads(runner.invoke(app, ["check", "--format", "json"]).output)["summary"]
     assert summary["unreviewed"] == 0
 
 

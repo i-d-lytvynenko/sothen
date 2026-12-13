@@ -1,12 +1,13 @@
 """Issues raised by loading and checking a ledger. Codes are a stable interface: `[[ignore]]`
-entries in `sothen.toml` and `check --json` consumers refer to them."""
+entries in `sothen.toml` and `check --format json` consumers refer to them."""
 
 from dataclasses import dataclass
 from enum import StrEnum
+from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict
 
-from sothen.model import LONG_STATEMENT
+from sothen.model import DIRECTORY, LONG_STATEMENT, item_type_of
 
 
 class Severity(StrEnum):
@@ -168,13 +169,25 @@ class Issue:
     item: str | None
     message: str
     hint: str | None = None
+    # Set by the loader, relative to the ledger root, for issues about a file other than the
+    # item's own: a stray file, a misnamed file or a state file.
+    path: Path | None = None
 
     @property
     def severity(self) -> Severity:
         return SPEC[self.code].severity
 
+    def file(self, root: Path) -> Path | None:
+        """The file the issue is about, or None for one about the ledger as a whole."""
+        if self.path is not None:
+            return root / self.path
+        item_type = item_type_of(self.item or "")
+        if item_type is None:
+            return None
+        return root / DIRECTORY[item_type] / f"{self.item}.yml"
 
-# The models below are the `check --json` format. Their fields are listed in `check --help`, and
+
+# The models below are the `check --format json` format. Their fields are listed in `check --help`, and
 # tests lock the key names: a consumer such as a CI action may rely on them.
 
 
@@ -188,18 +201,22 @@ class JsonIssue(BaseModel):
     code: Code
     """The issue code, as in the table above."""
     item: str | None
-    """The item's ID, or null for an issue about the ledger as a whole."""
+    """The item's ID, or null for an issue that is not about one item."""
+    path: str | None
+    """The file the issue is about, relative to the current directory, or null for an issue
+    about the ledger as a whole."""
     message: str
     """What is wrong."""
     hint: str | None
     """How to fix it, or null."""
 
     @classmethod
-    def of(cls, issue: Issue) -> "JsonIssue":
+    def of(cls, issue: Issue, path: str | None) -> "JsonIssue":
         return cls(
             severity=issue.severity,
             code=issue.code,
             item=issue.item,
+            path=path,
             message=issue.message,
             hint=issue.hint,
         )
@@ -227,7 +244,7 @@ class Summary(BaseModel):
 
 
 class CheckOutput(BaseModel):
-    """What `check --json` prints."""
+    """What `check --format json` prints."""
 
     model_config = ConfigDict(frozen=True, use_attribute_docstrings=True)
 

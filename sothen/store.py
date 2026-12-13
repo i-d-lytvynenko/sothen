@@ -98,7 +98,7 @@ def _error_hint(error: ErrorDetails) -> str | None:
             return None
 
 
-def schema_issues(item_id: str, error: ValidationError) -> list[Issue]:
+def schema_issues(item_id: str, error: ValidationError, path: Path | None = None) -> list[Issue]:
     issues: list[Issue] = []
     for detail in error.errors():
         where = _error_path(detail["loc"])
@@ -112,6 +112,7 @@ def schema_issues(item_id: str, error: ValidationError) -> list[Issue]:
                 item_id,
                 f"{where or 'file'}: {detail['msg'].removeprefix('Value error, ')}{got}",
                 _error_hint(detail),
+                path,
             )
         )
     return issues
@@ -127,7 +128,9 @@ def _load_items(root: Path, item_type: ItemType, loaded: Loaded) -> None:
             continue
         relative = path.relative_to(root)
         if path.suffix != ".yml":
-            loaded.issues.append(Issue(Code.STRAY_FILE, None, f"{relative}: not a .yml file"))
+            loaded.issues.append(
+                Issue(Code.STRAY_FILE, None, f"{relative}: not a .yml file", path=relative)
+            )
             continue
         item_id = path.stem
         if item_type_of(item_id) is not item_type:
@@ -137,6 +140,7 @@ def _load_items(root: Path, item_type: ItemType, loaded: Loaded) -> None:
                     None,
                     f"{relative}: file name is not a {item_type.value} ID",
                     f"expected {PREFIX[item_type]}- and {ID_LENGTH} characters; mint one with `sothen id {item_type.value}`",
+                    relative,
                 )
             )
             continue
@@ -164,7 +168,7 @@ def _load_states(root: Path, loaded: Loaded) -> None:
         relative = path.relative_to(root)
         if item_type_of(path.stem) is None:
             loaded.issues.append(
-                Issue(Code.BAD_ID, None, f"{relative}: file name is not an item ID")
+                Issue(Code.BAD_ID, None, f"{relative}: file name is not an item ID", path=relative)
             )
             continue
         raw, parse_error = _read_yaml(path)
@@ -174,13 +178,14 @@ def _load_states(root: Path, loaded: Loaded) -> None:
                     Code.PARSE_ERROR,
                     path.stem,
                     f"{relative}: {parse_error or 'not a YAML mapping'}",
+                    path=relative,
                 )
             )
             continue
         try:
             loaded.states[path.stem] = ItemState.model_validate(raw or {})
         except ValidationError as error:
-            loaded.issues.extend(schema_issues(path.stem, error))
+            loaded.issues.extend(schema_issues(path.stem, error, relative))
 
 
 def load(root: Path) -> Loaded:
