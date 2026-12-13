@@ -1,5 +1,7 @@
 # sothen
 
+[![CI](https://github.com/i-d-lytvynenko/sothen/actions/workflows/ci.yml/badge.svg)](https://github.com/i-d-lytvynenko/sothen/actions/workflows/ci.yml)
+
 sothen (SOOTH-en, from Middle English: to confirm the truth of) keeps a ledger of sources, claims and questions as YAML files in a project's `sothen/`
 directory. `sothen check` flags claims that went stale and citations whose target changed;
 `sothen view` serves live pages with a review button.

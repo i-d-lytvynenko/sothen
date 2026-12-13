@@ -17,6 +17,10 @@ dependencies = [
     "markupsafe>=2.1,<4",
 ]
 
+[project.urls]
+Repository = "https://github.com/i-d-lytvynenko/sothen"
+Issues = "https://github.com/i-d-lytvynenko/sothen/issues"
+
 [project.scripts]
 sothen = "sothen.cli:main"
 
