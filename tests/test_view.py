@@ -1,4 +1,5 @@
 import http.client
+import re
 import threading
 from collections.abc import Iterator
 
@@ -228,3 +229,14 @@ def test_claim_page_shows_reproduce_and_code_entries(server: tuple[int, str, Led
     _, page = request(port, "GET", "/item/clm-bbbbb")
 
     assert "run.sh" in page and "src/train.py" in page and "the facet loop" in page
+
+
+def test_claim_page_nests_what_rests_on_its_citers(server: tuple[int, str, LedgerDir]) -> None:
+    port, _, ledger = server
+    ledger.write("clm-bbbbb", inferred_claim("clm-aaaaa"))
+    ledger.write("clm-ccccc", inferred_claim("clm-bbbbb", conclusion=True))
+
+    _, page = request(port, "GET", "/item/clm-aaaaa")
+    cited_by = page.split("<h2>Cited by</h2>")[1]
+
+    assert re.search(r"clm-bbbbb.*?<ul><li>.*?clm-ccccc", cited_by, re.DOTALL)

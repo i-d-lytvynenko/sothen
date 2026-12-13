@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 from sothen.analysis import option_support
 from sothen.deps import DepStatus
+from sothen.graph import Branch
 from sothen.issues import Severity
 from sothen.model import Claim, ClaimStatus, Effect, Question, Source
 from sothen.rules import Assessment
@@ -42,6 +43,15 @@ def _basis(assessment: Assessment, claim_id: str) -> str:
     if derived.effective is not derived.kind:
         return f"{derived.kind.value} (as weak as {derived.effective.value})"
     return derived.kind.value
+
+
+def _tree_lines(assessment: Assessment, branches: list[Branch], depth: int) -> list[str]:
+    lines: list[str] = []
+    for branch in branches:
+        above = "  (shown above)" if branch.shown_above else ""
+        lines.append("  " * depth + _label(assessment, branch.item_id) + above)
+        lines += _tree_lines(assessment, branch.citers, depth + 1)
+    return lines
 
 
 def _one_line(text: str) -> str:
@@ -227,10 +237,10 @@ def show_lines(
             lines += [f"    [{d.status.value}] {d.reason}" for d in listed]
         else:
             lines.append(f"  depends on: {unchanged} unchanged")
-    cited_by = sorted(snapshot.cited_by.get(item_id, ()))
-    if cited_by:
-        lines.append("  cited by:")
-        lines += [f"    {_label(assessment, c)}" for c in cited_by]
+    tree = snapshot.downstream_tree(item_id)
+    if tree:
+        lines.append("  cited by (indented: what cites that):")
+        lines += _tree_lines(assessment, tree, 2)
     upstream = sorted(assessment.affected.get(item_id, ()))
     if upstream:
         lines.append(f"  possibly affected: upstream {', '.join(upstream)} flagged")

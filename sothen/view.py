@@ -317,8 +317,7 @@ class Site:
     def _item(self, assessment: Assessment, current: str, error: str | None, item_id: str) -> str:
         snapshot = assessment.snapshot
         item = snapshot.items[item_id]
-        cited_by = sorted(snapshot.cited_by.get(item_id, ()))
-        common = {"item_id": item_id, "item": item, "cited_by": cited_by}
+        common = {"item_id": item_id, "item": item, "cited_by": snapshot.downstream_tree(item_id)}
         match item.data:
             case Question() as question:
                 support = {

@@ -26,6 +26,16 @@ class Citation:
     field: str
 
 
+@dataclass(frozen=True)
+class Branch:
+    """An item that rests on the tree's root, with the items that cite it."""
+
+    item_id: str
+    citers: "list[Branch]"
+    shown_above: bool = False
+    """The item appeared earlier in the tree; its citers are listed there."""
+
+
 def citations(item: LedgerItem) -> list[Citation]:
     data = item.data
     found: list[Citation] = []
@@ -84,6 +94,24 @@ class Snapshot:
                     reached.add(citer)
                     queue.append(citer)
         return reached
+
+    def downstream_tree(self, item_id: str) -> list[Branch]:
+        """Citers of `item_id`, each with its own citers, depth first in ID order. An item reached
+        twice keeps its citers at its first place only, so the tree has at most one full entry per
+        item and cycles end."""
+        seen = {item_id}
+
+        def grow(target: str) -> list[Branch]:
+            branches: list[Branch] = []
+            for citer in sorted(self.cited_by.get(target, ())):
+                if citer in seen:
+                    branches.append(Branch(citer, [], shown_above=True))
+                else:
+                    seen.add(citer)
+                    branches.append(Branch(citer, grow(citer)))
+            return branches
+
+        return grow(item_id)
 
     def claim(self, item_id: str) -> Claim | None:
         item = self.items.get(item_id)

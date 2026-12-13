@@ -26,7 +26,13 @@
 {% endif %}
 {%- endmacro %}
 
+{% macro branches(page, tree) -%}
+<ul>{% for b in tree %}<li>{{ ref(page, b.item_id) }}{% if b.shown_above %} <span class="muted">(shown above)</span>{% endif %}
+{% if b.citers %}{{ branches(page, b.citers) }}{% endif %}</li>{% endfor %}</ul>
+{%- endmacro %}
+
 {% macro cited_by_list(page, cited_by) -%}
 <h2>Cited by</h2>
-{% if cited_by %}<ul>{% for c in cited_by %}<li>{{ ref(page, c) }}</li>{% endfor %}</ul>{% else %}<p class="muted">nothing</p>{% endif %}
+{% if cited_by %}<p class="muted">Nested items cite the item above them.</p>
+{{ branches(page, cited_by) }}{% else %}<p class="muted">nothing</p>{% endif %}
 {%- endmacro %}

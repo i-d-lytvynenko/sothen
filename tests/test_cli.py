@@ -6,7 +6,7 @@ import yaml
 from typer.testing import CliRunner
 
 from sothen.cli import app
-from tests.helpers import choose_question, web_claim
+from tests.helpers import choose_question, inferred_claim, web_claim
 
 runner = CliRunner()
 
@@ -263,3 +263,24 @@ def test_show_names_the_reproduction(project: Path) -> None:
     output = runner.invoke(app, ["show", "clm-aaaaa"]).output
 
     assert "reproduce: run.sh" in output
+
+
+def test_show_lists_everything_that_rests_on_a_claim_once(project: Path) -> None:
+    write(project / "claims" / "clm-aaaaa.yml", web_claim())
+    write(project / "claims" / "clm-bbbbb.yml", inferred_claim("clm-aaaaa"))
+    write(project / "claims" / "clm-ccccc.yml", inferred_claim("clm-aaaaa", "clm-bbbbb"))
+    write(
+        project / "questions" / "q-qqqqq.yml",
+        choose_question([{"claim": "clm-ccccc", "criterion": "cost", "effect": "supports"}]),
+    )
+
+    output = runner.invoke(app, ["show", "clm-aaaaa"]).output
+    tree = output.split("cited by")[1].splitlines()[1:5]
+
+    assert [line[: line.index("-") + 6] for line in tree] == [
+        "    clm-bbbbb",
+        "      clm-ccccc",
+        "        q-qqqqq",
+        "    clm-ccccc",
+    ]
+    assert tree[3].endswith("(shown above)")
