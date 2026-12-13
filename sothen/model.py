@@ -323,7 +323,7 @@ BASIS_TYPES: tuple[type[Model], ...] = (
     DatasetBasis,
     ScriptBasis,
 )
-BASIS_KEYS: tuple[str, ...] = tuple(str(getattr(t, "KEY")) for t in BASIS_TYPES)
+BASIS_KEYS: tuple[str, ...] = tuple(str(t.KEY) for t in BASIS_TYPES)
 
 
 def _basis_tag(value: Any) -> str | None:

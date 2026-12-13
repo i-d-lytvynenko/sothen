@@ -12,6 +12,7 @@ from pydantic.fields import FieldInfo
 from sothen.fingerprint import BASIS_EXCLUDED, MEANING_FIELDS
 from sothen.issues import SPEC, Severity
 from sothen.model import (
+    BASIS_KEYS,
     BASIS_TYPES,
     DIRECTORY,
     MODEL_OF,
@@ -106,8 +107,7 @@ def _basis_section(seen: _Seen) -> list[str]:
         "",
     ]
     lines += _TABLE_HEAD
-    for model in BASIS_TYPES:
-        key = str(getattr(model, "KEY"))
+    for model, key in zip(BASIS_TYPES, BASIS_KEYS, strict=True):
         lines += _part_rows(f"{key} entry", model, seen, f"the `{key}` entry")
     lines.append("")
     return lines

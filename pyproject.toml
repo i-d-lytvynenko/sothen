@@ -36,6 +36,11 @@ only-include = ["sothen", "tests", "docs", "README.md", "TESTS.md", "LICENSE"]
 pythonpath = ["."]
 testpaths = ["tests"]
 
+[tool.ruff.lint]
+# Pydantic validators raise ValueError for wrong types: it turns ValueError into a
+# ValidationError but lets TypeError escape.
+ignore = ["TRY004"]
+
 [tool.pyright]
 reportCallInDefaultInitializer = "hint"
 reportUnknownMemberType = "hint"
@@ -60,6 +65,7 @@ dev = [
     "pytest (>=9.0.2,<10.0.0)",
     "hypothesis (>=6.151.9,<7.0.0)",
     "types-pyyaml (>=6.0,<7)",
+    "ruff>=0.14,<1",
 ]
 typecheck = [
     "basedpyright (>=1.40,<2)",

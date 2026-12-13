@@ -1,9 +1,10 @@
+from pathlib import Path
+
 from hypothesis import given
 from hypothesis import strategies as st
 
 from sothen.fingerprint import fingerprint
 from sothen.model import Claim, ItemType, LedgerItem
-from pathlib import Path
 from tests.helpers import LedgerDir, web_claim
 
 FLOW_STYLE = """statement: "Broker X charges nothing for outbound transfers."

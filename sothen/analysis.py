@@ -17,12 +17,12 @@ from sothen.model import (
     CriterionKind,
     Effect,
     Mode,
-    SaidBasis,
-    TestedBasis,
     Question,
+    SaidBasis,
     Source,
     SourceBasis,
     SourceType,
+    TestedBasis,
     UrlBasis,
     WebSourceType,
 )
@@ -80,11 +80,11 @@ def derive_bases(snapshot: Snapshot) -> dict[str, DerivedBasis]:
     claims = {i: item.data for i, item in snapshot.items.items() if isinstance(item.data, Claim)}
     done: dict[str, DerivedBasis] = {}
     entered: set[str] = set()
-    for start in claims:
+    for start, claim in claims.items():
         if start in entered:
             continue
         entered.add(start)
-        stack = [(start, iter(_claim_inputs(claims[start], claims)))]
+        stack = [(start, iter(_claim_inputs(claim, claims)))]
         while stack:
             node, pending = stack[-1]
             following = next(pending, None)
@@ -105,10 +105,10 @@ def claim_cycles(snapshot: Snapshot) -> list[list[str]]:
     on_stack: set[str] = set()
     stack: list[str] = []
     cycles: list[list[str]] = []
-    for start in claims:
+    for start, claim in claims.items():
         if start in index:
             continue
-        work = [(start, iter(_claim_inputs(claims[start], claims)))]
+        work = [(start, iter(_claim_inputs(claim, claims)))]
         index[start] = low[start] = len(index)
         stack.append(start)
         on_stack.add(start)

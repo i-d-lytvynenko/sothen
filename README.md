@@ -104,6 +104,7 @@ inline) print only with `-v`.
 ```bash
 uv run pytest
 uv run --group typecheck basedpyright
+uv run ruff check
 ```
 
 ## License

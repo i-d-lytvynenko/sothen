@@ -28,16 +28,15 @@ from sothen.model import (
     LedgerItem,
     Mode,
     Outcome,
-    SaidBasis,
-    TestedBasis,
     Question,
     QuestionState,
+    SaidBasis,
     Source,
     SourceType,
+    TestedBasis,
     UrlBasis,
     item_type_of,
 )
-
 
 REPEATED_URL_MIN = 3
 
@@ -411,14 +410,18 @@ def _question_issues(
             continue
         derived = bases.get(evidence.claim)
         claim = snapshot.claim(evidence.claim)
-        if derived is not None and claim is not None and claim.status is ClaimStatus.ACTIVE:
-            if derived.effective not in config.can_rule_out:
-                yield Issue(
-                    Code.WEAK_RULES_OUT,
-                    item_id,
-                    f"{where}: basis {derived.effective.value} cannot rule out {', '.join(evidence.option_ids)}",
-                    f"allowed: {', '.join(sorted(b.value for b in config.can_rule_out))}",
-                )
+        if (
+            derived is not None
+            and claim is not None
+            and claim.status is ClaimStatus.ACTIVE
+            and derived.effective not in config.can_rule_out
+        ):
+            yield Issue(
+                Code.WEAK_RULES_OUT,
+                item_id,
+                f"{where}: basis {derived.effective.value} cannot rule out {', '.join(evidence.option_ids)}",
+                f"allowed: {', '.join(sorted(b.value for b in config.can_rule_out))}",
+            )
 
     for check in question.open_checks:
         if check.option is not None and check.option not in option_ids:
