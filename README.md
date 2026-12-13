@@ -105,6 +105,7 @@ inline) print only with `-v`.
 uv run pytest
 uv run --group typecheck basedpyright
 uv run ruff check
+uv run ruff format --check
 ```
 
 ## License
