@@ -247,7 +247,7 @@ def _required_fields(config: Config, item: LedgerItem) -> Iterator[Issue]:
             yield Issue(
                 Code.REQUIRED_FIELD,
                 item.id,
-                f"{name} is required by the {config.profile.value} profile",
+                f"{name} is required by [required] in sothen.toml",
             )
 
 

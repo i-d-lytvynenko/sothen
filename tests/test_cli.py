@@ -55,7 +55,7 @@ def test_new_explain_question_template_has_a_hypothesis() -> None:
 
 
 def test_new_claim_recheck_date_follows_the_channel_offset(project: Path) -> None:
-    (project / "sothen.toml").write_text('profile = "web"\n[recheck]\nprice_list = "3 months"\n')
+    (project / "sothen.toml").write_text('[recheck]\nprice_list = "3 months"\n')
 
     [path] = runner.invoke(app, ["new", "claim", "--channel", "price_list"]).output.split()
 

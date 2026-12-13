@@ -100,7 +100,7 @@ a release must not change your CI.
 
 | Command | Does |
 |---|---|
-| `sothen init [--profile web\|ml]` | Create `sothen/` in the current directory |
+| `sothen init` | Create `sothen/` in the current directory |
 | `sothen new claim [-n N] [--channel C]` | Create claim template files with fresh IDs; print paths |
 | `sothen new source [-n N]` | The same for sources |
 | `sothen new question [-n N] [--mode explain]` | The same for questions |

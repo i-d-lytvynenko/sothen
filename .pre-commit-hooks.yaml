@@ -1,6 +1,5 @@
 # Runs `sothen check` from the repository root, so it finds a ledger at sothen/ there.
-# It runs on every commit, because claims can rest on files outside sothen/ (scripts, and in
-# the ml profile a component manifest). `check` stays under a second on a normal ledger.
+# It runs on every commit, because claims can rest on files outside sothen/, such as scripts. `check` stays under a second on a normal ledger.
 - id: sothen-check
   name: sothen check
   description: Validate the sothen ledger

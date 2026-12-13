@@ -13,7 +13,6 @@ from sothen.config import (
     LEDGER_DIR,
     Config,
     ConfigError,
-    Profile,
     config_template,
     find_root,
     load_config,
@@ -109,13 +108,13 @@ def _shown(path: Path) -> str:
 
 
 @app.command()
-def init(profile: Annotated[Profile, typer.Option(help="Built-in profile")] = Profile.WEB) -> None:
+def init() -> None:
     """Create sothen/ with sothen.toml and empty folders in the current directory."""
     directory = Path.cwd() / LEDGER_DIR
     if directory.exists():
         _fail(f"{_shown(directory)} already exists")
-    init_ledger(directory, config_template(profile))
-    typer.echo(f"created {_shown(directory)} ({profile.value} profile)")
+    init_ledger(directory, config_template())
+    typer.echo(f"created {_shown(directory)}")
     typer.echo("tell agents in AGENTS.md: run `sothen --help` before editing sothen/")
 
 

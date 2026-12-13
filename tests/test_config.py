@@ -23,11 +23,11 @@ def test_no_root_outside_a_ledger_project(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     "text",
     [
-        'profile = "finance"\n',
+        'profile = "web"\n',
         '[basis]\ncan_rule_out = ["gold"]\n',
         '[[ignore]]\nitem = "x"\ncode = "nope"\n',
         '[recheck]\nlaw = "soon"\n',
-        "profile = \n",
+        "long_statement = \n",
         "long_statement = 0\n",
     ],
 )
@@ -55,7 +55,7 @@ def test_durations_land_on_valid_dates(text: str, start: date, expected: date) -
 def test_long_statement_limit_is_set_in_the_config(
     ledger: LedgerDir, text: str, flagged: bool
 ) -> None:
-    ledger.configure('profile = "web"\n' + text)
+    ledger.configure(text)
     ledger.write("clm-aaaaa", web_claim(statement="x" * 400))
 
     assert (Code.LONG_STATEMENT in ledger.codes("clm-aaaaa")) is flagged

@@ -14,7 +14,7 @@ import yaml
 from pydantic import ValidationError
 from pydantic_core import ErrorDetails
 
-from sothen.config import CONFIG_FILE, STATE_DIR, Config, Profile
+from sothen.config import CONFIG_FILE, STATE_DIR, Config
 from sothen.issues import Code, Issue
 from sothen.model import (
     BASIS_KEYS,
@@ -280,17 +280,6 @@ accessed: {today.isoformat()}
         case ItemType.CLAIM:
             duration = config.recheck_after(channel)
             recheck = duration.after(today).isoformat() if duration else "null"
-            if config.profile is Profile.ML:
-                return f"""title: ""
-statement: ""
-status: active
-components: []
-recheck_by: {recheck}
-basis:
-  - claim: ""
-reasoning: |
-  ""
-"""
             return f'''title: ""
 statement: ""
 status: active

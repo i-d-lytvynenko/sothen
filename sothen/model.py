@@ -389,10 +389,8 @@ class Claim(Model):
     conclusion: Annotated[bool, Strict()] = False
     """`true` for a claim that ends a line of reasoning, such as a finding, which nothing is meant
     to cite: `check` does not warn that it is unused. Editing it flags nothing."""
-    components: list[Str] = []
-    """Names of the components the claim depends on; required by the `ml` profile."""
     verify: Str | None = None
-    """Path of a script that re-checks the claim (`ml` profile; not run yet)."""
+    """Path of a script that re-checks the claim (not run yet)."""
 
 
 # ---- questions ----

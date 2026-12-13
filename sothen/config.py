@@ -1,4 +1,4 @@
-"""Find the ledger and read `sothen.toml` (ADR-0009). Profiles are data: no ledger code runs."""
+"""Find the ledger and read `sothen.toml` (ADR-0009, ADR-0011). No ledger code runs."""
 
 import calendar
 import re
@@ -22,11 +22,6 @@ PERSONAL_RECHECK = "personal"
 
 class ConfigError(Exception):
     pass
-
-
-class Profile(StrEnum):
-    WEB = "web"
-    ML = "ml"
 
 
 class Unit(StrEnum):
@@ -73,20 +68,8 @@ class Ignore:
 
 
 @dataclass(frozen=True)
-class ProfileDefaults:
-    required: dict[ItemType, tuple[str, ...]]
-
-
-PROFILES: dict[Profile, ProfileDefaults] = {
-    Profile.WEB: ProfileDefaults(required={}),
-    Profile.ML: ProfileDefaults(required={ItemType.CLAIM: ("components",)}),
-}
-
-
-@dataclass(frozen=True)
 class Config:
     root: Path
-    profile: Profile = Profile.WEB
     can_rule_out: frozenset[Basis] = frozenset({Basis.OFFICIAL, Basis.OBSERVED})
     weak: frozenset[Basis] = frozenset({Basis.SECONDARY, Basis.ASSERTED})
     channels: frozenset[str] = frozenset()
@@ -129,7 +112,6 @@ class _IgnoreEntry(_Strict):
 
 
 class _ConfigFile(_Strict):
-    profile: str = Profile.WEB.value
     long_statement: PositiveInt = LONG_STATEMENT
     basis: _BasisSection = _BasisSection()
     vocab: _VocabSection = _VocabSection()
@@ -169,15 +151,13 @@ def load_config(root: Path) -> Config:
             f"{'.'.join(str(part) for part in e['loc'])}: {e['msg']}" for e in error.errors()
         )
         raise ConfigError(f"{path}: {problems}") from error
-    profile = _enum_value(Profile, parsed.profile, "profile")
-    defaults = PROFILES[profile]
-    required = dict(defaults.required)
-    for type_name, fields in parsed.required.items():
-        required[_enum_value(ItemType, type_name, "item type in [required]")] = tuple(fields)
+    required = {
+        _enum_value(ItemType, type_name, "item type in [required]"): tuple(fields)
+        for type_name, fields in parsed.required.items()
+    }
     base = Config(root=root)
     return Config(
         root=root,
-        profile=profile,
         can_rule_out=frozenset(parsed.basis.can_rule_out)
         if parsed.basis.can_rule_out is not None
         else base.can_rule_out,
@@ -193,10 +173,8 @@ def load_config(root: Path) -> Config:
     )
 
 
-def config_template(profile: Profile) -> str:
-    return f'''# Built-in profile: web or ml. The ml profile requires `components` on claims.
-profile = "{profile.value}"
-# `check` warns on claim statements longer than this many characters.
+def config_template() -> str:
+    return f"""# `check` warns on claim statements longer than this many characters.
 long_statement = {LONG_STATEMENT}
 
 [basis]
@@ -217,10 +195,10 @@ personal = "1 year"
 
 # [required]
 # Extra required fields per item type.
-# claim = ["components"]
+# claim = ["verify"]
 
 # [[ignore]]
 # An expected issue on one item; codes are listed in `sothen check --help`.
 # item = "clm-xxxxx"
 # code = "claim-unused"
-'''
+"""

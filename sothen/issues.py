@@ -116,7 +116,7 @@ SPEC: dict[Code, CodeSpec] = {
         _E, "an official or secondary source has no publisher, or neither url nor local_copy"
     ),
     Code.UNKNOWN_CHANNEL: CodeSpec(_W, "a channel is not in `[vocab] channel`"),
-    Code.REQUIRED_FIELD: CodeSpec(_E, "a field the profile or `[required]` asks for is missing"),
+    Code.REQUIRED_FIELD: CodeSpec(_E, "a field `[required]` in sothen.toml asks for is missing"),
     Code.REPEATED_URL: CodeSpec(_I, "one URL is written inline in several claims"),
     Code.NO_OPTIONS: CodeSpec(_E, "a question has no options"),
     Code.NO_CRITERIA: CodeSpec(_E, "a choose question has no criteria"),

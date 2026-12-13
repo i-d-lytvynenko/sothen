@@ -103,7 +103,7 @@ def test_rules_out_on_a_consider_criterion_is_an_error(ledger: LedgerDir) -> Non
 
 
 def test_gating_follows_the_ledger_configuration(ledger: LedgerDir) -> None:
-    ledger.configure('profile = "web"\n[basis]\ncan_rule_out = ["official", "secondary"]\n')
+    ledger.configure('[basis]\ncan_rule_out = ["official", "secondary"]\n')
     ledger.write("clm-bbbbb", web_claim(source_type="secondary"))
     ledger.write("q-qqqqq", choose_question([rules_out("clm-bbbbb")]))
 

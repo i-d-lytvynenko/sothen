@@ -127,7 +127,7 @@ def test_broken_config_keeps_serving_the_last_good_state(
     port, _, ledger = server
     request(port, "GET", "/")
 
-    ledger.configure("profile = \n")
+    ledger.configure("long_statement = \n")
     status, body = request(port, "GET", "/")
 
     assert status == 200 and "Reload failed" in body

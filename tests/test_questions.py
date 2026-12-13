@@ -162,7 +162,7 @@ def test_ignore_entries_drop_matching_issues(ledger: LedgerDir) -> None:
     ledger.write("clm-aaaaa", web_claim())
     assert Code.CLAIM_UNUSED in ledger.codes("clm-aaaaa")
 
-    ledger.configure('profile = "web"\n[[ignore]]\nitem = "clm-aaaaa"\ncode = "claim-unused"\n')
+    ledger.configure('[[ignore]]\nitem = "clm-aaaaa"\ncode = "claim-unused"\n')
     report = ledger.assess().report
 
     assert Code.CLAIM_UNUSED not in {i.code for i in report.issues}
@@ -177,7 +177,7 @@ def test_conclusion_is_not_warned_as_unused(ledger: LedgerDir) -> None:
 
 
 def test_channel_outside_the_vocabulary_is_warned(ledger: LedgerDir) -> None:
-    ledger.configure('profile = "web"\n[vocab]\nchannel = ["terms"]\n')
+    ledger.configure('[vocab]\nchannel = ["terms"]\n')
     claim = web_claim()
     claim["basis"][0]["channel"] = "price_list"
     ledger.write("clm-aaaaa", claim)
@@ -221,18 +221,18 @@ def test_personal_claim_with_recheck_date_is_not_warned(ledger: LedgerDir) -> No
 
 
 def test_personal_claim_needs_no_recheck_date_without_a_personal_default(ledger: LedgerDir) -> None:
-    ledger.configure('profile = "web"\n[recheck]\ndefault = "6 months"\n')
+    ledger.configure('[recheck]\ndefault = "6 months"\n')
     ledger.write("clm-aaaaa", personal_claim())
 
     assert Code.NO_RECHECK not in ledger.codes("clm-aaaaa")
 
 
-def test_ml_profile_requires_components(ledger: LedgerDir) -> None:
-    ledger.configure('profile = "ml"\n')
+def test_required_section_requires_fields(ledger: LedgerDir) -> None:
+    ledger.configure('[required]\nclaim = ["verify"]\n')
     ledger.write("clm-aaaaa", {"title": "t", "statement": "s", "basis": [{"run": "r1"}]})
     ledger.write(
         "clm-bbbbb",
-        {"title": "t", "statement": "s", "basis": [{"run": "r1"}], "components": ["model"]},
+        {"title": "t", "statement": "s", "basis": [{"run": "r1"}], "verify": "check.py"},
     )
 
     assert Code.REQUIRED_FIELD in ledger.codes("clm-aaaaa")
