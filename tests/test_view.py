@@ -211,3 +211,15 @@ def test_index_lists_conclusions(server: tuple[int, str, LedgerDir]) -> None:
         "<h2>Conclusions</h2>" in index
         and "/item/clm-bbbbb" in index.split("<h2>Conclusions</h2>")[1].split("<h2>")[0]
     )
+
+
+def test_claim_page_shows_how_to_reproduce(server: tuple[int, str, LedgerDir]) -> None:
+    port, _, ledger = server
+    ledger.write(
+        "clm-bbbbb",
+        {"title": "F1", "statement": "F1 is 0.6.", "basis": [{"run": "r1"}], "reproduce": "run.sh"},
+    )
+
+    _, page = request(port, "GET", "/item/clm-bbbbb")
+
+    assert "run.sh" in page

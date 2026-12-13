@@ -1,5 +1,4 @@
-"""Dependency engine (ADR-0007). Each kind has one evaluator; `Component` and `Script` (ML)
-are added here as new kinds."""
+"""Dependency engine (ADR-0007). Each kind has one evaluator."""
 
 from dataclasses import dataclass
 from datetime import date

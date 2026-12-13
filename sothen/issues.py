@@ -45,6 +45,8 @@ class Code(StrEnum):
     UNKNOWN_CHANNEL = "unknown-channel"
     REQUIRED_FIELD = "required-field"
     REPEATED_URL = "repeated-url"
+    NO_REPRODUCTION = "no-reproduction"
+    MISSING_PATH = "missing-path"
     # questions
     NO_OPTIONS = "no-options"
     NO_CRITERIA = "no-criteria"
@@ -118,6 +120,12 @@ SPEC: dict[Code, CodeSpec] = {
     Code.UNKNOWN_CHANNEL: CodeSpec(_W, "a channel is not in `[vocab] channel`"),
     Code.REQUIRED_FIELD: CodeSpec(_E, "a field `[required]` in sothen.toml asks for is missing"),
     Code.REPEATED_URL: CodeSpec(_I, "one URL is written inline in several claims"),
+    Code.NO_REPRODUCTION: CodeSpec(
+        _E, "an active claim has a run or dataset entry but no script entry or reproduce"
+    ),
+    Code.MISSING_PATH: CodeSpec(
+        _E, "an active claim's reproduce or script path does not exist under the project root"
+    ),
     Code.NO_OPTIONS: CodeSpec(_E, "a question has no options"),
     Code.NO_CRITERIA: CodeSpec(_E, "a choose question has no criteria"),
     Code.DUPLICATE_OPTION: CodeSpec(_E, "two options share an id"),

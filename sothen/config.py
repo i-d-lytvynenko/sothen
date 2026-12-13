@@ -195,7 +195,7 @@ personal = "1 year"
 
 # [required]
 # Extra required fields per item type.
-# claim = ["verify"]
+# claim = ["reproduce"]
 
 # [[ignore]]
 # An expected issue on one item; codes are listed in `sothen check --help`.

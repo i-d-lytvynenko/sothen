@@ -185,6 +185,8 @@ def show_lines(
             ]
             if claim.superseded_by:
                 lines.append(f"  superseded by: {', '.join(claim.superseded_by)}")
+            if claim.reproduce:
+                lines.append(f"  reproduce: {claim.reproduce}")
         case Question() as question:
             check_focus(question, focus)
             lines.append(f"  question: {question.question}")

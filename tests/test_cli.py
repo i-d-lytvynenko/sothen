@@ -254,3 +254,12 @@ def test_init_tells_how_to_point_agents_at_the_guide(
     monkeypatch.chdir(tmp_path)
 
     assert "sothen --help" in runner.invoke(app, ["init"]).output
+
+
+def test_show_names_the_reproduction(project: Path) -> None:
+    claim = {"title": "F1", "statement": "F1 is 0.6.", "basis": [{"run": "r1"}]}
+    write(project / "claims" / "clm-aaaaa.yml", {**claim, "reproduce": "run.sh"})
+
+    output = runner.invoke(app, ["show", "clm-aaaaa"]).output
+
+    assert "reproduce: run.sh" in output

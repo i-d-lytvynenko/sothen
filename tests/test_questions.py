@@ -228,11 +228,11 @@ def test_personal_claim_needs_no_recheck_date_without_a_personal_default(ledger:
 
 
 def test_required_section_requires_fields(ledger: LedgerDir) -> None:
-    ledger.configure('[required]\nclaim = ["verify"]\n')
+    ledger.configure('[required]\nclaim = ["reproduce"]\n')
     ledger.write("clm-aaaaa", {"title": "t", "statement": "s", "basis": [{"run": "r1"}]})
     ledger.write(
         "clm-bbbbb",
-        {"title": "t", "statement": "s", "basis": [{"run": "r1"}], "verify": "check.py"},
+        {"title": "t", "statement": "s", "basis": [{"run": "r1"}], "reproduce": "check.py"},
     )
 
     assert Code.REQUIRED_FIELD in ledger.codes("clm-aaaaa")
@@ -323,3 +323,39 @@ def test_sum_is_not_checked_while_a_prior_is_missing(
     ledger.write("q-qqqqq", explain_question("30%", missing))
 
     assert not {Code.BAD_PRIOR, Code.PRIORS_SUM} & ledger.codes("q-qqqqq")
+
+
+def run_claim(**extra: Any) -> dict[str, Any]:
+    return {"title": "t", "statement": "s", "conclusion": True, "basis": [{"run": "r1"}], **extra}
+
+
+@pytest.mark.parametrize(
+    ("claim", "flagged"),
+    [
+        (run_claim(), True),
+        (run_claim(basis=[{"dataset": "tweets.csv"}]), True),
+        (run_claim(reproduce="train.sh"), False),
+        (run_claim(basis=[{"run": "r1"}, {"script": "train.sh"}]), False),
+        (run_claim(status="refuted"), False),
+        (web_claim(conclusion=True), False),
+    ],
+)
+def test_runs_and_datasets_need_a_way_to_reproduce_them(
+    ledger: LedgerDir, claim: dict[str, Any], flagged: bool
+) -> None:
+    (ledger.root.parent / "train.sh").write_text("")
+    ledger.write("clm-aaaaa", claim)
+
+    assert (Code.NO_REPRODUCTION in ledger.codes("clm-aaaaa")) is flagged
+
+
+@pytest.mark.parametrize(
+    "claim",
+    [run_claim(reproduce="gone.sh"), run_claim(basis=[{"script": "gone.sh"}])],
+)
+def test_paths_must_exist_under_the_project_root(ledger: LedgerDir, claim: dict[str, Any]) -> None:
+    ledger.write("clm-aaaaa", claim)
+    assert Code.MISSING_PATH in ledger.codes("clm-aaaaa")
+
+    (ledger.root.parent / "gone.sh").write_text("")
+    assert Code.MISSING_PATH not in ledger.codes("clm-aaaaa")

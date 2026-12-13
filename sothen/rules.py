@@ -23,6 +23,7 @@ from sothen.model import (
     Claim,
     ClaimStatus,
     CriterionKind,
+    DatasetBasis,
     Effect,
     ItemType,
     LedgerItem,
@@ -30,7 +31,9 @@ from sothen.model import (
     Outcome,
     Question,
     QuestionState,
+    RunBasis,
     SaidBasis,
+    ScriptBasis,
     Source,
     SourceType,
     TestedBasis,
@@ -310,6 +313,31 @@ def _claim_issues(
         )
     if not claim.conclusion and not snapshot.cited_by.get(item_id):
         yield Issue(Code.CLAIM_UNUSED, item_id, "no question or claim cites this claim")
+    yield from _reproduction_issues(config, item_id, claim)
+
+
+def _reproduction_issues(config: Config, item_id: str, claim: Claim) -> Iterator[Issue]:
+    """Only active claims: a dead claim's scripts may be deleted with it."""
+    scripts = [e.script for e in claim.basis if isinstance(e, ScriptBasis)]
+    observed = any(isinstance(e, RunBasis | DatasetBasis) for e in claim.basis)
+    if observed and claim.reproduce is None and not scripts:
+        yield Issue(
+            Code.NO_REPRODUCTION,
+            item_id,
+            "claim rests on a run or dataset but names no way to reproduce it",
+            "set `reproduce`, or add a `script` basis entry",
+        )
+    project = config.root.parent
+    named = [("reproduce", claim.reproduce)] if claim.reproduce is not None else []
+    named += [("script", path) for path in scripts]
+    for field_name, path in named:
+        if not (project / path).exists():
+            yield Issue(
+                Code.MISSING_PATH,
+                item_id,
+                f"{field_name} path {path!r} does not exist under {project}",
+                "paths are relative to the folder that holds sothen/",
+            )
 
 
 def _source_issues(

@@ -34,8 +34,7 @@
 <p><strong>{{ page.prose(claim.statement) }}</strong></p>
 <p>Basis: <span class="chip{{ ' weak' if page.is_weak(item_id) }}">{{ page.basis(item_id) }}</span>
 {% if claim.recheck_by %} · recheck by {{ claim.recheck_by }}{% endif %}
-
-{% if claim.verify %} · verify <span class="id">{{ claim.verify }}</span>{% endif %}</p>
+{% if claim.reproduce %} · reproduce <span class="id">{{ claim.reproduce }}</span>{% endif %}</p>
 {% if claim.superseded_by %}<p class="flag">Superseded by {% for s in claim.superseded_by %}{{ ref(page, s) }} {% endfor %}</p>{% endif %}
 {{ review_bar(page, item_id) }}
 {% if page.affected_by(item_id) %}<p class="warning">Possibly affected: upstream {% for f in page.affected_by(item_id) %}{{ ref(page, f) }} {% endfor %} is flagged.</p>{% endif %}
