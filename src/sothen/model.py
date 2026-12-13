@@ -399,7 +399,9 @@ class Claim(Model):
     basis: list[BasisEntry] = []
     """What the claim rests on: a list of basis entries, listed below."""
     reasoning: Str | None = None
-    """Prose: how the basis supports the statement, its limits, claims it conflicts with."""
+    """Prose: how the basis supports the statement, its limits, claims it conflicts with. On a
+    claim with no basis, the argument or examples for it. A premise the claim rests on is a claim
+    of its own, cited in `basis`: an ID written here is a link and is not flagged when it changes."""
     conclusion: Annotated[bool, Strict()] = False
     """`true` for a claim that ends a line of reasoning, such as a finding, which nothing is meant
     to cite: `check` does not warn that it is unused. Editing it flags nothing."""
