@@ -365,7 +365,6 @@ def test_paths_must_exist_under_the_project_root(ledger: LedgerDir, claim: dict[
     assert Code.MISSING_PATH not in ledger.codes("clm-aaaaa")
 
 
-
 def missing_path_messages(ledger: LedgerDir) -> list[str]:
     return [i.message for i in ledger.assess().report.issues if i.code is Code.MISSING_PATH]
 
