@@ -145,7 +145,8 @@ class Page:
             return None
         state = self.snapshot.states[item_id]
         assert state.reviewed is not None
-        who = self.committers.get(item_id)
+        # Stamps written before `by` existed fall back to the last committer of the state file.
+        who = state.reviewed.by or self.committers.get(item_id)
         return f"reviewed {state.reviewed.date}" + (f" by {who}" if who else "")
 
     def issues(self, item_id: str) -> list[tuple[str, str, str]]:
@@ -366,7 +367,13 @@ class Site:
         if assessment is None:
             return HTTPStatus.SERVICE_UNAVAILABLE
         try:
-            actions.review(assessment.snapshot, self.root, [item_id], date.today())
+            actions.review(
+                assessment.snapshot,
+                self.root,
+                [item_id],
+                date.today(),
+                actions.reviewer(self.root),
+            )
         except actions.UnknownItemError:
             return HTTPStatus.NOT_FOUND
         return HTTPStatus.NO_CONTENT

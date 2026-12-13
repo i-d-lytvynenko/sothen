@@ -7,7 +7,7 @@ import pytest
 
 from sothen import view
 from sothen.view import make_server
-from tests.helpers import LedgerDir, choose_question, inferred_claim, web_claim
+from tests.helpers import REVIEWER, LedgerDir, choose_question, git_repo, inferred_claim, web_claim
 
 
 @pytest.fixture
@@ -112,6 +112,16 @@ def test_review_needs_token_and_same_origin(server: tuple[int, str, LedgerDir]) 
     )
     assert ledger.assess().is_reviewed("clm-aaaaa")
     assert "reviewed" in request(port, "GET", "/item/clm-aaaaa")[1]
+
+
+def test_review_button_records_the_git_user(server: tuple[int, str, LedgerDir]) -> None:
+    port, token, ledger = server
+    git_repo(ledger.root.parent)
+    headers = {"Origin": f"http://127.0.0.1:{port}", "X-Ledger-Token": token}
+
+    request(port, "POST", "/review/clm-aaaaa", headers)
+
+    assert f"by {REVIEWER}" in request(port, "GET", "/item/clm-aaaaa")[1]
 
 
 def test_foreign_host_header_is_refused(server: tuple[int, str, LedgerDir]) -> None:

@@ -6,7 +6,7 @@ import yaml
 from typer.testing import CliRunner
 
 from sothen.cli import app
-from tests.helpers import choose_question, inferred_claim, web_claim
+from tests.helpers import REVIEWER, choose_question, git_repo, inferred_claim, web_claim
 
 runner = CliRunner()
 
@@ -284,3 +284,12 @@ def test_show_lists_everything_that_rests_on_a_claim_once(project: Path) -> None
         "    clm-ccccc",
     ]
     assert tree[3].endswith("(shown above)")
+
+
+def test_review_records_the_git_user_and_show_prints_it(project: Path) -> None:
+    git_repo(project.parent)
+    write(project / "claims" / "clm-aaaaa.yml", web_claim())
+
+    runner.invoke(app, ["review", "clm-aaaaa"])
+
+    assert f"by {REVIEWER}" in runner.invoke(app, ["show", "clm-aaaaa"]).output

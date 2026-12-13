@@ -54,6 +54,15 @@ def _tree_lines(assessment: Assessment, branches: list[Branch], depth: int) -> l
     return lines
 
 
+def _reviewed(assessment: Assessment, item_id: str) -> str:
+    stamp = (
+        assessment.snapshot.states[item_id].reviewed if assessment.is_reviewed(item_id) else None
+    )
+    if stamp is None:
+        return "no"
+    return f"yes, {stamp.date}" + (f" by {stamp.by}" if stamp.by else "")
+
+
 def _one_line(text: str) -> str:
     return " ".join(text.split())
 
@@ -186,7 +195,7 @@ def show_lines(
     if (focus or evidence) and not isinstance(item.data, Question):
         raise FocusError("--evidence, --option and --criterion apply only to questions")
     lines = [f"{item_id}  [{item.type.value}]  {item.title}", f"  file: {item.path}"]
-    lines.append(f"  reviewed: {'yes' if assessment.is_reviewed(item_id) else 'no'}")
+    lines.append(f"  reviewed: {_reviewed(assessment, item_id)}")
     match item.data:
         case Claim() as claim:
             lines += [

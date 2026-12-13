@@ -293,7 +293,7 @@ def review(item_ids: Annotated[list[str], typer.Argument(help="Items to mark rev
     """
     config, snapshot = _open()
     try:
-        actions.review(snapshot, config.root, item_ids, date.today())
+        actions.review(snapshot, config.root, item_ids, date.today(), actions.reviewer(config.root))
     except actions.UnknownItemError as error:
         _fail(str(error))
     typer.echo(f"reviewed {', '.join(item_ids)}")

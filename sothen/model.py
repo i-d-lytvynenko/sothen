@@ -589,6 +589,7 @@ class LedgerItem:
 class ReviewStamp(Model):
     fingerprint: Str
     date: Date
+    by: Str | None = None
 
 
 class ItemState(Model):

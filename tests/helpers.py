@@ -1,3 +1,4 @@
+import subprocess
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -13,6 +14,13 @@ from sothen.rules import Assessment, assess
 from sothen.store import load
 
 TODAY = date(2026, 12, 8)
+REVIEWER = "Test Reviewer"
+
+
+def git_repo(path: Path) -> None:
+    """Make `path` a git repo whose own config names REVIEWER."""
+    subprocess.run(["git", "init", "-q", str(path)], check=True)
+    subprocess.run(["git", "-C", str(path), "config", "user.name", REVIEWER], check=True)
 
 
 def web_claim(
