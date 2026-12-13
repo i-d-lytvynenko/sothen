@@ -87,7 +87,7 @@ To check the ledger in GitHub Actions, with each issue shown on its file in the 
 
 ```yaml
 steps:
-  - uses: actions/checkout@v5
+  - uses: actions/checkout@v7
   - uses: i-d-lytvynenko/sothen@v0
     # with:
     #   working-directory: path/to/folder   # the folder that holds sothen/
