@@ -1,7 +1,7 @@
 # ADR-0009: Per-ledger behaviour comes from a declarative `ledger.toml` profile
 
 ## Status
-Accepted
+Superseded by [ADR-0011](0011-project-parts-are-claims.md)
 
 ## Context
 Ledgers in different projects differ in a few settings: the ML profile needs `components` on
