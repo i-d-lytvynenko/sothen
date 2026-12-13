@@ -1,0 +1,10 @@
+# Keeps the actions in .github/workflows/ and in action.yml on their current major versions.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

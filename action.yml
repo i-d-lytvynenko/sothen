@@ -1,0 +1,18 @@
+# Runs the sothen code at the ref the workflow names (`uses: i-d-lytvynenko/sothen@v0`), so the
+# Action and the tool cannot drift apart. The annotations come from `check --format github`.
+name: sothen check
+description: Validate a sothen ledger and annotate the files with issues
+branding:
+  icon: check-square
+  color: green
+inputs:
+  working-directory:
+    description: The directory that holds sothen/, relative to the repository root
+    default: "."
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@v10
+    - shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: uvx --from "$GITHUB_ACTION_PATH" sothen check --format github

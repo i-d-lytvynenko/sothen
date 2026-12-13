@@ -19,3 +19,22 @@ jobs:
       - run: uv run ruff format --check
       - run: uv run basedpyright
       - run: uv run pytest
+
+  # Runs action.yml from this checkout on a clean ledger and on one with errors.
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+      - run: mkdir ci-ledger && cd ci-ledger && uvx --from .. sothen init
+      - uses: ./
+        with:
+          working-directory: ci-ledger
+      - run: cd ci-ledger && uvx --from .. sothen new claim
+      - id: broken
+        uses: ./
+        continue-on-error: true
+        with:
+          working-directory: ci-ledger
+      - name: Check the Action failed on the ledger with errors
+        run: test "${{ steps.broken.outcome }}" = failure

@@ -83,6 +83,19 @@ repos:
 
 The hook expects the ledger at `sothen/` in the repository root.
 
+To check the ledger in GitHub Actions, with each issue shown on its file in the pull request:
+
+```yaml
+steps:
+  - uses: actions/checkout@v5
+  - uses: i-d-lytvynenko/sothen@v0
+    # with:
+    #   working-directory: path/to/folder   # the folder that holds sothen/
+```
+
+`v0` follows the latest 0.x release. Pin an exact tag, such as one Dependabot keeps current, if
+a release must not change your CI.
+
 ## Commands
 
 | Command | Does |
@@ -92,7 +105,7 @@ The hook expects the ledger at `sothen/` in the repository root.
 | `sothen new source [-n N]` | The same for sources |
 | `sothen new question [-n N] [--mode explain]` | The same for questions |
 | `sothen id claim\|source\|question [-n N]` | Print fresh IDs for scripts that write files themselves |
-| `sothen check [--json] [-v]` | Validate everything; exit 1 on any error; writes nothing |
+| `sothen check [--format text\|json\|github] [-v]` | Validate everything; exit 1 on any error; writes nothing |
 | `sothen show ID` | The item, its basis, dependencies, citers and flags; for a question, a matrix of criteria by options, and with `--evidence` the claims by option and criterion |
 | `sothen clear ID...` | Accept the current state of everything the items cite |
 | `sothen clear --unpinned [ID...]` | Pin only citations never pinned before (all items without IDs) |
@@ -110,9 +123,9 @@ Commands find the ledger by walking up from the working directory to a `sothen/s
 
 ## Issue codes
 
-`check --json` and `[[ignore]]` entries use the codes listed in `sothen check --help`, each
+`check --format json` and `[[ignore]]` entries use the codes listed in `sothen check --help`, each
 with a fixed severity. Errors fail `check`; `info` issues (unreviewed items, URLs repeated
-inline) print only with `-v`. The same help lists the exit codes and the `--json` keys.
+inline) print only with `-v`. The same help lists the exit codes and the JSON keys.
 
 ## Development
 

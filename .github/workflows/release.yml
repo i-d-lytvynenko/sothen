@@ -4,7 +4,8 @@ name: Release
 
 on:
   push:
-    tags: ["v*"]
+    # Not the major tag (v0) that the last step moves.
+    tags: ["v*.*.*"]
 
 jobs:
   ci:
@@ -55,3 +56,8 @@ jobs:
       - run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --notes-file notes.md
         env:
           GH_TOKEN: ${{ github.token }}
+      - name: Move the major tag that Action users follow, such as v0
+        run: |
+          major="${GITHUB_REF_NAME%%.*}"
+          git tag -f "$major"
+          git push -f origin "refs/tags/$major"
