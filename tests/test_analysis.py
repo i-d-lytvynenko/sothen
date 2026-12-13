@@ -24,7 +24,14 @@ def rules_out(
 def test_basis_is_derived_from_the_entries(ledger: LedgerDir) -> None:
     ledger.write("clm-aaaaa", web_claim())
     ledger.write("clm-bbbbb", web_claim(source_type="secondary"))
-    ledger.write("clm-ccccc", {"title": "t", "statement": "s", "basis": [{"said": "I hold a valid passport", "said_on": "2026-12-01"}]})
+    ledger.write(
+        "clm-ccccc",
+        {
+            "title": "t",
+            "statement": "s",
+            "basis": [{"said": "I hold a valid passport", "said_on": "2026-12-01"}],
+        },
+    )
     ledger.write("clm-ddddd", {"title": "t", "statement": "s", "reasoning": "Just thinking."})
     ledger.write("clm-eeeee", {"title": "t", "statement": "s", "basis": [{"run": "mlflow:abc123"}]})
 
@@ -50,8 +57,19 @@ def test_inferred_claim_is_as_weak_as_its_weakest_input(ledger: LedgerDir) -> No
 
 
 def test_claim_citing_a_source_item_takes_the_source_type(ledger: LedgerDir) -> None:
-    ledger.write("src-sssss", {"title": "CBS table", "source_type": "official", "url": "https://cbs.nl/x", "publisher": "CBS"})
-    ledger.write("clm-aaaaa", {"title": "t", "statement": "s", "basis": [{"source": "src-sssss", "quote": "q"}]})
+    ledger.write(
+        "src-sssss",
+        {
+            "title": "CBS table",
+            "source_type": "official",
+            "url": "https://cbs.nl/x",
+            "publisher": "CBS",
+        },
+    )
+    ledger.write(
+        "clm-aaaaa",
+        {"title": "t", "statement": "s", "basis": [{"source": "src-sssss", "quote": "q"}]},
+    )
 
     assert bases(ledger)["clm-aaaaa"] == (Basis.OFFICIAL, Basis.OFFICIAL)
     assert Code.SOURCE_UNUSED not in ledger.codes("src-sssss")
@@ -67,7 +85,10 @@ def test_claim_loop_does_not_hang_and_counts_as_unsupported(ledger: LedgerDir) -
 def test_only_strong_evidence_on_a_must_criterion_rules_an_option_out(ledger: LedgerDir) -> None:
     ledger.write("clm-aaaaa", web_claim())
     ledger.write("clm-bbbbb", web_claim(source_type="secondary"))
-    ledger.write("q-qqqqq", choose_question([rules_out("clm-aaaaa", "beta"), rules_out("clm-bbbbb", "alpha")]))
+    ledger.write(
+        "q-qqqqq",
+        choose_question([rules_out("clm-aaaaa", "beta"), rules_out("clm-bbbbb", "alpha")]),
+    )
 
     assert eliminated(ledger) == {"beta": ["clm-aaaaa"]}
     assert Code.WEAK_RULES_OUT in ledger.codes("q-qqqqq")
@@ -111,7 +132,10 @@ def test_explain_mode_rules_out_a_hypothesis_without_a_criterion(ledger: LedgerD
             "title": "t",
             "question": "Why did the total change?",
             "mode": "explain",
-            "options": [{"id": "h1", "text": "Denominator moved", "prior": "60%"}, {"id": "h2", "text": "Data revision"}],
+            "options": [
+                {"id": "h1", "text": "Denominator moved", "prior": "60%"},
+                {"id": "h2", "text": "Data revision"},
+            ],
             "evidence": [{"claim": "clm-aaaaa", "option": "h2", "effect": "rules_out"}],
         },
     )
@@ -128,8 +152,18 @@ def test_support_summary_counts_only_evidence_naming_the_option(ledger: LedgerDi
         "q-qqqqq",
         choose_question(
             [
-                {"claim": "clm-aaaaa", "option": "alpha", "criterion": "cost", "effect": "supports"},
-                {"claim": "clm-bbbbb", "option": "alpha", "criterion": "cost", "effect": "supports"},
+                {
+                    "claim": "clm-aaaaa",
+                    "option": "alpha",
+                    "criterion": "cost",
+                    "effect": "supports",
+                },
+                {
+                    "claim": "clm-bbbbb",
+                    "option": "alpha",
+                    "criterion": "cost",
+                    "effect": "supports",
+                },
                 {"claim": "clm-ccccc", "option": None, "criterion": "cost", "effect": "supports"},
             ]
         ),
@@ -138,9 +172,15 @@ def test_support_summary_counts_only_evidence_naming_the_option(ledger: LedgerDi
     question = assessment.snapshot.items["q-qqqqq"].data
     assert isinstance(question, Question)
 
-    support = {s.option: s for s in option_support(assessment.snapshot, assessment.config, assessment.bases, question)}
+    support = {
+        s.option: s
+        for s in option_support(assessment.snapshot, assessment.config, assessment.bases, question)
+    }
 
-    assert (support["alpha"].by_basis, support["alpha"].supports) == ({Basis.OFFICIAL: 1, Basis.SECONDARY: 1}, 2)
+    assert (support["alpha"].by_basis, support["alpha"].supports) == (
+        {Basis.OFFICIAL: 1, Basis.SECONDARY: 1},
+        2,
+    )
     assert support["alpha"].weak_support == ["clm-bbbbb"]
     assert (support["beta"].by_basis, support["beta"].supports) == ({}, 0)
 
@@ -150,10 +190,17 @@ def test_verify_next_ranks_weak_or_stale_claims_by_dependents(ledger: LedgerDir)
     ledger.write("clm-bbbbb", web_claim(recheck_by="2026-01-01"))
     ledger.write("clm-ccccc", web_claim())
     ledger.write("clm-ddddd", inferred_claim("clm-bbbbb"))
-    ledger.write("q-qqqqq", choose_question([{"claim": "clm-ddddd", "option": "alpha", "criterion": "cost", "effect": "supports"}]))
+    ledger.write(
+        "q-qqqqq",
+        choose_question(
+            [{"claim": "clm-ddddd", "option": "alpha", "criterion": "cost", "effect": "supports"}]
+        ),
+    )
     assessment = ledger.assess()
 
-    ranked = verify_next(assessment.snapshot, assessment.config, assessment.bases, assessment.deps, assessment.today)
+    ranked = verify_next(
+        assessment.snapshot, assessment.config, assessment.bases, assessment.deps, assessment.today
+    )
 
     assert [c.claim for c in ranked][:2] == ["clm-bbbbb", "clm-ddddd"]
     assert "clm-ccccc" not in [c.claim for c in ranked]

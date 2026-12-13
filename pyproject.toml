@@ -36,6 +36,9 @@ only-include = ["sothen", "tests", "docs", "README.md", "TESTS.md", "LICENSE"]
 pythonpath = ["."]
 testpaths = ["tests"]
 
+[tool.ruff]
+line-length = 100
+
 [tool.ruff.lint]
 # Pydantic validators raise ValueError for wrong types: it turns ValueError into a
 # ValidationError but lets TypeError escape.

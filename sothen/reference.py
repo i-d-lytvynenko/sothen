@@ -149,7 +149,11 @@ def check_reference() -> str:
     lines = ["**Issue codes**", "", "| Code | Means |", "|---|---|"]
     for severity in Severity:
         lines += ["| | |", f"| **{_SEVERITY_HEADING[severity]}** | {_SEVERITY_EFFECT[severity]} |"]
-        lines += [f"| `{code.value}` | {spec.meaning} |" for code, spec in SPEC.items() if spec.severity is severity]
+        lines += [
+            f"| `{code.value}` | {spec.meaning} |"
+            for code, spec in SPEC.items()
+            if spec.severity is severity
+        ]
     excluded = " and ".join(f"`{f}`" for f in sorted(BASIS_EXCLUDED))
     claim_fields = ", ".join(
         f"`{f}`" + (f" (without each entry's {excluded})" if f == "basis" else "")
@@ -157,7 +161,9 @@ def check_reference() -> str:
         if f in MEANING_FIELDS[ItemType.CLAIM]
     )
     source_fields = ", ".join(
-        f"`{f}`" for f in MODEL_OF[ItemType.SOURCE].model_fields if f in MEANING_FIELDS[ItemType.SOURCE]
+        f"`{f}`"
+        for f in MODEL_OF[ItemType.SOURCE].model_fields
+        if f in MEANING_FIELDS[ItemType.SOURCE]
     )
     lines += [
         "",
@@ -173,4 +179,3 @@ def check_reference() -> str:
         "An expected issue on one item can be silenced with an `[[ignore]]` entry in sothen.toml.",
     ]
     return "\n".join(lines) + "\n"
-

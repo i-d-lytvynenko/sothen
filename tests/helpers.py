@@ -41,8 +41,15 @@ def web_claim(
     return claim
 
 
-def inferred_claim(*inputs: str, statement: str = "A conclusion from other claims.", **extra: Any) -> dict[str, Any]:
-    return {"title": "A finding", "statement": statement, "basis": [{"claim": i} for i in inputs], **extra}
+def inferred_claim(
+    *inputs: str, statement: str = "A conclusion from other claims.", **extra: Any
+) -> dict[str, Any]:
+    return {
+        "title": "A finding",
+        "statement": statement,
+        "basis": [{"claim": i} for i in inputs],
+        **extra,
+    }
 
 
 def choose_question(evidence: list[dict[str, Any]] | None = None, **extra: Any) -> dict[str, Any]:
@@ -84,5 +91,8 @@ class LedgerDir:
         return {i.code for i in issues if item_id is None or i.item == item_id}
 
     def files(self) -> dict[str, bytes]:
-        return {str(p.relative_to(self.root)): p.read_bytes() for p in sorted(self.root.rglob("*")) if p.is_file()}
-
+        return {
+            str(p.relative_to(self.root)): p.read_bytes()
+            for p in sorted(self.root.rglob("*"))
+            if p.is_file()
+        }

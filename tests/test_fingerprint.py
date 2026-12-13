@@ -19,7 +19,9 @@ def fp(ledger: LedgerDir, item_id: str) -> str:
     return ledger.snapshot().fingerprints[item_id]
 
 
-def test_formatting_title_recheck_and_access_date_do_not_change_the_fingerprint(ledger: LedgerDir) -> None:
+def test_formatting_title_recheck_and_access_date_do_not_change_the_fingerprint(
+    ledger: LedgerDir,
+) -> None:
     ledger.write("clm-aaaaa", web_claim())
     before = fp(ledger, "clm-aaaaa")
 
@@ -67,7 +69,9 @@ gaps = st.lists(st.sampled_from([" ", "  ", "\n", " \n  ", "\t"]), min_size=8, m
 
 
 @given(words, gaps)
-def test_whitespace_runs_in_prose_do_not_change_the_fingerprint(parts: list[str], spacing: list[str]) -> None:
+def test_whitespace_runs_in_prose_do_not_change_the_fingerprint(
+    parts: list[str], spacing: list[str]
+) -> None:
     plain = " ".join(parts)
     spaced = "".join(p + g for p, g in zip(parts, spacing))
 

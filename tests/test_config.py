@@ -22,7 +22,14 @@ def test_no_root_outside_a_ledger_project(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(
     "text",
-    ['profile = "finance"\n', "[basis]\ncan_rule_out = [\"gold\"]\n", "[[ignore]]\nitem = \"x\"\ncode = \"nope\"\n", "[recheck]\nlaw = \"soon\"\n", "profile = \n", "long_statement = 0\n"],
+    [
+        'profile = "finance"\n',
+        '[basis]\ncan_rule_out = ["gold"]\n',
+        '[[ignore]]\nitem = "x"\ncode = "nope"\n',
+        '[recheck]\nlaw = "soon"\n',
+        "profile = \n",
+        "long_statement = 0\n",
+    ],
 )
 def test_invalid_configuration_is_rejected_with_a_message(ledger: LedgerDir, text: str) -> None:
     ledger.configure(text)
@@ -45,7 +52,9 @@ def test_durations_land_on_valid_dates(text: str, start: date, expected: date) -
 
 
 @pytest.mark.parametrize(("text", "flagged"), [("", True), ("long_statement = 500\n", False)])
-def test_long_statement_limit_is_set_in_the_config(ledger: LedgerDir, text: str, flagged: bool) -> None:
+def test_long_statement_limit_is_set_in_the_config(
+    ledger: LedgerDir, text: str, flagged: bool
+) -> None:
     ledger.configure('profile = "web"\n' + text)
     ledger.write("clm-aaaaa", web_claim(statement="x" * 400))
 

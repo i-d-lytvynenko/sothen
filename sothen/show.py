@@ -66,7 +66,10 @@ def _keys(
 def _layout(question: Question, focus: Focus) -> tuple[list[str | None], list[str | None]]:
     columns = _keys(
         [o.id for o in question.options],
-        [*(o for e in question.evidence for o in (e.option_ids or [None])), *(c.option for c in question.open_checks)],
+        [
+            *(o for e in question.evidence for o in (e.option_ids or [None])),
+            *(c.option for c in question.open_checks),
+        ],
         focus.options,
         # Evidence with no option is about the criterion, so it stays beside any option shown.
         keep_none=True,
@@ -117,7 +120,10 @@ def _matrix(question: Question, focus: Focus) -> list[str]:
     table += [[row_label(r), *(cell(o, r) for o in columns)] for r in rows]
     widths = [max(len(line[i]) for line in table) for i in range(len(table[0]))]
     lines = ["  matrix (+ supports, - against, X rules out, ? open checks):"]
-    lines += ["    " + "  ".join(text.ljust(w) for text, w in zip(line, widths, strict=True)).rstrip() for line in table]
+    lines += [
+        "    " + "  ".join(text.ljust(w) for text, w in zip(line, widths, strict=True)).rstrip()
+        for line in table
+    ]
     return lines
 
 
@@ -136,7 +142,9 @@ def _evidence(assessment: Assessment, question: Question, focus: Focus) -> list[
                 if claim is None:
                     entries.append(f"        {_MARK[evidence.effect]} {evidence.claim} (missing)")
                     continue
-                status = f" [{claim.status.value}]" if claim.status is not ClaimStatus.ACTIVE else ""
+                status = (
+                    f" [{claim.status.value}]" if claim.status is not ClaimStatus.ACTIVE else ""
+                )
                 entries.append(
                     f"        {_MARK[evidence.effect]} {evidence.claim} [{_basis(assessment, evidence.claim)}]{status} "
                     + _one_line(claim.statement)
@@ -149,14 +157,20 @@ def _evidence(assessment: Assessment, question: Question, focus: Focus) -> list[
                 if c.option == option and c.criterion == criterion
             ]
             if entries:
-                label = NO_CRITERION if criterion is None else f"{criterion} ({kinds.get(criterion, 'undeclared')})"
+                label = (
+                    NO_CRITERION
+                    if criterion is None
+                    else f"{criterion} ({kinds.get(criterion, 'undeclared')})"
+                )
                 group += [f"      {label}", *entries]
         if group:
             lines += [f"    {option or NO_OPTION}", *group]
     return lines if len(lines) > 1 else ["  evidence: none"]
 
 
-def show_lines(assessment: Assessment, item_id: str, focus: Focus = Focus(), evidence: bool = False) -> list[str]:
+def show_lines(
+    assessment: Assessment, item_id: str, focus: Focus = Focus(), evidence: bool = False
+) -> list[str]:
     snapshot = assessment.snapshot
     item = snapshot.items[item_id]
     if (focus or evidence) and not isinstance(item.data, Question):
@@ -176,13 +190,25 @@ def show_lines(assessment: Assessment, item_id: str, focus: Focus = Focus(), evi
             lines.append(f"  question: {question.question}")
             lines.append(f"  mode: {question.mode.value}   state: {question.state.value}")
             if question.chosen:
-                lines.append(f"  chosen: {question.chosen} ({question.probability or 'no probability'})")
+                lines.append(
+                    f"  chosen: {question.chosen} ({question.probability or 'no probability'})"
+                )
             for support in option_support(snapshot, assessment.config, assessment.bases, question):
                 if focus.options and support.option not in focus.options:
                     continue
-                status = f"ruled out by {', '.join(support.ruled_out_by)}" if support.ruled_out_by else "in play"
-                weak = f", weak support: {', '.join(support.weak_support)}" if support.weak_support else ""
-                lines.append(f"    option {support.option}: {status}; {support.supports} supporting{weak}")
+                status = (
+                    f"ruled out by {', '.join(support.ruled_out_by)}"
+                    if support.ruled_out_by
+                    else "in play"
+                )
+                weak = (
+                    f", weak support: {', '.join(support.weak_support)}"
+                    if support.weak_support
+                    else ""
+                )
+                lines.append(
+                    f"    option {support.option}: {status}; {support.supports} supporting{weak}"
+                )
             lines += _matrix(question, focus)
             if evidence:
                 lines += _evidence(assessment, question, focus)
@@ -193,7 +219,9 @@ def show_lines(assessment: Assessment, item_id: str, focus: Focus = Focus(), evi
         listed = [d for d in dependencies if d.status is not DepStatus.OK]
         unchanged = len(dependencies) - len(listed)
         if listed:
-            lines.append("  depends on" + (f" ({unchanged} more unchanged)" if unchanged else "") + ":")
+            lines.append(
+                "  depends on" + (f" ({unchanged} more unchanged)" if unchanged else "") + ":"
+            )
             lines += [f"    [{d.status.value}] {d.reason}" for d in listed]
         else:
             lines.append(f"  depends on: {unchanged} unchanged")

@@ -94,12 +94,20 @@ SPEC: dict[Code, CodeSpec] = {
     Code.STALE_ACCEPT: CodeSpec(_E, "the state file pins an item the item no longer cites"),
     Code.STALE: CodeSpec(_W, "the claim is past its recheck_by"),
     Code.NO_RECHECK: CodeSpec(
-        _W, "a web-sourced claim, or a personal one while `[recheck] personal` is set, has no recheck_by"
+        _W,
+        "a web-sourced claim, or a personal one while `[recheck] personal` is set, has no recheck_by",
     ),
     Code.SUPERSEDED_WITHOUT_SUCCESSOR: CodeSpec(_E, "a superseded claim has no superseded_by"),
-    Code.SUCCESSOR_ON_ACTIVE: CodeSpec(_E, "superseded_by is set on a claim that is not superseded"),
-    Code.LONG_STATEMENT: CodeSpec(_W, f"a statement is longer than `long_statement` in sothen.toml (default {LONG_STATEMENT} characters)"),
-    Code.CLAIM_UNUSED: CodeSpec(_W, "no question or claim cites the claim, and it is not a `conclusion`"),
+    Code.SUCCESSOR_ON_ACTIVE: CodeSpec(
+        _E, "superseded_by is set on a claim that is not superseded"
+    ),
+    Code.LONG_STATEMENT: CodeSpec(
+        _W,
+        f"a statement is longer than `long_statement` in sothen.toml (default {LONG_STATEMENT} characters)",
+    ),
+    Code.CLAIM_UNUSED: CodeSpec(
+        _W, "no question or claim cites the claim, and it is not a `conclusion`"
+    ),
     Code.SOURCE_UNUSED: CodeSpec(_W, "no claim cites the source"),
     Code.SOURCE_INCOMPLETE: CodeSpec(
         _E, "an official or secondary source has no publisher, or neither url nor local_copy"
@@ -111,11 +119,16 @@ SPEC: dict[Code, CodeSpec] = {
     Code.NO_CRITERIA: CodeSpec(_E, "a choose question has no criteria"),
     Code.DUPLICATE_OPTION: CodeSpec(_E, "two options share an id"),
     Code.DUPLICATE_CRITERION: CodeSpec(_E, "two criteria share an id"),
-    Code.UNKNOWN_OPTION: CodeSpec(_E, "evidence, an open check or chosen names an option not in options"),
-    Code.UNKNOWN_CRITERION: CodeSpec(
-        _E, "evidence or an open check names a criterion not in criteria, or choose evidence has none"
+    Code.UNKNOWN_OPTION: CodeSpec(
+        _E, "evidence, an open check or chosen names an option not in options"
     ),
-    Code.MODE_FIELD: CodeSpec(_E, "prior, moves_if or outcome in choose mode, or a hypothesis without text"),
+    Code.UNKNOWN_CRITERION: CodeSpec(
+        _E,
+        "evidence or an open check names a criterion not in criteria, or choose evidence has none",
+    ),
+    Code.MODE_FIELD: CodeSpec(
+        _E, "prior, moves_if or outcome in choose mode, or a hypothesis without text"
+    ),
     Code.RULES_OUT_NEEDS_OPTION: CodeSpec(_E, "rules_out evidence has no option"),
     Code.RULES_OUT_NEEDS_MUST: CodeSpec(_E, "rules_out is on a consider criterion"),
     Code.WEAK_RULES_OUT: CodeSpec(
@@ -123,14 +136,24 @@ SPEC: dict[Code, CodeSpec] = {
     ),
     Code.NO_EVIDENCE: CodeSpec(_W, "an open question cites no evidence"),
     Code.DECISION_INCOMPLETE: CodeSpec(_E, "a decided choose question has no chosen or decided_on"),
-    Code.DECISION_WITHOUT_FORECAST: CodeSpec(_W, "a decided choose question has no probability or revisit"),
-    Code.UNDECIDED_HAS_CHOICE: CodeSpec(_E, "an open or withdrawn question has chosen, probability or decided_on"),
+    Code.DECISION_WITHOUT_FORECAST: CodeSpec(
+        _W, "a decided choose question has no probability or revisit"
+    ),
+    Code.UNDECIDED_HAS_CHOICE: CodeSpec(
+        _E, "an open or withdrawn question has chosen, probability or decided_on"
+    ),
     Code.CHOSEN_RULED_OUT: CodeSpec(_E, "the chosen option is ruled out"),
-    Code.CHOSEN_WEAK_SUPPORT: CodeSpec(_W, "the chosen option has no supporting evidence, or only weak"),
+    Code.CHOSEN_WEAK_SUPPORT: CodeSpec(
+        _W, "the chosen option has no supporting evidence, or only weak"
+    ),
     Code.DECIDED_OPEN_CHECKS: CodeSpec(_W, "a decided question still has open checks"),
     Code.EXPLAIN_UNRESOLVED: CodeSpec(_W, "a decided explain question has every outcome open"),
-    Code.BAD_PRIOR: CodeSpec(_W, "a prior is not a percentage such as 30% or a decimal from 0 to 1"),
-    Code.PRIORS_SUM: CodeSpec(_W, "every hypothesis has a prior and together they are more than 1 point off 100%"),
+    Code.BAD_PRIOR: CodeSpec(
+        _W, "a prior is not a percentage such as 30% or a decimal from 0 to 1"
+    ),
+    Code.PRIORS_SUM: CodeSpec(
+        _W, "every hypothesis has a prior and together they are more than 1 point off 100%"
+    ),
     Code.REVISIT_DUE: CodeSpec(_W, "a decided question is past its revisit date"),
     Code.BREAKS_IF_WEAK: CodeSpec(_W, "a breaks_if claim rests on a weak basis"),
     Code.UNREVIEWED: CodeSpec(_I, "an item was never reviewed, or changed since its review"),

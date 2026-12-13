@@ -163,12 +163,18 @@ def _load_states(root: Path, loaded: Loaded) -> None:
     for path in sorted(directory.glob("*.yml")):
         relative = path.relative_to(root)
         if item_type_of(path.stem) is None:
-            loaded.issues.append(Issue(Code.BAD_ID, None, f"{relative}: file name is not an item ID"))
+            loaded.issues.append(
+                Issue(Code.BAD_ID, None, f"{relative}: file name is not an item ID")
+            )
             continue
         raw, parse_error = _read_yaml(path)
         if parse_error is not None or not isinstance(raw, dict | None):
             loaded.issues.append(
-                Issue(Code.PARSE_ERROR, path.stem, f"{relative}: {parse_error or 'not a YAML mapping'}")
+                Issue(
+                    Code.PARSE_ERROR,
+                    path.stem,
+                    f"{relative}: {parse_error or 'not a YAML mapping'}",
+                )
             )
             continue
         try:
@@ -260,17 +266,17 @@ def template(
 ) -> str:
     match item_type:
         case ItemType.SOURCE:
-            return f'''title: ""
+            return f"""title: ""
 source_type: official
 url: ""
 publisher: ""
 accessed: {today.isoformat()}
-'''
+"""
         case ItemType.CLAIM:
             duration = config.recheck_after(channel)
             recheck = duration.after(today).isoformat() if duration else "null"
             if config.profile is Profile.ML:
-                return f'''title: ""
+                return f"""title: ""
 statement: ""
 status: active
 components: []
@@ -279,7 +285,7 @@ basis:
   - claim: ""
 reasoning: |
   ""
-'''
+"""
             return f'''title: ""
 statement: ""
 status: active
@@ -293,7 +299,7 @@ basis:
     accessed: {today.isoformat()}
 '''
         case ItemType.QUESTION if mode is Mode.EXPLAIN:
-            return '''title: ""
+            return """title: ""
 question: ""
 mode: explain
 state: open
@@ -305,9 +311,9 @@ options:
     outcome: open
 evidence: []
 notes: null
-'''
+"""
         case ItemType.QUESTION:
-            return '''title: ""
+            return """title: ""
 question: ""
 mode: choose
 state: open
@@ -322,7 +328,7 @@ probability: null
 decided_on: null
 revisit: null
 scope: null
-'''
+"""
 
 
 def create_items(

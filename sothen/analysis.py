@@ -51,7 +51,9 @@ def _combine(snapshot: Snapshot, claim: Claim, done: dict[str, DerivedBasis]) ->
     inputs: list[Basis] = []
     for entry in claim.basis:
         if isinstance(entry, UrlBasis):
-            direct.append(Basis.OFFICIAL if entry.source_type is WebSourceType.OFFICIAL else Basis.SECONDARY)
+            direct.append(
+                Basis.OFFICIAL if entry.source_type is WebSourceType.OFFICIAL else Basis.SECONDARY
+            )
         elif isinstance(entry, SourceBasis):
             source = snapshot.items.get(entry.source)
             if source is not None and isinstance(source.data, Source):
@@ -156,7 +158,10 @@ def ruled_out(
     for evidence in question.evidence:
         if evidence.effect is not Effect.RULES_OUT or not evidence.option_ids:
             continue
-        if question.mode is Mode.CHOOSE and kinds.get(evidence.criterion or "") is not CriterionKind.MUST:
+        if (
+            question.mode is Mode.CHOOSE
+            and kinds.get(evidence.criterion or "") is not CriterionKind.MUST
+        ):
             continue
         derived = bases.get(evidence.claim)
         if not _active(snapshot, evidence.claim) or derived is None:

@@ -123,7 +123,9 @@ app.add_typer(new_app, name="new")
 Count = Annotated[int, typer.Option("-n", "--count", min=1)]
 
 
-def _create(item_type: ItemType, count: int, mode: Mode = Mode.CHOOSE, channel: str | None = None) -> None:
+def _create(
+    item_type: ItemType, count: int, mode: Mode = Mode.CHOOSE, channel: str | None = None
+) -> None:
     config = _config()
     for path in create_items(config, item_type, count, date.today(), mode, channel):
         typer.echo(_shown(path))
@@ -145,7 +147,9 @@ def new_source(count: Count = 1) -> None:
 
 
 @new_app.command("question", epilog=field_reference(ItemType.QUESTION))
-def new_question(count: Count = 1, mode: Annotated[Mode, typer.Option(help="choose or explain")] = Mode.CHOOSE) -> None:
+def new_question(
+    count: Count = 1, mode: Annotated[Mode, typer.Option(help="choose or explain")] = Mode.CHOOSE
+) -> None:
     """Create question templates."""
     _create(ItemType.QUESTION, count, mode=mode)
 
@@ -163,7 +167,9 @@ def id_(
 @app.command(epilog=check_reference())
 def check(
     as_json: Annotated[bool, typer.Option("--json", help="Machine-readable output")] = False,
-    verbose: Annotated[bool, typer.Option("--verbose", "-v", help="Also print info issues")] = False,
+    verbose: Annotated[
+        bool, typer.Option("--verbose", "-v", help="Also print info issues")
+    ] = False,
 ) -> None:
     """Validate the ledger. Writes nothing; exits 1 on any error."""
     config, snapshot = _open()
@@ -180,12 +186,18 @@ def check(
         "items": len(snapshot.items),
     }
     if as_json:
-        typer.echo(json.dumps({"issues": [i.as_json() for i in report.issues], "summary": summary}, indent=2))
+        typer.echo(
+            json.dumps(
+                {"issues": [i.as_json() for i in report.issues], "summary": summary}, indent=2
+            )
+        )
     else:
         for issue in report.issues:
             if issue.severity is Severity.INFO and not verbose:
                 continue
-            typer.echo(f"{issue.severity.value.upper():7} {issue.item or '-':9} {issue.code.value}: {issue.message}")
+            typer.echo(
+                f"{issue.severity.value.upper():7} {issue.item or '-':9} {issue.code.value}: {issue.message}"
+            )
             if issue.hint:
                 typer.echo(f"{'':17} -> {issue.hint}")
         typer.echo(
@@ -200,13 +212,18 @@ def check(
 def show(
     item_id: Annotated[str, typer.Argument(help="Item ID")],
     evidence: Annotated[
-        bool, typer.Option("--evidence", help="Question: list claims and open checks by option and criterion")
+        bool,
+        typer.Option(
+            "--evidence", help="Question: list claims and open checks by option and criterion"
+        ),
     ] = False,
     options: Annotated[
-        list[str] | None, typer.Option("--option", help="Question: show only this option; repeatable")
+        list[str] | None,
+        typer.Option("--option", help="Question: show only this option; repeatable"),
     ] = None,
     criteria: Annotated[
-        list[str] | None, typer.Option("--criterion", help="Question: show only this criterion; repeatable")
+        list[str] | None,
+        typer.Option("--criterion", help="Question: show only this criterion; repeatable"),
     ] = None,
 ) -> None:
     """Show an item, what it cites, what cites it, and its flags.
@@ -229,7 +246,8 @@ def show(
 def clear(
     item_ids: Annotated[list[str] | None, typer.Argument(help="Items to clear")] = None,
     unpinned: Annotated[
-        bool, typer.Option("--unpinned", help="Pin only never-pinned citations (all items if no IDs)")
+        bool,
+        typer.Option("--unpinned", help="Pin only never-pinned citations (all items if no IDs)"),
     ] = False,
 ) -> None:
     """Accept that what the items cite changed: pin current fingerprints in state/.
@@ -265,8 +283,12 @@ def review(item_ids: Annotated[list[str], typer.Argument(help="Items to mark rev
 
 @app.command()
 def view(
-    port: Annotated[int | None, typer.Option(help="Port; default derived from the ledger path")] = None,
-    open_browser: Annotated[bool, typer.Option("--open", help="Open the index in a browser")] = False,
+    port: Annotated[
+        int | None, typer.Option(help="Port; default derived from the ledger path")
+    ] = None,
+    open_browser: Annotated[
+        bool, typer.Option("--open", help="Open the index in a browser")
+    ] = False,
 ) -> None:
     """Serve live pages on 127.0.0.1 with a review button."""
     from sothen.view import serve

@@ -66,7 +66,17 @@ def _git_committers(root: Path) -> dict[str, str]:
         return {}
     try:
         result = subprocess.run(
-            [git, "-C", str(root), "log", "--format=%x00%an", "--name-only", "--relative", "--", "state/"],
+            [
+                git,
+                "-C",
+                str(root),
+                "log",
+                "--format=%x00%an",
+                "--name-only",
+                "--relative",
+                "--",
+                "state/",
+            ],
             capture_output=True,
             text=True,
             timeout=5,
@@ -122,7 +132,9 @@ class Page:
 
     def flags(self, item_id: str) -> list[str]:
         """Dependency statuses that need attention, deduplicated."""
-        found = [r.status.value for r in self.assessment.deps.get(item_id, []) if r.status.value != "ok"]
+        found = [
+            r.status.value for r in self.assessment.deps.get(item_id, []) if r.status.value != "ok"
+        ]
         return list(dict.fromkeys(found))
 
     def affected_by(self, item_id: str) -> list[str]:
@@ -148,10 +160,14 @@ class Page:
 
     def prose(self, text: str | None) -> Markup:
         """Escaped text with the IDs of existing items turned into links."""
-        return Markup(ID_IN_TEXT.sub(
-            lambda m: f'<a class="id" href="/item/{m[0]}">{m[0]}</a>' if self.exists(m[0]) else m[0],
-            str(escape(text or "")),
-        ))
+        return Markup(
+            ID_IN_TEXT.sub(
+                lambda m: (
+                    f'<a class="id" href="/item/{m[0]}">{m[0]}</a>' if self.exists(m[0]) else m[0]
+                ),
+                str(escape(text or "")),
+            )
+        )
 
     def basis_children(self, item_id: str) -> list[str]:
         claim = self.snapshot.claim(item_id)
@@ -205,10 +221,19 @@ class Site:
                 self._committers = _git_committers(self.root)
             return self._committers
 
-    def _render(self, template: str, assessment: Assessment | None, current: str, error: str | None, **context: object) -> str:
+    def _render(
+        self,
+        template: str,
+        assessment: Assessment | None,
+        current: str,
+        error: str | None,
+        **context: object,
+    ) -> str:
         page = Page(assessment, self.committers()) if assessment is not None else None
         counts = (
-            {s.value: assessment.report.count(s) for s in Severity} if assessment is not None else {}
+            {s.value: assessment.report.count(s) for s in Severity}
+            if assessment is not None
+            else {}
         )
         return self._environment.get_template(template).render(
             page=page,
@@ -225,17 +250,31 @@ class Site:
         if path == "/__version":
             return HTTPStatus.OK, "text/plain; charset=utf-8", current
         if assessment is None:
-            return HTTPStatus.SERVICE_UNAVAILABLE, "text/html; charset=utf-8", self._render(
-                "error.html", None, current, error, message="the ledger could not be loaded"
+            return (
+                HTTPStatus.SERVICE_UNAVAILABLE,
+                "text/html; charset=utf-8",
+                self._render(
+                    "error.html", None, current, error, message="the ledger could not be loaded"
+                ),
             )
         if path == "/":
-            return HTTPStatus.OK, "text/html; charset=utf-8", self._index(assessment, current, error)
+            return (
+                HTTPStatus.OK,
+                "text/html; charset=utf-8",
+                self._index(assessment, current, error),
+            )
         if path.startswith("/item/"):
             item_id = unquote(path.removeprefix("/item/"))
             if item_id in assessment.snapshot.items:
-                return HTTPStatus.OK, "text/html; charset=utf-8", self._item(assessment, current, error, item_id)
-        return HTTPStatus.NOT_FOUND, "text/html; charset=utf-8", self._render(
-            "error.html", assessment, current, error, message=f"not found: {path}"
+                return (
+                    HTTPStatus.OK,
+                    "text/html; charset=utf-8",
+                    self._item(assessment, current, error, item_id),
+                )
+        return (
+            HTTPStatus.NOT_FOUND,
+            "text/html; charset=utf-8",
+            self._render("error.html", assessment, current, error, message=f"not found: {path}"),
         )
 
     def _index(self, assessment: Assessment, current: str, error: str | None) -> str:
@@ -245,12 +284,20 @@ class Site:
             for item_id, item in sorted(snapshot.items.items())
             if isinstance(item.data, Question)
         ]
-        by_type = {t: sorted(i for i, item in snapshot.items.items() if item.type is t) for t in ItemType}
+        by_type = {
+            t: sorted(i for i, item in snapshot.items.items() if item.type is t) for t in ItemType
+        }
         conclusions = [
-            i for i in by_type[ItemType.CLAIM] if isinstance(c := snapshot.items[i].data, Claim) and c.conclusion
+            i
+            for i in by_type[ItemType.CLAIM]
+            if isinstance(c := snapshot.items[i].data, Claim) and c.conclusion
         ]
-        unused = [i.item for i in assessment.report.issues if i.code is Code.CLAIM_UNUSED and i.item]
-        candidates = verify_next(snapshot, assessment.config, assessment.bases, assessment.deps, assessment.today)
+        unused = [
+            i.item for i in assessment.report.issues if i.code is Code.CLAIM_UNUSED and i.item
+        ]
+        candidates = verify_next(
+            snapshot, assessment.config, assessment.bases, assessment.deps, assessment.today
+        )
         problems = [i for i in assessment.report.issues if i.severity is not Severity.INFO]
         return self._render(
             "index.html",
@@ -275,7 +322,8 @@ class Site:
         match item.data:
             case Question() as question:
                 support = {
-                    s.option: s for s in option_support(snapshot, assessment.config, assessment.bases, question)
+                    s.option: s
+                    for s in option_support(snapshot, assessment.config, assessment.bases, question)
                 }
                 eliminated = ruled_out(snapshot, assessment.config, assessment.bases, question)
                 template = "choose.html" if question.mode is Mode.CHOOSE else "explain.html"
@@ -301,7 +349,9 @@ class Site:
                     **common,
                 )
             case Source() as source:
-                return self._render("source.html", assessment, current, error, source=source, **common)
+                return self._render(
+                    "source.html", assessment, current, error, source=source, **common
+                )
 
     def allowed_hosts(self) -> set[str]:
         return {f"127.0.0.1:{self.port}", f"localhost:{self.port}"}

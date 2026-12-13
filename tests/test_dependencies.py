@@ -3,7 +3,9 @@ from sothen.issues import Code
 from tests.helpers import TODAY, LedgerDir, choose_question, inferred_claim, web_claim
 
 
-def cite(claim_id: str, option: str = "alpha", criterion: str = "cost", effect: str = "supports") -> dict[str, str]:
+def cite(
+    claim_id: str, option: str = "alpha", criterion: str = "cost", effect: str = "supports"
+) -> dict[str, str]:
     return {"claim": claim_id, "option": option, "criterion": criterion, "effect": effect}
 
 
@@ -45,7 +47,9 @@ def test_renaming_a_claim_does_not_flag_its_citers(ledger: LedgerDir) -> None:
     assert ledger.assess().report.ok
 
 
-def test_only_direct_citers_are_flagged_and_deeper_items_are_possibly_affected(ledger: LedgerDir) -> None:
+def test_only_direct_citers_are_flagged_and_deeper_items_are_possibly_affected(
+    ledger: LedgerDir,
+) -> None:
     ledger.write("clm-aaaaa", web_claim())
     ledger.write("clm-bbbbb", inferred_claim("clm-aaaaa"))
     ledger.write("q-qqqqq", choose_question([cite("clm-bbbbb")]))
@@ -164,10 +168,20 @@ def test_unknown_id_in_text_warns_and_cites_nothing(ledger: LedgerDir) -> None:
     ledger.write("clm-aaaaa", web_claim(reasoning="Same as clm-zzzzz."))
     ledger.write(
         "q-qqqqq",
-        choose_question([cite("clm-aaaaa")], scope="See clm-aaaaa and q-yyyyy.", open_checks=[{"text": "Ask about q-yyyyy."}]),
+        choose_question(
+            [cite("clm-aaaaa")],
+            scope="See clm-aaaaa and q-yyyyy.",
+            open_checks=[{"text": "Ask about q-yyyyy."}],
+        ),
     )
 
-    messages = sorted(i.message for i in ledger.assess().report.issues if i.code is Code.UNKNOWN_ID_IN_TEXT)
+    messages = sorted(
+        i.message for i in ledger.assess().report.issues if i.code is Code.UNKNOWN_ID_IN_TEXT
+    )
 
-    assert messages == ["open_checks[0]: no item q-yyyyy", "reasoning: no item clm-zzzzz", "scope: no item q-yyyyy"]
+    assert messages == [
+        "open_checks[0]: no item q-yyyyy",
+        "reasoning: no item clm-zzzzz",
+        "scope: no item q-yyyyy",
+    ]
     assert Code.UNKNOWN_REF not in ledger.codes()

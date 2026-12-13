@@ -17,7 +17,9 @@ README = Path(__file__).parent.parent / "README.md"
 
 @pytest.mark.parametrize("model", documented_models(), ids=lambda m: m.__name__)
 def test_every_field_says_what_it_holds(model: type[BaseModel]) -> None:
-    undocumented = [name for name, info in model.model_fields.items() if not (info.description or "").strip()]
+    undocumented = [
+        name for name, info in model.model_fields.items() if not (info.description or "").strip()
+    ]
 
     assert undocumented == []
     assert (model.__doc__ or "").strip()
@@ -25,10 +27,13 @@ def test_every_field_says_what_it_holds(model: type[BaseModel]) -> None:
 
 def test_new_help_lists_every_field() -> None:
     output = "".join(
-        runner.invoke(app, ["new", item_type.value, "--help"], terminal_width=200).output for item_type in ItemType
+        runner.invoke(app, ["new", item_type.value, "--help"], terminal_width=200).output
+        for item_type in ItemType
     )
 
-    missing = [name for model in documented_models() for name in model.model_fields if name not in output]
+    missing = [
+        name for model in documented_models() for name in model.model_fields if name not in output
+    ]
     assert missing == []
 
 
@@ -39,7 +44,9 @@ def test_check_help_lists_every_issue_code() -> None:
 
 
 def test_readme_examples_are_valid_items() -> None:
-    blocks = re.findall(r"```yaml\n# sothen/(\w+)/[\w-]+\.yml\n(.*?)```", README.read_text(), re.DOTALL)
+    blocks = re.findall(
+        r"```yaml\n# sothen/(\w+)/[\w-]+\.yml\n(.*?)```", README.read_text(), re.DOTALL
+    )
     folder_type = {folder: item_type for item_type, folder in DIRECTORY.items()}
 
     assert blocks

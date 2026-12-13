@@ -25,7 +25,9 @@ def clear(snapshot: Snapshot, root: Path, item_ids: list[str]) -> list[str]:
     changed: list[str] = []
     for item_id in item_ids:
         state = snapshot.states.get(item_id, ItemState())
-        accepted = {t: snapshot.fingerprints[t] for t in snapshot.targets(item_id) if t in snapshot.items}
+        accepted = {
+            t: snapshot.fingerprints[t] for t in snapshot.targets(item_id) if t in snapshot.items
+        }
         if accepted != state.accepted:
             write_state(root, item_id, state.model_copy(update={"accepted": accepted}))
             changed.append(item_id)

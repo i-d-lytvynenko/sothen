@@ -13,10 +13,21 @@ from tests.helpers import LedgerDir, choose_question, inferred_claim, web_claim
 def server(ledger: LedgerDir) -> Iterator[tuple[int, str, LedgerDir]]:
     claim = web_claim(statement="Fee is <script>alert(1)</script> zero.")
     claim["basis"].append(
-        {"url": "javascript:alert(1)", "publisher": "p", "source_type": "secondary", "quote": "q", "accessed": "2026-12-01"}
+        {
+            "url": "javascript:alert(1)",
+            "publisher": "p",
+            "source_type": "secondary",
+            "quote": "q",
+            "accessed": "2026-12-01",
+        }
     )
     ledger.write("clm-aaaaa", claim)
-    ledger.write("q-qqqqq", choose_question([{"claim": "clm-aaaaa", "option": "alpha", "criterion": "cost", "effect": "supports"}]))
+    ledger.write(
+        "q-qqqqq",
+        choose_question(
+            [{"claim": "clm-aaaaa", "option": "alpha", "criterion": "cost", "effect": "supports"}]
+        ),
+    )
     httpd = make_server(ledger.root, 0)
     thread = threading.Thread(target=httpd.serve_forever, daemon=True)
     thread.start()
@@ -25,7 +36,9 @@ def server(ledger: LedgerDir) -> Iterator[tuple[int, str, LedgerDir]]:
     httpd.server_close()
 
 
-def request(port: int, method: str, path: str, headers: dict[str, str] | None = None) -> tuple[int, str]:
+def request(
+    port: int, method: str, path: str, headers: dict[str, str] | None = None
+) -> tuple[int, str]:
     connection = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
     connection.request(method, path, headers={"Host": f"127.0.0.1:{port}", **(headers or {})})
     response = connection.getresponse()
@@ -46,7 +59,9 @@ def test_pages_render_and_escape_ledger_text(server: tuple[int, str, LedgerDir])
     assert 'href="javascript:' not in claim
 
 
-def test_pages_declare_their_own_dark_theme_and_tag_effects(server: tuple[int, str, LedgerDir]) -> None:
+def test_pages_declare_their_own_dark_theme_and_tag_effects(
+    server: tuple[int, str, LedgerDir],
+) -> None:
     port, _, _ = server
 
     _, question = request(port, "GET", "/item/q-qqqqq")
@@ -78,11 +93,22 @@ def test_review_needs_token_and_same_origin(server: tuple[int, str, LedgerDir]) 
     state = ledger.root / "state" / "clm-aaaaa.yml"
 
     assert request(port, "POST", "/review/clm-aaaaa", {"Origin": origin})[0] == 403
-    assert request(port, "POST", "/review/clm-aaaaa", {"Origin": "http://evil.example", "X-Ledger-Token": token})[0] == 403
+    assert (
+        request(
+            port,
+            "POST",
+            "/review/clm-aaaaa",
+            {"Origin": "http://evil.example", "X-Ledger-Token": token},
+        )[0]
+        == 403
+    )
     assert request(port, "POST", "/review/clm-aaaaa", {"X-Ledger-Token": token})[0] == 403
     assert not state.exists()
 
-    assert request(port, "POST", "/review/clm-aaaaa", {"Origin": origin, "X-Ledger-Token": token})[0] == 204
+    assert (
+        request(port, "POST", "/review/clm-aaaaa", {"Origin": origin, "X-Ledger-Token": token})[0]
+        == 204
+    )
     assert ledger.assess().is_reviewed("clm-aaaaa")
     assert "reviewed" in request(port, "GET", "/item/clm-aaaaa")[1]
 
@@ -95,7 +121,9 @@ def test_foreign_host_header_is_refused(server: tuple[int, str, LedgerDir]) -> N
     assert status == 403
 
 
-def test_broken_config_keeps_serving_the_last_good_state(server: tuple[int, str, LedgerDir]) -> None:
+def test_broken_config_keeps_serving_the_last_good_state(
+    server: tuple[int, str, LedgerDir],
+) -> None:
     port, _, ledger = server
     request(port, "GET", "/")
 
@@ -155,9 +183,17 @@ def test_ids_in_text_link_to_existing_items(server: tuple[int, str, LedgerDir]) 
     assert "&lt;b&gt;" in page
 
 
-def test_evidence_naming_several_options_shows_in_each_column(server: tuple[int, str, LedgerDir]) -> None:
+def test_evidence_naming_several_options_shows_in_each_column(
+    server: tuple[int, str, LedgerDir],
+) -> None:
     port, _, ledger = server
-    evidence = {"claim": "clm-aaaaa", "option": ["alpha", "beta"], "criterion": "cost", "effect": "supports", "note": "Same for both"}
+    evidence = {
+        "claim": "clm-aaaaa",
+        "option": ["alpha", "beta"],
+        "criterion": "cost",
+        "effect": "supports",
+        "note": "Same for both",
+    }
     ledger.write("q-bbbbb", choose_question([evidence]))
 
     _, page = request(port, "GET", "/item/q-bbbbb")
@@ -171,4 +207,7 @@ def test_index_lists_conclusions(server: tuple[int, str, LedgerDir]) -> None:
 
     _, index = request(port, "GET", "/")
 
-    assert "<h2>Conclusions</h2>" in index and "/item/clm-bbbbb" in index.split("<h2>Conclusions</h2>")[1].split("<h2>")[0]
+    assert (
+        "<h2>Conclusions</h2>" in index
+        and "/item/clm-bbbbb" in index.split("<h2>Conclusions</h2>")[1].split("<h2>")[0]
+    )

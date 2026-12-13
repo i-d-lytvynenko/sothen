@@ -44,5 +44,7 @@ def fingerprint(item: LedgerItem) -> str:
             for entry in basis
             if isinstance(entry, dict)
         ]
-    canonical = json.dumps(_normalize(data), sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    canonical = json.dumps(
+        _normalize(data), sort_keys=True, ensure_ascii=False, separators=(",", ":")
+    )
     return hashlib.sha256(canonical.encode()).hexdigest()[:16]

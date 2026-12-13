@@ -34,7 +34,11 @@ def test_yaml_boolean_in_text_field_is_an_error(ledger: LedgerDir) -> None:
 
 def test_quoted_and_unquoted_dates_are_both_accepted(ledger: LedgerDir) -> None:
     ledger.write("clm-aaaaa", web_claim(recheck_by="2027-01-01"))
-    text = ledger.write("clm-bbbbb", web_claim()).read_text().replace("recheck_by: '2027-06-01'", "recheck_by: 2027-06-01")
+    text = (
+        ledger.write("clm-bbbbb", web_claim())
+        .read_text()
+        .replace("recheck_by: '2027-06-01'", "recheck_by: 2027-06-01")
+    )
     ledger.write("clm-bbbbb", text)
 
     assert ledger.snapshot().items.keys() == {"clm-aaaaa", "clm-bbbbb"}
@@ -137,7 +141,11 @@ def test_published_rejects_other_formats(ledger: LedgerDir, published: str) -> N
 
 
 def test_unquoted_published_year_asks_for_quotes(ledger: LedgerDir) -> None:
-    text = ledger.write("clm-aaaaa", published_claim("2023")).read_text().replace("published: '2023'", "published: 2023")
+    text = (
+        ledger.write("clm-aaaaa", published_claim("2023"))
+        .read_text()
+        .replace("published: '2023'", "published: 2023")
+    )
     ledger.write("clm-aaaaa", text)
 
     [(message, _)] = schema_messages(ledger, "clm-aaaaa")
@@ -167,7 +175,9 @@ def test_language_rejects_anything_but_a_two_letter_code(ledger: LedgerDir, lang
 
 
 def test_unquoted_norwegian_code_asks_for_quotes(ledger: LedgerDir) -> None:
-    ledger.write("clm-aaaaa", yaml.safe_dump(language_claim("no")).replace("language: 'no'", "language: no"))
+    ledger.write(
+        "clm-aaaaa", yaml.safe_dump(language_claim("no")).replace("language: 'no'", "language: no")
+    )
 
     [(message, _)] = schema_messages(ledger, "clm-aaaaa")
 
@@ -175,7 +185,16 @@ def test_unquoted_norwegian_code_asks_for_quotes(ledger: LedgerDir) -> None:
 
 
 def test_source_language_takes_the_same_codes(ledger: LedgerDir) -> None:
-    ledger.write("src-aaaaa", {"title": "t", "source_type": "official", "publisher": "p", "url": "https://x.org", "language": "Dutch"})
+    ledger.write(
+        "src-aaaaa",
+        {
+            "title": "t",
+            "source_type": "official",
+            "publisher": "p",
+            "url": "https://x.org",
+            "language": "Dutch",
+        },
+    )
 
     [(message, _)] = schema_messages(ledger, "src-aaaaa")
 

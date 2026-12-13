@@ -110,7 +110,9 @@ def assess(snapshot: Snapshot, config: Config, today: date) -> Assessment:
                 issues.extend(_question_issues(snapshot, config, bases, today, item.id, question))
     issues.extend(_repeated_urls(snapshot))
     issues.extend(_review_issues(snapshot))
-    kept = [i for i in issues if not any(i.item == g.item and i.code is g.code for g in config.ignores)]
+    kept = [
+        i for i in issues if not any(i.item == g.item and i.code is g.code for g in config.ignores)
+    ]
     kept.sort(key=lambda i: (_SEVERITY_ORDER[i.severity], i.item or "", i.code.value, i.message))
     return Assessment(
         snapshot=snapshot,
@@ -138,7 +140,9 @@ def _is_live(item: LedgerItem) -> bool:
 def _reference_issues(snapshot: Snapshot) -> Iterator[Issue]:
     for item_id, found in snapshot.cites.items():
         for citation in found:
-            yield from _check_ref(snapshot, item_id, citation.target, citation.expected, citation.field)
+            yield from _check_ref(
+                snapshot, item_id, citation.target, citation.expected, citation.field
+            )
         claim = snapshot.claim(item_id)
         if claim is not None:
             for target in claim.superseded_by:
@@ -219,7 +223,12 @@ def _state_issues(snapshot: Snapshot) -> Iterator[Issue]:
     for item_id, state in snapshot.states.items():
         if item_id not in snapshot.items:
             if item_id not in snapshot.broken:
-                yield Issue(Code.ORPHAN_STATE, item_id, f"state/{item_id}.yml has no item", "delete the state file")
+                yield Issue(
+                    Code.ORPHAN_STATE,
+                    item_id,
+                    f"state/{item_id}.yml has no item",
+                    "delete the state file",
+                )
             continue
         cited = set(snapshot.targets(item_id))
         for target in sorted(set(state.accepted) - cited):
@@ -235,10 +244,16 @@ def _required_fields(config: Config, item: LedgerItem) -> Iterator[Issue]:
     for name in config.required.get(item.type, ()):
         value: object = getattr(item.data, name, None)
         if value is None or value == [] or value == "":
-            yield Issue(Code.REQUIRED_FIELD, item.id, f"{name} is required by the {config.profile.value} profile")
+            yield Issue(
+                Code.REQUIRED_FIELD,
+                item.id,
+                f"{name} is required by the {config.profile.value} profile",
+            )
 
 
-def _unknown_channel(config: Config, item_id: str, where: str, channel: str | None) -> Iterator[Issue]:
+def _unknown_channel(
+    config: Config, item_id: str, where: str, channel: str | None
+) -> Iterator[Issue]:
     if channel and config.channels and channel not in config.channels:
         yield Issue(
             Code.UNKNOWN_CHANNEL,
@@ -269,9 +284,15 @@ def _claim_issues(
     snapshot: Snapshot, config: Config, bases: dict[str, DerivedBasis], item_id: str, claim: Claim
 ) -> Iterator[Issue]:
     if claim.status is ClaimStatus.SUPERSEDED and not claim.superseded_by:
-        yield Issue(Code.SUPERSEDED_WITHOUT_SUCCESSOR, item_id, "superseded claim without superseded_by")
+        yield Issue(
+            Code.SUPERSEDED_WITHOUT_SUCCESSOR, item_id, "superseded claim without superseded_by"
+        )
     if claim.status is not ClaimStatus.SUPERSEDED and claim.superseded_by:
-        yield Issue(Code.SUCCESSOR_ON_ACTIVE, item_id, f"superseded_by is set but status is {claim.status.value}")
+        yield Issue(
+            Code.SUCCESSOR_ON_ACTIVE,
+            item_id,
+            f"superseded_by is set but status is {claim.status.value}",
+        )
     for index, entry in enumerate(claim.basis):
         if isinstance(entry, UrlBasis):
             yield from _unknown_channel(config, item_id, f"basis[{index}]: ", entry.channel)
@@ -291,12 +312,22 @@ def _claim_issues(
         yield Issue(Code.CLAIM_UNUSED, item_id, "no question or claim cites this claim")
 
 
-def _source_issues(snapshot: Snapshot, config: Config, item_id: str, source: Source) -> Iterator[Issue]:
+def _source_issues(
+    snapshot: Snapshot, config: Config, item_id: str, source: Source
+) -> Iterator[Issue]:
     if source.source_type in (SourceType.OFFICIAL, SourceType.SECONDARY):
         if not (source.url or source.local_copy):
-            yield Issue(Code.SOURCE_INCOMPLETE, item_id, f"{source.source_type.value} source without url or local_copy")
+            yield Issue(
+                Code.SOURCE_INCOMPLETE,
+                item_id,
+                f"{source.source_type.value} source without url or local_copy",
+            )
         if not source.publisher:
-            yield Issue(Code.SOURCE_INCOMPLETE, item_id, f"{source.source_type.value} source without publisher")
+            yield Issue(
+                Code.SOURCE_INCOMPLETE,
+                item_id,
+                f"{source.source_type.value} source without publisher",
+            )
     yield from _unknown_channel(config, item_id, "", source.channel)
     if not snapshot.cited_by.get(item_id):
         yield Issue(Code.SOURCE_UNUSED, item_id, "no claim cites this source")
@@ -374,7 +405,9 @@ def _question_issues(
             extra = [n for n in ("prior", "moves_if", "outcome") if getattr(option, n) is not None]
             if extra:
                 yield Issue(
-                    Code.MODE_FIELD, item_id, f"option {option.id}: {', '.join(extra)} belong to explain mode"
+                    Code.MODE_FIELD,
+                    item_id,
+                    f"option {option.id}: {', '.join(extra)} belong to explain mode",
                 )
         elif not option.text:
             yield Issue(Code.MODE_FIELD, item_id, f"hypothesis {option.id} needs text")
@@ -394,7 +427,9 @@ def _question_issues(
                 "for a fact the whole choice rests on, list the claim in holds_if or breaks_if",
             )
         elif evidence.criterion is not None and evidence.criterion not in kinds:
-            yield Issue(Code.UNKNOWN_CRITERION, item_id, f"{where}: unknown criterion {evidence.criterion}")
+            yield Issue(
+                Code.UNKNOWN_CRITERION, item_id, f"{where}: unknown criterion {evidence.criterion}"
+            )
         if evidence.effect is not Effect.RULES_OUT:
             continue
         if not evidence.option_ids:
@@ -427,17 +462,25 @@ def _question_issues(
         if check.option is not None and check.option not in option_ids:
             yield Issue(Code.UNKNOWN_OPTION, item_id, f"open check: unknown option {check.option}")
         if check.criterion is not None and check.criterion not in kinds:
-            yield Issue(Code.UNKNOWN_CRITERION, item_id, f"open check: unknown criterion {check.criterion}")
+            yield Issue(
+                Code.UNKNOWN_CRITERION, item_id, f"open check: unknown criterion {check.criterion}"
+            )
 
     for target in question.breaks_if:
         derived = bases.get(target)
         if derived is not None and derived.effective in config.weak:
-            yield Issue(Code.BREAKS_IF_WEAK, item_id, f"breaks_if {target} rests on a {derived.effective.value} basis")
+            yield Issue(
+                Code.BREAKS_IF_WEAK,
+                item_id,
+                f"breaks_if {target} rests on a {derived.effective.value} basis",
+            )
 
     if question.state is QuestionState.DECIDED:
         yield from _decided_issues(snapshot, config, bases, today, item_id, question, option_ids)
     else:
-        present = [n for n in ("chosen", "probability", "decided_on") if getattr(question, n) is not None]
+        present = [
+            n for n in ("chosen", "probability", "decided_on") if getattr(question, n) is not None
+        ]
         if present:
             yield Issue(
                 Code.UNDECIDED_HAS_CHOICE,
@@ -459,21 +502,35 @@ def _decided_issues(
     option_ids: list[str],
 ) -> Iterator[Issue]:
     if question.chosen is not None and question.chosen not in option_ids:
-        yield Issue(Code.UNKNOWN_OPTION, item_id, f"chosen option {question.chosen} is not in options")
+        yield Issue(
+            Code.UNKNOWN_OPTION, item_id, f"chosen option {question.chosen} is not in options"
+        )
     if question.revisit is not None and question.revisit < today:
         yield Issue(Code.REVISIT_DUE, item_id, f"revisit date {question.revisit} has passed")
     if question.mode is Mode.EXPLAIN:
         if all(o.outcome in (None, Outcome.OPEN) for o in question.options):
-            yield Issue(Code.EXPLAIN_UNRESOLVED, item_id, "decided, but every hypothesis outcome is open")
+            yield Issue(
+                Code.EXPLAIN_UNRESOLVED, item_id, "decided, but every hypothesis outcome is open"
+            )
         return
     missing = [n for n in ("chosen", "decided_on") if getattr(question, n) is None]
     if missing:
-        yield Issue(Code.DECISION_INCOMPLETE, item_id, f"decided question without {', '.join(missing)}")
+        yield Issue(
+            Code.DECISION_INCOMPLETE, item_id, f"decided question without {', '.join(missing)}"
+        )
     unforecast = [n for n in ("probability", "revisit") if getattr(question, n) is None]
     if unforecast:
-        yield Issue(Code.DECISION_WITHOUT_FORECAST, item_id, f"decided question without {', '.join(unforecast)}")
+        yield Issue(
+            Code.DECISION_WITHOUT_FORECAST,
+            item_id,
+            f"decided question without {', '.join(unforecast)}",
+        )
     if question.open_checks:
-        yield Issue(Code.DECIDED_OPEN_CHECKS, item_id, f"decided with {len(question.open_checks)} open checks left")
+        yield Issue(
+            Code.DECIDED_OPEN_CHECKS,
+            item_id,
+            f"decided with {len(question.open_checks)} open checks left",
+        )
     if question.chosen is None or question.chosen not in option_ids:
         return
     eliminated = ruled_out(snapshot, config, bases, question)
@@ -483,9 +540,15 @@ def _decided_issues(
             item_id,
             f"chosen option {question.chosen} is ruled out by {', '.join(eliminated[question.chosen])}",
         )
-    support = next(s for s in option_support(snapshot, config, bases, question) if s.option == question.chosen)
+    support = next(
+        s for s in option_support(snapshot, config, bases, question) if s.option == question.chosen
+    )
     if support.supports == 0:
-        yield Issue(Code.CHOSEN_WEAK_SUPPORT, item_id, f"chosen option {question.chosen} has no supporting evidence")
+        yield Issue(
+            Code.CHOSEN_WEAK_SUPPORT,
+            item_id,
+            f"chosen option {question.chosen} has no supporting evidence",
+        )
     elif len(support.weak_support) == support.supports:
         yield Issue(
             Code.CHOSEN_WEAK_SUPPORT,
@@ -498,7 +561,9 @@ def _repeated_urls(snapshot: Snapshot) -> Iterator[Issue]:
     users: dict[str, list[str]] = {}
     for item_id, item in snapshot.items.items():
         if isinstance(item.data, Claim):
-            for url in dict.fromkeys(e.url.strip() for e in item.data.basis if isinstance(e, UrlBasis)):
+            for url in dict.fromkeys(
+                e.url.strip() for e in item.data.basis if isinstance(e, UrlBasis)
+            ):
                 users.setdefault(url, []).append(item_id)
     for url, claim_ids in sorted(users.items()):
         if len(claim_ids) >= REPEATED_URL_MIN:
@@ -516,4 +581,6 @@ def _review_issues(snapshot: Snapshot) -> Iterator[Issue]:
         if state is None or state.reviewed is None:
             yield Issue(Code.UNREVIEWED, item_id, "never reviewed")
         elif state.reviewed.fingerprint != snapshot.fingerprints[item_id]:
-            yield Issue(Code.UNREVIEWED, item_id, f"changed since its review on {state.reviewed.date}")
+            yield Issue(
+                Code.UNREVIEWED, item_id, f"changed since its review on {state.reviewed.date}"
+            )

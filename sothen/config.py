@@ -93,7 +93,9 @@ class Config:
     recheck: dict[str, Duration] = field(default_factory=dict[str, Duration])
     long_statement: int = LONG_STATEMENT
     ignores: tuple[Ignore, ...] = ()
-    required: dict[ItemType, tuple[str, ...]] = field(default_factory=dict[ItemType, tuple[str, ...]])
+    required: dict[ItemType, tuple[str, ...]] = field(
+        default_factory=dict[ItemType, tuple[str, ...]]
+    )
 
     def recheck_after(self, channel: str | None) -> Duration | None:
         if channel is not None and channel in self.recheck:
@@ -149,7 +151,9 @@ def _enum_value[E: StrEnum](enum: type[E], value: str, what: str) -> E:
     try:
         return enum(value)
     except ValueError:
-        raise ConfigError(f"unknown {what} {value!r}; one of: {', '.join(e.value for e in enum)}") from None
+        raise ConfigError(
+            f"unknown {what} {value!r}; one of: {', '.join(e.value for e in enum)}"
+        ) from None
 
 
 def load_config(root: Path) -> Config:

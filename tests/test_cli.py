@@ -22,7 +22,9 @@ def write(path: Path, content: dict[str, object]) -> None:
     path.write_text(yaml.safe_dump(content), encoding="utf-8")
 
 
-def test_commands_outside_a_ledger_explain_how_to_start(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_commands_outside_a_ledger_explain_how_to_start(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.chdir(tmp_path)
 
     result = runner.invoke(app, ["check"])
@@ -86,7 +88,12 @@ def test_bulk_flow_reaches_a_clean_check(project: Path) -> None:
 
 def test_show_lists_citers_and_flags(project: Path) -> None:
     write(project / "claims" / "clm-aaaaa.yml", web_claim(recheck_by="2020-01-01"))
-    write(project / "questions" / "q-qqqqq.yml", choose_question([{"claim": "clm-aaaaa", "option": "alpha", "criterion": "cost", "effect": "supports"}]))
+    write(
+        project / "questions" / "q-qqqqq.yml",
+        choose_question(
+            [{"claim": "clm-aaaaa", "option": "alpha", "criterion": "cost", "effect": "supports"}]
+        ),
+    )
 
     output = runner.invoke(app, ["show", "clm-aaaaa"]).output
 
@@ -98,7 +105,13 @@ def _question_with_evidence(project: Path) -> None:
     write(project / "claims" / "clm-bbbbb.yml", web_claim(statement="Beta charges 2 EUR a trade."))
     write(project / "claims" / "clm-ccccc.yml", web_claim(statement="Fees add up over 30 years."))
     evidence = [
-        {"claim": "clm-aaaaa", "option": "alpha", "criterion": "cost", "effect": "supports", "note": "Cheapest."},
+        {
+            "claim": "clm-aaaaa",
+            "option": "alpha",
+            "criterion": "cost",
+            "effect": "supports",
+            "note": "Cheapest.",
+        },
         {"claim": "clm-bbbbb", "option": "beta", "criterion": "cost", "effect": "against"},
         {"claim": "clm-ccccc", "option": None, "criterion": "cost", "effect": "supports"},
     ]
@@ -123,7 +136,11 @@ def test_show_evidence_lists_statements_and_open_checks_by_option(project: Path)
     output = runner.invoke(app, ["show", "q-qqqqq", "--evidence"]).output
     evidence = output[output.index("  evidence:") :]
 
-    assert evidence.index("alpha") < evidence.index("Alpha charges no fee.") < evidence.index("Cheapest.")
+    assert (
+        evidence.index("alpha")
+        < evidence.index("Alpha charges no fee.")
+        < evidence.index("Cheapest.")
+    )
     assert evidence.index("beta") < evidence.index("Does beta charge for custody?")
     assert evidence.index("(no option)") < evidence.index("Fees add up over 30 years.")
 
@@ -179,7 +196,9 @@ def test_help_carries_the_guide_for_agents() -> None:
     assert "Agents do not run it" in result.output
 
 
-def test_init_tells_how_to_point_agents_at_the_guide(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_init_tells_how_to_point_agents_at_the_guide(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.chdir(tmp_path)
 
     assert "sothen --help" in runner.invoke(app, ["init"]).output
