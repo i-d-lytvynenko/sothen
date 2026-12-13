@@ -101,6 +101,11 @@ inline) print only with `-v`.
 
 ## Development
 
+CI runs ruff, basedpyright and the test suite on every push. The help for `sothen new` and
+`sothen check` is built from the field docstrings in `sothen/model.py` and the issue codes in
+`sothen/issues.py`, and tests fail on a field or code without one. The YAML examples in this
+README are checked as valid items in the tests too.
+
 ```bash
 uv run pytest
 uv run --group typecheck basedpyright
