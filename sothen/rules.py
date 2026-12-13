@@ -1,9 +1,11 @@
 """Validation rules. `check`, `show` and the viewer all go through `assess`, so they agree."""
 
+import os
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import date
+from pathlib import Path
 
 from sothen.analysis import (
     DerivedBasis,
@@ -333,13 +335,28 @@ def _reproduction_issues(config: Config, item_id: str, claim: Claim) -> Iterator
     named += [("script", path) for path in scripts]
     named += [("code", e.code) for e in claim.basis if isinstance(e, CodeBasis)]
     for field_name, path in named:
-        if not (project / path).exists():
+        problem = _path_problem(project, path, must_be_file=field_name != "code")
+        if problem is not None:
             yield Issue(
                 Code.MISSING_PATH,
                 item_id,
-                f"{field_name} path {path!r} does not exist under {project}",
+                f"{field_name} path {path!r} {problem}",
                 "paths are relative to the folder that holds sothen/",
             )
+
+
+def _path_problem(project: Path, path: str, must_be_file: bool) -> str | None:
+    # Checked by its text, not resolved, so a symlink inside the project that points out of it
+    # is still allowed.
+    relative = Path(os.path.normpath(path))
+    if relative.is_absolute() or relative.parts[:1] == ("..",):
+        return f"is outside {project}"
+    target = project / relative
+    if not target.exists():
+        return f"does not exist under {project}"
+    if must_be_file and not target.is_file():
+        return "is not a file"
+    return None
 
 
 def _source_issues(

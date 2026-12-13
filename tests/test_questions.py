@@ -363,3 +363,42 @@ def test_paths_must_exist_under_the_project_root(ledger: LedgerDir, claim: dict[
 
     (ledger.root.parent / "gone.sh").write_text("")
     assert Code.MISSING_PATH not in ledger.codes("clm-aaaaa")
+
+
+
+def missing_path_messages(ledger: LedgerDir) -> list[str]:
+    return [i.message for i in ledger.assess().report.issues if i.code is Code.MISSING_PATH]
+
+
+@pytest.mark.parametrize(
+    ("claim", "message"),
+    [
+        (run_claim(reproduce="/etc/hostname"), "reproduce path '/etc/hostname' is outside"),
+        (run_claim(basis=[{"script": "../x.sh"}]), "script path '../x.sh' is outside"),
+        (run_claim(basis=[{"code": "src/../../x"}]), "code path 'src/../../x' is outside"),
+    ],
+)
+def test_paths_outside_the_project_root_fail(
+    ledger: LedgerDir, claim: dict[str, Any], message: str
+) -> None:
+    ledger.write("clm-aaaaa", claim)
+
+    [found] = missing_path_messages(ledger)
+    assert found.startswith(message)
+
+
+def test_reproduce_and_script_must_be_files_but_code_may_be_a_folder(ledger: LedgerDir) -> None:
+    (ledger.root.parent / "src").mkdir()
+    basis = [{"run": "r1"}, {"script": "src"}, {"code": "src"}]
+    ledger.write("clm-aaaaa", run_claim(reproduce="src", basis=basis))
+
+    assert missing_path_messages(ledger) == [
+        "reproduce path 'src' is not a file",
+        "script path 'src' is not a file",
+    ]
+
+
+def test_blank_reproduce_is_a_schema_error(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", run_claim(reproduce=" "))
+
+    assert Code.SCHEMA in ledger.codes("clm-aaaaa")

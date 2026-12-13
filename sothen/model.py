@@ -403,7 +403,7 @@ class Claim(Model):
     conclusion: Annotated[bool, Strict()] = False
     """`true` for a claim that ends a line of reasoning, such as a finding, which nothing is meant
     to cite: `check` does not warn that it is unused. Editing it flags nothing."""
-    reproduce: Str | None = None
+    reproduce: Text | None = None
     """Path of one file, relative to the project root (the folder that holds sothen/), that
     reproduces the claim's evidence. A module or a command with arguments goes in a short wrapper
     script. sothen shows it and never runs it. Needed, unless a `script` entry is given, on a
