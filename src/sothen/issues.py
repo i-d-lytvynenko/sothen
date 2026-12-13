@@ -64,6 +64,7 @@ class Code(StrEnum):
     UNDECIDED_HAS_CHOICE = "undecided-has-choice"
     CHOSEN_RULED_OUT = "chosen-ruled-out"
     CHOSEN_WEAK_SUPPORT = "chosen-weak-support"
+    CHOSEN_MUST_UNSUPPORTED = "chosen-must-unsupported"
     DECIDED_OPEN_CHECKS = "decided-open-checks"
     EXPLAIN_UNRESOLVED = "explain-unresolved"
     BAD_PRIOR = "bad-prior"
@@ -158,6 +159,9 @@ SPEC: dict[Code, CodeSpec] = {
     Code.CHOSEN_RULED_OUT: CodeSpec(_E, "the chosen option is ruled out"),
     Code.CHOSEN_WEAK_SUPPORT: CodeSpec(
         _W, "the chosen option has no supporting evidence, or only weak"
+    ),
+    Code.CHOSEN_MUST_UNSUPPORTED: CodeSpec(
+        _W, "no evidence supports the chosen option on a must criterion"
     ),
     Code.DECIDED_OPEN_CHECKS: CodeSpec(_W, "a decided question still has open checks"),
     Code.EXPLAIN_UNRESOLVED: CodeSpec(_W, "a decided explain question has every outcome open"),

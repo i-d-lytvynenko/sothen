@@ -602,6 +602,20 @@ def _decided_issues(
             item_id,
             f"all support for chosen option {question.chosen} is weak: {', '.join(support.weak_support)}",
         )
+    for criterion in question.criteria:
+        if criterion.kind is not CriterionKind.MUST:
+            continue
+        if not any(
+            e.criterion == criterion.id
+            and e.effect is Effect.SUPPORTS
+            and question.chosen in e.option_ids
+            for e in question.evidence
+        ):
+            yield Issue(
+                Code.CHOSEN_MUST_UNSUPPORTED,
+                item_id,
+                f"no evidence supports chosen option {question.chosen} on must criterion {criterion.id}",
+            )
 
 
 def _repeated_urls(snapshot: Snapshot) -> Iterator[Issue]:

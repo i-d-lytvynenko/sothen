@@ -77,12 +77,15 @@ def test_open_question_must_not_carry_a_choice(ledger: LedgerDir) -> None:
 
 def test_complete_well_supported_decision_has_no_decision_issues(ledger: LedgerDir) -> None:
     ledger.write("clm-aaaaa", web_claim())
-    ledger.write("q-qqqqq", decided([support("clm-aaaaa")]))
+    ledger.write(
+        "q-qqqqq", decided([support("clm-aaaaa"), support("clm-aaaaa", criterion="eligible")])
+    )
 
     decision_codes = {
         Code.DECISION_INCOMPLETE,
         Code.DECISION_WITHOUT_FORECAST,
         Code.CHOSEN_WEAK_SUPPORT,
+        Code.CHOSEN_MUST_UNSUPPORTED,
         Code.CHOSEN_RULED_OUT,
         Code.REVISIT_DUE,
     }
@@ -126,6 +129,28 @@ def test_criterion_level_evidence_does_not_support_the_chosen_option(ledger: Led
     )
 
     assert Code.CHOSEN_WEAK_SUPPORT in ledger.codes("q-qqqqq")
+
+
+def test_chosen_option_needs_support_on_each_must_criterion(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", web_claim())
+    against = {
+        "claim": "clm-aaaaa",
+        "option": "alpha",
+        "criterion": "eligible",
+        "effect": "against",
+    }
+    other = support("clm-aaaaa", option="beta", criterion="eligible")
+    general = support("clm-aaaaa", option=None, criterion="eligible")
+    ledger.write("q-qqqqq", decided([support("clm-aaaaa"), against, other, general]))
+    ledger.write(
+        "q-rrrrr",
+        decided([support("clm-aaaaa", option=["beta", "alpha"], criterion="eligible")]),
+    )
+
+    issues = ledger.assess().report.issues
+    [issue] = [i for i in issues if i.item == "q-qqqqq" and i.code is Code.CHOSEN_MUST_UNSUPPORTED]
+    assert "eligible" in issue.message
+    assert Code.CHOSEN_MUST_UNSUPPORTED not in ledger.codes("q-rrrrr")
 
 
 def test_passed_revisit_date_is_warned(ledger: LedgerDir) -> None:

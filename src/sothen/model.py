@@ -467,8 +467,8 @@ class Criterion(Model):
     id: Text
     """Short name that evidence and open checks refer to."""
     kind: CriterionKind
-    """`must`: an option that fails it is out; only `must` criteria take `rules_out`.
-    `consider`: weighed with the rest."""
+    """`must`: an option that fails it is out; only `must` criteria take `rules_out`. check warns
+    when no evidence supports the chosen option on one. `consider`: weighed with the rest."""
     text: Str | None = None
     """What the criterion asks for, such as "Annual fees under 0.2%"."""
 
