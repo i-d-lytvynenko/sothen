@@ -34,6 +34,7 @@ def test_basis_is_derived_from_the_entries(ledger: LedgerDir) -> None:
     )
     ledger.write("clm-ddddd", {"title": "t", "statement": "s", "reasoning": "Just thinking."})
     ledger.write("clm-eeeee", {"title": "t", "statement": "s", "basis": [{"run": "mlflow:abc123"}]})
+    ledger.write("clm-fffff", {"title": "t", "statement": "s", "basis": [{"code": "src/"}]})
 
     assert bases(ledger) == {
         "clm-aaaaa": (Basis.OFFICIAL, Basis.OFFICIAL),
@@ -41,6 +42,7 @@ def test_basis_is_derived_from_the_entries(ledger: LedgerDir) -> None:
         "clm-ccccc": (Basis.PERSONAL, Basis.PERSONAL),
         "clm-ddddd": (Basis.ASSERTED, Basis.ASSERTED),
         "clm-eeeee": (Basis.OBSERVED, Basis.OBSERVED),
+        "clm-fffff": (Basis.OBSERVED, Basis.OBSERVED),
     }
 
 

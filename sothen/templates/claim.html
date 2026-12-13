@@ -25,6 +25,7 @@
 {% elif e.run is defined %}<span class="chip">run</span> {{ e.run }}{% if e.note %} <span class="muted">{{ page.prose(e.note) }}</span>{% endif %}
 {% elif e.dataset is defined %}<span class="chip">dataset</span> {{ e.dataset }}{% if e.note %} <span class="muted">{{ page.prose(e.note) }}</span>{% endif %}
 {% elif e.script is defined %}<span class="chip">script</span> {{ e.script }}{% if e.note %} <span class="muted">{{ page.prose(e.note) }}</span>{% endif %}
+{% elif e.code is defined %}<span class="chip">code</span> {{ e.code }}{% if e.note %} <span class="muted">{{ page.prose(e.note) }}</span>{% endif %}
 {% endif %}
 {%- endmacro %}
 

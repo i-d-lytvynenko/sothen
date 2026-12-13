@@ -313,6 +313,18 @@ class ScriptBasis(Model):
     """What the output shows."""
 
 
+class CodeBasis(Model):
+    """A file or folder of the project that sets up what the claim describes, for claims about
+    parts of a project. Derived basis: `observed`."""
+
+    KEY: ClassVar[str] = "code"
+    code: Text
+    """Path of the file or folder, relative to the project root (the folder that holds sothen/).
+    `check` fails if it does not exist. sothen does not read or hash it."""
+    note: Str | None = None
+    """Where in it to look, such as a function or class name; this is not checked."""
+
+
 BASIS_TYPES: tuple[type[Model], ...] = (
     UrlBasis,
     SourceBasis,
@@ -322,6 +334,7 @@ BASIS_TYPES: tuple[type[Model], ...] = (
     RunBasis,
     DatasetBasis,
     ScriptBasis,
+    CodeBasis,
 )
 BASIS_KEYS: tuple[str, ...] = tuple(str(t.KEY) for t in BASIS_TYPES)
 
@@ -341,7 +354,8 @@ BasisEntry = Annotated[
     | Annotated[ClaimBasis, Tag("claim")]
     | Annotated[RunBasis, Tag("run")]
     | Annotated[DatasetBasis, Tag("dataset")]
-    | Annotated[ScriptBasis, Tag("script")],
+    | Annotated[ScriptBasis, Tag("script")]
+    | Annotated[CodeBasis, Tag("code")],
     Discriminator(
         _basis_tag,
         custom_error_type="basis_kind",
@@ -349,7 +363,7 @@ BasisEntry = Annotated[
     ),
 ]
 
-OBSERVATION_TYPES = (RunBasis, DatasetBasis, ScriptBasis)
+OBSERVATION_TYPES = (RunBasis, DatasetBasis, ScriptBasis, CodeBasis)
 
 
 # ---- claims ----

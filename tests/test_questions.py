@@ -351,7 +351,11 @@ def test_runs_and_datasets_need_a_way_to_reproduce_them(
 
 @pytest.mark.parametrize(
     "claim",
-    [run_claim(reproduce="gone.sh"), run_claim(basis=[{"script": "gone.sh"}])],
+    [
+        run_claim(reproduce="gone.sh"),
+        run_claim(basis=[{"script": "gone.sh"}]),
+        run_claim(basis=[{"code": "gone.sh", "note": "main()"}]),
+    ],
 )
 def test_paths_must_exist_under_the_project_root(ledger: LedgerDir, claim: dict[str, Any]) -> None:
     ledger.write("clm-aaaaa", claim)

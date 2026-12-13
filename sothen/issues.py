@@ -124,7 +124,7 @@ SPEC: dict[Code, CodeSpec] = {
         _E, "an active claim has a run or dataset entry but no script entry or reproduce"
     ),
     Code.MISSING_PATH: CodeSpec(
-        _E, "an active claim's reproduce or script path does not exist under the project root"
+        _E, "an active claim's reproduce, script or code path does not exist under the project root"
     ),
     Code.NO_OPTIONS: CodeSpec(_E, "a question has no options"),
     Code.NO_CRITERIA: CodeSpec(_E, "a choose question has no criteria"),

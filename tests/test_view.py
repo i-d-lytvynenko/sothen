@@ -213,13 +213,18 @@ def test_index_lists_conclusions(server: tuple[int, str, LedgerDir]) -> None:
     )
 
 
-def test_claim_page_shows_how_to_reproduce(server: tuple[int, str, LedgerDir]) -> None:
+def test_claim_page_shows_reproduce_and_code_entries(server: tuple[int, str, LedgerDir]) -> None:
     port, _, ledger = server
     ledger.write(
         "clm-bbbbb",
-        {"title": "F1", "statement": "F1 is 0.6.", "basis": [{"run": "r1"}], "reproduce": "run.sh"},
+        {
+            "title": "F1",
+            "statement": "F1 is 0.6.",
+            "basis": [{"run": "r1"}, {"code": "src/train.py", "note": "the facet loop"}],
+            "reproduce": "run.sh",
+        },
     )
 
     _, page = request(port, "GET", "/item/clm-bbbbb")
 
-    assert "run.sh" in page
+    assert "run.sh" in page and "src/train.py" in page and "the facet loop" in page

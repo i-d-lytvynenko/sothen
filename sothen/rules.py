@@ -22,6 +22,7 @@ from sothen.model import (
     Basis,
     Claim,
     ClaimStatus,
+    CodeBasis,
     CriterionKind,
     DatasetBasis,
     Effect,
@@ -330,6 +331,7 @@ def _reproduction_issues(config: Config, item_id: str, claim: Claim) -> Iterator
     project = config.root.parent
     named = [("reproduce", claim.reproduce)] if claim.reproduce is not None else []
     named += [("script", path) for path in scripts]
+    named += [("code", e.code) for e in claim.basis if isinstance(e, CodeBasis)]
     for field_name, path in named:
         if not (project / path).exists():
             yield Issue(
