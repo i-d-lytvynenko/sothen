@@ -1,6 +1,6 @@
 [project]
 name = "sothen"
-version = "0.0.3"
+version = "0.1.0"
 description = "A ledger of sources, claims and questions, checked for stale and changed evidence"
 authors = [
     {name = "Ivan Lytvynenko",email = "lytvynenko.i.d@gmail.com"}
