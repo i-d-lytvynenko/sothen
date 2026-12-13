@@ -70,13 +70,13 @@ ERROR   q-4dw8n   cites-changed: clm-7hx3p changed since the last clear
 uv tool install sothen
 ```
 
-To run `sothen check` before each commit that touches `sothen/`, add this to
-`.pre-commit-config.yaml`:
+To run `sothen check` before each commit, add this to `.pre-commit-config.yaml` and run
+`pre-commit autoupdate`, which sets `rev` to the latest release:
 
 ```yaml
 repos:
   - repo: https://github.com/i-d-lytvynenko/sothen
-    rev: v0.0.4
+    rev: latest
     hooks:
       - id: sothen-check
 ```
@@ -122,7 +122,6 @@ CI runs ruff, basedpyright and the test suite on every push. The help for `sothe
 README are checked as valid items in the tests too.
 
 ```bash
-uv tool install --editable .   # run this checkout as `sothen`
 uv run pytest
 uv run --group typecheck basedpyright
 uv run ruff check
