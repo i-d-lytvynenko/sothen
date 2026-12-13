@@ -214,6 +214,7 @@ def show_lines(
                 lines.append(
                     f"  chosen: {question.chosen} ({question.probability or 'no probability'})"
                 )
+            texts = {o.id: o.text for o in question.options}
             for support in option_support(snapshot, assessment.config, assessment.bases, question):
                 if focus.options and support.option not in focus.options:
                     continue
@@ -230,7 +231,20 @@ def show_lines(
                 lines.append(
                     f"    option {support.option}: {status}; {support.supports} supporting{weak}"
                 )
+                text = texts.get(support.option)
+                if text:
+                    lines.append(f"      {_one_line(text)}")
             lines += _matrix(question, focus)
+            criteria = [
+                c
+                for c in question.criteria
+                if c.text and (not focus.criteria or c.id in focus.criteria)
+            ]
+            if criteria:
+                lines.append("  criteria:")
+                lines += [
+                    f"    {c.id} ({c.kind.value}): {_one_line(c.text or '')}" for c in criteria
+                ]
             if evidence:
                 lines += _evidence(assessment, question, focus)
         case Source() as source:

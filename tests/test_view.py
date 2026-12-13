@@ -212,6 +212,17 @@ def test_evidence_naming_several_options_shows_in_each_column(
     assert page.count("Same for both") == 2
 
 
+def test_choose_page_shows_what_each_option_means(server: tuple[int, str, LedgerDir]) -> None:
+    port, _, ledger = server
+    options = [{"id": "alpha", "text": "Alpha <b>Bank</b>, see clm-aaaaa"}, {"id": "beta"}]
+    ledger.write("q-bbbbb", choose_question(options=options, state="decided", chosen="alpha"))
+
+    _, page = request(port, "GET", "/item/q-bbbbb")
+
+    assert "Alpha &lt;b&gt;Bank&lt;/b&gt;" in page
+    assert '<a class="id" href="/item/clm-aaaaa">' in page
+
+
 def test_index_lists_conclusions(server: tuple[int, str, LedgerDir]) -> None:
     port, _, ledger = server
     ledger.write("clm-bbbbb", inferred_claim("clm-aaaaa", conclusion=True))

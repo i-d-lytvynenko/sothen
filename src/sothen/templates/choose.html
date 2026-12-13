@@ -3,6 +3,8 @@
 {% block title %}{{ q.title }}{% endblock %}
 {% block content %}
 {% include "question_head.html" %}
+<h2>Options</h2>
+<ul>{% for o in q.options %}<li class="{{ 'struck' if o.id in eliminated }}"><strong>{{ o.id }}</strong>{% if q.chosen == o.id %} ★{% endif %}{% if o.text %} {{ page.prose(o.text) }}{% endif %}</li>{% endfor %}</ul>
 <h2>Matrix</h2>
 <table>
 <tr><th>Criterion</th>

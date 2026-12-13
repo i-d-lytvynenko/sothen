@@ -182,6 +182,21 @@ def test_show_question_prints_a_matrix_with_open_check_counts(project: Path) -> 
     assert "Alpha charges no fee." not in "\n".join(lines)
 
 
+def test_show_question_prints_option_and_criterion_text(project: Path) -> None:
+    question = choose_question(
+        options=[{"id": "alpha", "text": "Alpha Bank, the  online broker."}, {"id": "beta"}],
+        criteria=[{"id": "cost", "kind": "consider", "text": "Low yearly fees."}],
+    )
+    write(project / "questions" / "q-qqqqq.yml", question)
+
+    lines = runner.invoke(app, ["show", "q-qqqqq"]).output.splitlines()
+
+    alpha = next(i for i, line in enumerate(lines) if "option alpha:" in line)
+    assert lines[alpha + 1].strip() == "Alpha Bank, the online broker."
+    assert "option beta:" in lines[alpha + 2]
+    assert any(line.strip() == "cost (consider): Low yearly fees." for line in lines)
+
+
 def test_show_evidence_lists_statements_and_open_checks_by_option(project: Path) -> None:
     _question_with_evidence(project)
 
