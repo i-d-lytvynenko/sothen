@@ -70,6 +70,20 @@ the viewer but does not cite it.
   change, and a note or a task can be none of these. Handoff notes and to-do lists go
   elsewhere; a task that belongs to one question is an `open_checks` entry on it.
 - Project conventions, if any, are in sothen/README.md. Read it before writing items.
+
+**Code projects**
+
+- Write each part of the project a finding rests on as its own claim: what a module does, a
+  setting, an input file, how results are measured, a library where a belief rests on its
+  version. Write the design choices and assumptions a finding rests on as claims too, not as
+  text in `reasoning`. Point a part at its files with `code` basis entries.
+- A finding cites each part directly. Editing a part flags the claims that cite it, and refuting
+  it fails them, but flags reach direct citers only: a claim that bundles several parts hides
+  their changes from the findings on it.
+- When a part changes, edit its claim and say why in `reasoning`. When it turns out it never
+  held, as after a bug, set its `status` to `refuted`.
+- A claim about data that keeps changing, such as a table appended daily, names a fixed period
+  or takes a `recheck_by`. Nothing else tells the ledger the data moved on.
 """
 
 app = typer.Typer(no_args_is_help=True, help=GUIDE, rich_markup_mode="markdown")
