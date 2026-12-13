@@ -4,10 +4,10 @@ from collections import Counter
 from dataclasses import dataclass
 from datetime import date
 
-from claim_ledger.config import Config
-from claim_ledger.deps import FLAGGING, DepResult, is_expired
-from claim_ledger.graph import Snapshot
-from claim_ledger.model import (
+from sothen.config import Config
+from sothen.deps import FLAGGING, DepResult, is_expired
+from sothen.graph import Snapshot
+from sothen.model import (
     OBSERVATION_TYPES,
     STRENGTH,
     Basis,

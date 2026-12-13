@@ -5,12 +5,12 @@ from typing import Any
 
 import yaml
 
-from claim_ledger.config import load_config
-from claim_ledger.graph import Snapshot
-from claim_ledger.issues import Code
-from claim_ledger.model import DIRECTORY, item_type_of
-from claim_ledger.rules import Assessment, assess
-from claim_ledger.store import load
+from sothen.config import load_config
+from sothen.graph import Snapshot
+from sothen.issues import Code
+from sothen.model import DIRECTORY, item_type_of
+from sothen.rules import Assessment, assess
+from sothen.store import load
 
 TODAY = date(2026, 12, 8)
 
@@ -71,7 +71,7 @@ class LedgerDir:
         return path
 
     def configure(self, text: str) -> None:
-        (self.root / "ledger.toml").write_text(text, encoding="utf-8")
+        (self.root / "sothen.toml").write_text(text, encoding="utf-8")
 
     def snapshot(self) -> Snapshot:
         return Snapshot.from_loaded(load(self.root))

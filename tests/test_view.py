@@ -4,8 +4,8 @@ from collections.abc import Iterator
 
 import pytest
 
-from claim_ledger import view
-from claim_ledger.view import make_server
+from sothen import view
+from sothen.view import make_server
 from tests.helpers import LedgerDir, choose_question, inferred_claim, web_claim
 
 

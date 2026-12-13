@@ -1,14 +1,14 @@
-"""The text `ledger show` prints."""
+"""The text `sothen show` prints."""
 
 from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from claim_ledger.analysis import option_support
-from claim_ledger.deps import DepStatus
-from claim_ledger.issues import Severity
-from claim_ledger.model import Claim, ClaimStatus, Effect, Question, Source
-from claim_ledger.rules import Assessment
+from sothen.analysis import option_support
+from sothen.deps import DepStatus
+from sothen.issues import Severity
+from sothen.model import Claim, ClaimStatus, Effect, Question, Source
+from sothen.rules import Assessment
 
 _MARK = {Effect.SUPPORTS: "+", Effect.AGAINST: "-", Effect.RULES_OUT: "X"}
 NO_OPTION = "(no option)"

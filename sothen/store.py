@@ -14,9 +14,9 @@ import yaml
 from pydantic import ValidationError
 from pydantic_core import ErrorDetails
 
-from claim_ledger.config import CONFIG_FILE, STATE_DIR, Config, Profile
-from claim_ledger.issues import Code, Issue
-from claim_ledger.model import (
+from sothen.config import CONFIG_FILE, STATE_DIR, Config, Profile
+from sothen.issues import Code, Issue
+from sothen.model import (
     BASIS_KEYS,
     DIRECTORY,
     ID_ALPHABET,
@@ -136,7 +136,7 @@ def _load_items(root: Path, item_type: ItemType, loaded: Loaded) -> None:
                     Code.BAD_ID,
                     None,
                     f"{relative}: file name is not a {item_type.value} ID",
-                    f"expected {PREFIX[item_type]}- and {ID_LENGTH} characters; mint one with `ledger id {item_type.value}`",
+                    f"expected {PREFIX[item_type]}- and {ID_LENGTH} characters; mint one with `sothen id {item_type.value}`",
                 )
             )
             continue

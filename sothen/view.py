@@ -20,12 +20,12 @@ from urllib.parse import unquote
 from jinja2 import Environment, PackageLoader, select_autoescape
 from markupsafe import Markup, escape
 
-from claim_ledger import actions
-from claim_ledger.analysis import option_support, ruled_out, verify_next
-from claim_ledger.config import Config, ConfigError, load_config
-from claim_ledger.graph import Snapshot
-from claim_ledger.issues import Code, Severity
-from claim_ledger.model import (
+from sothen import actions
+from sothen.analysis import option_support, ruled_out, verify_next
+from sothen.config import Config, ConfigError, load_config
+from sothen.graph import Snapshot
+from sothen.issues import Code, Severity
+from sothen.model import (
     ID_IN_TEXT,
     Claim,
     ClaimBasis,
@@ -36,8 +36,8 @@ from claim_ledger.model import (
     Source,
     item_type_of,
 )
-from claim_ledger.rules import Assessment, assess
-from claim_ledger.store import load, version
+from sothen.rules import Assessment, assess
+from sothen.store import load, version
 
 PORT_BASE = 8100
 PORT_SPAN = 800
@@ -162,7 +162,7 @@ class Page:
 
 def _environment() -> Environment:
     environment = Environment(
-        loader=PackageLoader("claim_ledger", "templates"),
+        loader=PackageLoader("sothen", "templates"),
         autoescape=select_autoescape(["html"]),
         trim_blocks=True,
         lstrip_blocks=True,

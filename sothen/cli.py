@@ -1,4 +1,4 @@
-"""The `ledger` command."""
+"""The `sothen` command."""
 
 import json
 from datetime import date
@@ -7,8 +7,8 @@ from typing import Annotated, NoReturn
 
 import typer
 
-from claim_ledger import actions
-from claim_ledger.config import (
+from sothen import actions
+from sothen.config import (
     LEDGER_DIR,
     Config,
     ConfigError,
@@ -17,33 +17,33 @@ from claim_ledger.config import (
     find_root,
     load_config,
 )
-from claim_ledger.graph import Snapshot
-from claim_ledger.issues import Code, Severity
-from claim_ledger.model import ItemType, Mode
-from claim_ledger.reference import check_reference, field_reference
-from claim_ledger.rules import assess
-from claim_ledger.show import Focus, FocusError, show_lines
-from claim_ledger.store import create_items, init_ledger, load, mint_ids
+from sothen.graph import Snapshot
+from sothen.issues import Code, Severity
+from sothen.model import ItemType, Mode
+from sothen.reference import check_reference, field_reference
+from sothen.rules import assess
+from sothen.show import Focus, FocusError, show_lines
+from sothen.store import create_items, init_ledger, load, mint_ids
 
 # The guide for agents lives in the help text so it changes with the code; `--help` is what an
 # agent tries first on an unknown command.
-GUIDE = """A ledger of sources, claims and questions, kept as YAML files in ledger/.
+GUIDE = """A ledger of sources, claims and questions, kept as YAML files in sothen/.
 
 **Workflow**
 
-1. `ledger new claim|source|question` writes template files with fresh IDs. Scripts that write
-   files in bulk take IDs from `ledger id`.
-2. Fill in the templates. `ledger new claim --help` (or `source`, `question`) lists every
+1. `sothen new claim|source|question` writes template files with fresh IDs. Scripts that write
+   files in bulk take IDs from `sothen id`.
+2. Fill in the templates. `sothen new claim --help` (or `source`, `question`) lists every
    field and what it holds.
-3. Run `ledger check` and fix every error; each issue prints a hint, and `ledger check --help`
-   lists the issue codes. `ledger show ID` explains one item.
+3. Run `sothen check` and fix every error; each issue prints a hint, and `sothen check --help`
+   lists the issue codes. `sothen show ID` explains one item.
 4. When `check` says a cited item changed, confirm the citing item still holds, edit it if not,
-   then run `ledger clear ID`.
-5. Commit ledger/ with the rest of the work, state/ included.
+   then run `sothen clear ID`.
+5. Commit sothen/ with the rest of the work, state/ included.
 
 **Files**
 
-ledger/ holds ledger.toml (settings, explained by its comments), sources/, claims/ and
+sothen/ holds sothen.toml (settings, explained by its comments), sources/, claims/ and
 questions/ with one YAML file per item, and state/, which only `clear` and `review` write. The
 file name is the item's ID. Quote text that YAML would read as a number, date or yes/no, and
 text that contains ` #`, which starts a comment. An ID written in text links to that item in
@@ -51,7 +51,7 @@ the viewer but does not cite it.
 
 **Rules**
 
-- `ledger review` records that a person read the item. Agents do not run it: the viewer and
+- `sothen review` records that a person read the item. Agents do not run it: the viewer and
   `check` use it to show which items no person has read yet.
 - Do not write an ID by hand. `new` and `id` pick IDs at random and skip ones already taken;
   an ID typed by hand can overwrite an item or clash with one added on another branch.
@@ -68,7 +68,7 @@ the viewer but does not cite it.
 - The ledger holds only what is true or false. Items are cited, rechecked and flagged when they
   change, and a note or a task can be none of these. Handoff notes and to-do lists go
   elsewhere; a task that belongs to one question is an `open_checks` entry on it.
-- Project conventions, if any, are in ledger/README.md. Read it before writing items.
+- Project conventions, if any, are in sothen/README.md. Read it before writing items.
 """
 
 app = typer.Typer(no_args_is_help=True, help=GUIDE, rich_markup_mode="markdown")
@@ -82,7 +82,7 @@ def _fail(message: str, code: int = 2) -> NoReturn:
 def _config() -> Config:
     root = find_root(Path.cwd())
     if root is None:
-        _fail(f"no {LEDGER_DIR}/ledger.toml here or in a parent directory; run `ledger init`")
+        _fail(f"no {LEDGER_DIR}/sothen.toml here or in a parent directory; run `sothen init`")
     try:
         return load_config(root)
     except ConfigError as error:
@@ -103,19 +103,19 @@ def _shown(path: Path) -> str:
 
 @app.command()
 def init(profile: Annotated[Profile, typer.Option(help="Built-in profile")] = Profile.WEB) -> None:
-    """Create ledger/ with ledger.toml and empty folders in the current directory."""
+    """Create sothen/ with sothen.toml and empty folders in the current directory."""
     directory = Path.cwd() / LEDGER_DIR
     if directory.exists():
         _fail(f"{_shown(directory)} already exists")
     init_ledger(directory, config_template(profile))
     typer.echo(f"created {_shown(directory)} ({profile.value} profile)")
-    typer.echo("tell agents in AGENTS.md: run `ledger --help` before editing ledger/")
+    typer.echo("tell agents in AGENTS.md: run `sothen --help` before editing sothen/")
 
 
 new_app = typer.Typer(
     no_args_is_help=True,
     help="Create template files with fresh IDs and print their paths. "
-    "`ledger new TYPE --help` lists the fields of that item type.",
+    "`sothen new TYPE --help` lists the fields of that item type.",
     rich_markup_mode="markdown",
 )
 app.add_typer(new_app, name="new")
@@ -269,7 +269,7 @@ def view(
     open_browser: Annotated[bool, typer.Option("--open", help="Open the index in a browser")] = False,
 ) -> None:
     """Serve live pages on 127.0.0.1 with a review button."""
-    from claim_ledger.view import serve
+    from sothen.view import serve
 
     serve(_config(), port, open_browser)
 

@@ -3,9 +3,9 @@
 from datetime import date
 from pathlib import Path
 
-from claim_ledger.graph import Snapshot
-from claim_ledger.model import ItemState, ReviewStamp
-from claim_ledger.store import write_state
+from sothen.graph import Snapshot
+from sothen.model import ItemState, ReviewStamp
+from sothen.store import write_state
 
 
 class UnknownItemError(Exception):

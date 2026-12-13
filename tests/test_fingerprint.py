@@ -1,8 +1,8 @@
 from hypothesis import given
 from hypothesis import strategies as st
 
-from claim_ledger.fingerprint import fingerprint
-from claim_ledger.model import Claim, ItemType, LedgerItem
+from sothen.fingerprint import fingerprint
+from sothen.model import Claim, ItemType, LedgerItem
 from pathlib import Path
 from tests.helpers import LedgerDir, web_claim
 

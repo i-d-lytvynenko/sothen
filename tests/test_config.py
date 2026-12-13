@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from claim_ledger.config import ConfigError, Duration, find_root, load_config
-from claim_ledger.issues import Code
+from sothen.config import ConfigError, Duration, find_root, load_config
+from sothen.issues import Code
 from tests.helpers import LedgerDir, web_claim
 
 

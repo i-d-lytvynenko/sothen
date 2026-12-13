@@ -6,10 +6,10 @@ import yaml
 from pydantic import BaseModel
 from typer.testing import CliRunner
 
-from claim_ledger.cli import app
-from claim_ledger.issues import Code
-from claim_ledger.model import DIRECTORY, MODEL_OF, ItemType
-from claim_ledger.reference import documented_models
+from sothen.cli import app
+from sothen.issues import Code
+from sothen.model import DIRECTORY, MODEL_OF, ItemType
+from sothen.reference import documented_models
 
 runner = CliRunner()
 README = Path(__file__).parent.parent / "README.md"
@@ -39,7 +39,7 @@ def test_check_help_lists_every_issue_code() -> None:
 
 
 def test_readme_examples_are_valid_items() -> None:
-    blocks = re.findall(r"```yaml\n# ledger/(\w+)/[\w-]+\.yml\n(.*?)```", README.read_text(), re.DOTALL)
+    blocks = re.findall(r"```yaml\n# sothen/(\w+)/[\w-]+\.yml\n(.*?)```", README.read_text(), re.DOTALL)
     folder_type = {folder: item_type for item_type, folder in DIRECTORY.items()}
 
     assert blocks

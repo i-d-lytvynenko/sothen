@@ -4,8 +4,8 @@ This document outlines the essential commands and code style guidelines for agen
 
 ## Design
 
-Read `docs/adr/README.md` before changing the design, and `ledger new TYPE --help` before
-changing what users write in `ledger/`.
+Read `docs/adr/README.md` before changing the design, and `sothen new TYPE --help` before
+changing what users write in `sothen/`.
 
 ## Documentation
 
@@ -13,11 +13,11 @@ Docs hold only what the code cannot tell a reader. There are three places, and e
 in one of them:
 
 - `README.md`: what the tool is for, install, the command list, how to run tests.
-- Help text: what users write in `ledger/` and what `check` flags. `ledger new TYPE --help`
-  and `ledger check --help` are generated from the field docstrings in `claim_ledger/model.py` and
-  the issue codes in `claim_ledger/issues.py`; tests fail on a field or code without one.
-  `ledger.toml` is explained by the comments `ledger init` writes (`config_template`). The
-  workflow and rules for agents are in `ledger --help` (`claim_ledger/cli.py`).
+- Help text: what users write in `sothen/` and what `check` flags. `sothen new TYPE --help`
+  and `sothen check --help` are generated from the field docstrings in `sothen/model.py` and
+  the issue codes in `sothen/issues.py`; tests fail on a field or code without one.
+  `sothen.toml` is explained by the comments `sothen init` writes (`config_template`). The
+  workflow and rules for agents are in `sothen --help` (`sothen/cli.py`).
 - `docs/adr/`: a decision that is costly to reverse and had real alternatives. Accepted ADRs
   are not rewritten; a new ADR replaces an old one and marks it superseded.
 

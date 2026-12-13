@@ -1,6 +1,6 @@
-from claim_ledger.analysis import option_support, ruled_out, verify_next
-from claim_ledger.issues import Code
-from claim_ledger.model import Basis, Question
+from sothen.analysis import option_support, ruled_out, verify_next
+from sothen.issues import Code
+from sothen.model import Basis, Question
 from tests.helpers import LedgerDir, choose_question, inferred_claim, web_claim
 
 

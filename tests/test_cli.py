@@ -5,7 +5,7 @@ import pytest
 import yaml
 from typer.testing import CliRunner
 
-from claim_ledger.cli import app
+from sothen.cli import app
 from tests.helpers import choose_question, web_claim
 
 runner = CliRunner()
@@ -15,7 +15,7 @@ runner = CliRunner()
 def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.chdir(tmp_path)
     assert runner.invoke(app, ["init"]).exit_code == 0
-    return tmp_path / "ledger"
+    return tmp_path / "sothen"
 
 
 def write(path: Path, content: dict[str, object]) -> None:
@@ -28,7 +28,7 @@ def test_commands_outside_a_ledger_explain_how_to_start(tmp_path: Path, monkeypa
     result = runner.invoke(app, ["check"])
 
     assert result.exit_code == 2
-    assert "ledger init" in result.output
+    assert "sothen init" in result.output
 
 
 @pytest.mark.usefixtures("project")
@@ -53,7 +53,7 @@ def test_new_explain_question_template_has_a_hypothesis() -> None:
 
 
 def test_new_claim_recheck_date_follows_the_channel_offset(project: Path) -> None:
-    (project / "ledger.toml").write_text('profile = "web"\n[recheck]\nprice_list = "3 months"\n')
+    (project / "sothen.toml").write_text('profile = "web"\n[recheck]\nprice_list = "3 months"\n')
 
     [path] = runner.invoke(app, ["new", "claim", "--channel", "price_list"]).output.split()
 
@@ -175,11 +175,11 @@ def test_review_then_check_counts_no_unreviewed_items(project: Path) -> None:
 def test_help_carries_the_guide_for_agents() -> None:
     result = runner.invoke(app, ["--help"])
 
-    assert "ledger clear" in result.output
+    assert "sothen clear" in result.output
     assert "Agents do not run it" in result.output
 
 
 def test_init_tells_how_to_point_agents_at_the_guide(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.chdir(tmp_path)
 
-    assert "ledger --help" in runner.invoke(app, ["init"]).output
+    assert "sothen --help" in runner.invoke(app, ["init"]).output

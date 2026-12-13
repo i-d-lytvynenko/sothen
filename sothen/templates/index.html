@@ -40,7 +40,7 @@
 <td>{% if i.item and page.exists(i.item) %}<a class="id" href="/item/{{ i.item }}">{{ i.item }}</a>{% else %}<span class="id">{{ i.item or '' }}</span>{% endif %}</td>
 <td class="id">{{ i.code.value }}</td><td>{{ i.message }}</td></tr>{% endfor %}
 </table>
-{% if problems|length > 300 %}<p class="muted">{{ problems|length - 300 }} more; run <code>ledger check</code></p>{% endif %}
+{% if problems|length > 300 %}<p class="muted">{{ problems|length - 300 }} more; run <code>sothen check</code></p>{% endif %}
 {% else %}<p class="muted">none</p>{% endif %}
 
 <details><summary>All claims ({{ claims|length }})</summary>

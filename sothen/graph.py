@@ -5,9 +5,9 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from functools import cached_property
 
-from claim_ledger.fingerprint import fingerprint
-from claim_ledger.issues import Issue
-from claim_ledger.model import (
+from sothen.fingerprint import fingerprint
+from sothen.issues import Issue
+from sothen.model import (
     Claim,
     ClaimBasis,
     ItemState,
@@ -16,7 +16,7 @@ from claim_ledger.model import (
     Question,
     SourceBasis,
 )
-from claim_ledger.store import Loaded
+from sothen.store import Loaded
 
 
 @dataclass(frozen=True)

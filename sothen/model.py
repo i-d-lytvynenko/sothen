@@ -202,7 +202,7 @@ class Source(Model):
     fetched_via: Str | None = None
     """The tool or mirror it was fetched through, when not opened at `url` directly."""
     local_copy: Str | None = None
-    """Path of a saved copy, relative to ledger/."""
+    """Path of a saved copy, relative to sothen/."""
     sha256: Str | None = None
     """Checksum of `local_copy`."""
     notes: Str | None = None
@@ -307,7 +307,7 @@ class ScriptBasis(Model):
 
     KEY: ClassVar[str] = "script"
     script: Text
-    """Path of the script, relative to the project root (the folder that holds ledger/). Commit
+    """Path of the script, relative to the project root (the folder that holds sothen/). Commit
     the script with the project, so the claim can be rerun later."""
     note: Str | None = None
     """What the output shows."""
@@ -361,7 +361,7 @@ class ClaimStatus(StrEnum):
     REFUTED = "refuted"
 
 
-# Default for `long_statement` in ledger.toml.
+# Default for `long_statement` in sothen.toml.
 LONG_STATEMENT = 300
 
 
@@ -381,7 +381,7 @@ class Claim(Model):
     """IDs of the claims that replace this one; set only when `status` is `superseded`."""
     recheck_by: Date | None = None
     """Date after which the claim is stale and its citers are flagged. Web-sourced claims need
-    one; `[recheck]` in ledger.toml sets the default for `ledger new claim --channel`."""
+    one; `[recheck]` in sothen.toml sets the default for `sothen new claim --channel`."""
     basis: list[BasisEntry] = []
     """What the claim rests on: a list of basis entries, listed below."""
     reasoning: Str | None = None
@@ -460,7 +460,7 @@ class Criterion(Model):
 
 class Evidence(Model):
     """A claim cited for or against options. Evidence is a citation: a change to the claim flags
-    the question until `ledger clear`."""
+    the question until `sothen clear`."""
 
     claim: Str
     """Claim ID."""

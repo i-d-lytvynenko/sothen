@@ -5,8 +5,8 @@ from dataclasses import dataclass
 from datetime import date
 from enum import StrEnum
 
-from claim_ledger.graph import Snapshot
-from claim_ledger.model import Claim, ClaimStatus
+from sothen.graph import Snapshot
+from sothen.model import Claim, ClaimStatus
 
 
 class DepKind(StrEnum):

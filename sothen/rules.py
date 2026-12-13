@@ -5,7 +5,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import date
 
-from claim_ledger.analysis import (
+from sothen.analysis import (
     DerivedBasis,
     claim_cycles,
     derive_bases,
@@ -13,11 +13,11 @@ from claim_ledger.analysis import (
     possibly_affected,
     ruled_out,
 )
-from claim_ledger.config import PERSONAL_RECHECK, Config
-from claim_ledger.deps import DepKind, DepResult, DepStatus, evaluate_all, flagged
-from claim_ledger.graph import Snapshot
-from claim_ledger.issues import Code, Issue, Severity
-from claim_ledger.model import (
+from sothen.config import PERSONAL_RECHECK, Config
+from sothen.deps import DepKind, DepResult, DepStatus, evaluate_all, flagged
+from sothen.graph import Snapshot
+from sothen.issues import Code, Issue, Severity
+from sothen.model import (
     ID_IN_TEXT,
     Basis,
     Claim,
@@ -204,11 +204,11 @@ def _dependency_issues(snapshot: Snapshot, deps: dict[str, list[DepResult]]) -> 
             hint: str | None = None
             match code:
                 case Code.CITES_CHANGED:
-                    hint = f"check that {item_id} still holds, then `ledger clear {item_id}`"
+                    hint = f"check that {item_id} still holds, then `sothen clear {item_id}`"
                 case Code.CITES_INVALID:
                     hint = "cite the replacement claim instead"
                 case Code.UNPINNED:
-                    hint = f"`ledger clear {item_id}` (or `ledger clear --unpinned`)"
+                    hint = f"`sothen clear {item_id}` (or `sothen clear --unpinned`)"
                 case Code.STALE:
                     hint = "re-verify the basis and move recheck_by forward"
                 case _:
@@ -228,7 +228,7 @@ def _state_issues(snapshot: Snapshot) -> Iterator[Issue]:
                 Code.STALE_ACCEPT,
                 item_id,
                 f"state pins {target}, which {item_id} no longer cites",
-                f"`ledger clear {item_id}`",
+                f"`sothen clear {item_id}`",
             )
 
 
@@ -245,7 +245,7 @@ def _unknown_channel(config: Config, item_id: str, where: str, channel: str | No
             Code.UNKNOWN_CHANNEL,
             item_id,
             f"{where}channel {channel!r} is not in the ledger's vocabulary",
-            "use a [vocab] channel value from ledger.toml, or add it there",
+            "use a [vocab] channel value from sothen.toml, or add it there",
         )
 
 
@@ -503,7 +503,7 @@ def _repeated_urls(snapshot: Snapshot) -> Iterator[Issue]:
                 Code.REPEATED_URL,
                 None,
                 f"{url} is inline in {len(claim_ids)} claims: {', '.join(claim_ids)}",
-                "consider a source item (`ledger new source`) cited with `source:`",
+                "consider a source item (`sothen new source`) cited with `source:`",
             )
 
 

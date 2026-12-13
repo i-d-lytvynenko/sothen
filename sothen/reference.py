@@ -1,5 +1,5 @@
 """Help text generated from the models and issue codes, so the reference cannot drift from the
-code. `ledger new TYPE --help` shows the fields; `ledger check --help` shows the issue codes."""
+code. `sothen new TYPE --help` shows the fields; `sothen check --help` shows the issue codes."""
 
 import inspect
 import types
@@ -9,9 +9,9 @@ from typing import Annotated, get_args, get_origin
 from pydantic import BaseModel
 from pydantic.fields import FieldInfo
 
-from claim_ledger.fingerprint import BASIS_EXCLUDED, MEANING_FIELDS
-from claim_ledger.issues import SPEC, Severity
-from claim_ledger.model import (
+from sothen.fingerprint import BASIS_EXCLUDED, MEANING_FIELDS
+from sothen.issues import SPEC, Severity
+from sothen.model import (
     BASIS_TYPES,
     DIRECTORY,
     MODEL_OF,
@@ -170,7 +170,7 @@ def check_reference() -> str:
         "Items further from a flagged item, such as a question citing a claim that cites a changed",
         "claim, show as possibly affected in `show` and the viewer, and do not fail `check`.",
         "",
-        "An expected issue on one item can be silenced with an `[[ignore]]` entry in ledger.toml.",
+        "An expected issue on one item can be silenced with an `[[ignore]]` entry in sothen.toml.",
     ]
     return "\n".join(lines) + "\n"
 

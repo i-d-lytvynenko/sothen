@@ -1,14 +1,14 @@
-# claim_ledger
+# sothen
 
-A ledger of sources, claims and questions kept as YAML files in a project's `ledger/`
-directory. `ledger check` flags claims that went stale and citations whose target changed;
-`ledger view` serves live pages with a review button.
+sothen (SOOTH-en, from Middle English: to confirm the truth of) keeps a ledger of sources, claims and questions as YAML files in a project's `sothen/`
+directory. `sothen check` flags claims that went stale and citations whose target changed;
+`sothen view` serves live pages with a review button.
 
 ## Why
 
 Research notes go stale. Prices change, rules get revised, and a claim a decision rests on gets
-replaced. claim_ledger keeps each claim with its source and quote, and links questions to the
-claims they rest on. When a claim expires or its text changes, `ledger check` flags everything
+replaced. sothen keeps each claim with its source and quote, and links questions to the
+claims they rest on. When a claim expires or its text changes, `sothen check` flags everything
 that cites it, so you know which decisions to look at again.
 
 It suits research done with agents: an agent writes claims as YAML files in bulk, and a person
@@ -23,7 +23,7 @@ Early, used by its author. The file format may still change.
 A claim with its source:
 
 ```yaml
-# ledger/claims/clm-7hx3p.yml
+# sothen/claims/clm-7hx3p.yml
 title: Broker A outbound transfer free
 statement: Broker A charges nothing for an outbound transfer.
 status: active
@@ -39,7 +39,7 @@ basis:
 A question that cites it:
 
 ```yaml
-# ledger/questions/q-4dw8n.yml
+# sothen/questions/q-4dw8n.yml
 title: Broker for the ETF portfolio
 question: Which broker should hold the ETF portfolio?
 mode: choose
@@ -53,12 +53,12 @@ evidence:
   - {claim: clm-7hx3p, option: broker_a, criterion: cost, effect: supports}
 ```
 
-`ledger clear q-4dw8n` pins what the question cites. If the claim's statement is edited later:
+`sothen clear q-4dw8n` pins what the question cites. If the claim's statement is edited later:
 
 ```
-$ ledger check
+$ sothen check
 ERROR   q-4dw8n   cites-changed: clm-7hx3p changed since the last clear
-                  -> check that q-4dw8n still holds, then `ledger clear q-4dw8n`
+                  -> check that q-4dw8n still holds, then `sothen clear q-4dw8n`
 2 items: 1 errors, 0 warnings, 2 info; 0 unpinned citations, 2 unreviewed items
 ```
 
@@ -72,30 +72,30 @@ uv tool install --editable .
 
 | Command | Does |
 |---|---|
-| `ledger init [--profile web\|ml]` | Create `ledger/` in the current directory |
-| `ledger new claim [-n N] [--channel C]` | Create claim template files with fresh IDs; print paths |
-| `ledger new source [-n N]` | The same for sources |
-| `ledger new question [-n N] [--mode explain]` | The same for questions |
-| `ledger id claim\|source\|question [-n N]` | Print fresh IDs for scripts that write files themselves |
-| `ledger check [--json] [-v]` | Validate everything; exit 1 on any error; writes nothing |
-| `ledger show ID` | The item, its basis, dependencies, citers and flags; for a question, a matrix of criteria by options, and with `--evidence` the claims by option and criterion |
-| `ledger clear ID...` | Accept the current state of everything the items cite |
-| `ledger clear --unpinned [ID...]` | Pin only citations never pinned before (all items without IDs) |
-| `ledger review ID...` | Sign off on items as they are now |
-| `ledger view [--port N] [--open]` | Serve pages on 127.0.0.1; port derived from the ledger path |
+| `sothen init [--profile web\|ml]` | Create `sothen/` in the current directory |
+| `sothen new claim [-n N] [--channel C]` | Create claim template files with fresh IDs; print paths |
+| `sothen new source [-n N]` | The same for sources |
+| `sothen new question [-n N] [--mode explain]` | The same for questions |
+| `sothen id claim\|source\|question [-n N]` | Print fresh IDs for scripts that write files themselves |
+| `sothen check [--json] [-v]` | Validate everything; exit 1 on any error; writes nothing |
+| `sothen show ID` | The item, its basis, dependencies, citers and flags; for a question, a matrix of criteria by options, and with `--evidence` the claims by option and criterion |
+| `sothen clear ID...` | Accept the current state of everything the items cite |
+| `sothen clear --unpinned [ID...]` | Pin only citations never pinned before (all items without IDs) |
+| `sothen review ID...` | Sign off on items as they are now |
+| `sothen view [--port N] [--open]` | Serve pages on 127.0.0.1; port derived from the ledger path |
 
-Commands find the ledger by walking up from the working directory to a `ledger/ledger.toml`.
+Commands find the ledger by walking up from the working directory to a `sothen/sothen.toml`.
 
-`ledger --help` holds the workflow and rules for agents. Point a project's `AGENTS.md` at it.
+`sothen --help` holds the workflow and rules for agents. Point a project's `AGENTS.md` at it.
 
 ## Files
 
-`ledger new TYPE --help` lists every field of that item type and what it holds;
-`ledger check --help` lists what `check` flags. Design decisions are in [docs/adr/](docs/adr/README.md).
+`sothen new TYPE --help` lists every field of that item type and what it holds;
+`sothen check --help` lists what `check` flags. Design decisions are in [docs/adr/](docs/adr/README.md).
 
 ## Issue codes
 
-`check --json` and `[[ignore]]` entries use the codes listed in `ledger check --help`, each
+`check --json` and `[[ignore]]` entries use the codes listed in `sothen check --help`, each
 with a fixed severity. Errors fail `check`; `info` issues (unreviewed items, URLs repeated
 inline) print only with `-v`.
 

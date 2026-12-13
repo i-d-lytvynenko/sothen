@@ -1,7 +1,7 @@
 import pytest
 import yaml
 
-from claim_ledger.issues import Code
+from sothen.issues import Code
 from tests.helpers import LedgerDir, web_claim
 
 

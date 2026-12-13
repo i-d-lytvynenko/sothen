@@ -1,4 +1,4 @@
-"""Find the ledger and read `ledger.toml` (ADR-0009). Profiles are data: no ledger code runs."""
+"""Find the ledger and read `sothen.toml` (ADR-0009). Profiles are data: no ledger code runs."""
 
 import calendar
 import re
@@ -10,11 +10,11 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, PositiveInt, ValidationError
 
-from claim_ledger.issues import Code
-from claim_ledger.model import LONG_STATEMENT, Basis, ItemType
+from sothen.issues import Code
+from sothen.model import LONG_STATEMENT, Basis, ItemType
 
-LEDGER_DIR = "ledger"
-CONFIG_FILE = "ledger.toml"
+LEDGER_DIR = "sothen"
+CONFIG_FILE = "sothen.toml"
 STATE_DIR = "state"
 # `[recheck]` key for claims with basis `personal`: a person's own statement or test.
 PERSONAL_RECHECK = "personal"
@@ -137,7 +137,7 @@ class _ConfigFile(_Strict):
 
 
 def find_root(start: Path) -> Path | None:
-    """The nearest `ledger/` directory holding a `ledger.toml`, walking up from `start`."""
+    """The nearest `sothen/` directory holding a `sothen.toml`, walking up from `start`."""
     for directory in [start, *start.parents]:
         candidate = directory / LEDGER_DIR
         if (candidate / CONFIG_FILE).is_file():
@@ -205,7 +205,7 @@ weak = ["secondary", "asserted"]
 channel = []
 
 [recheck]
-# Default recheck_by offsets used by `ledger new claim --channel ...`.
+# Default recheck_by offsets used by `sothen new claim --channel ...`.
 default = "6 months"
 # price_list = "3 months"
 # Claims with basis personal (a person's own statement or test): `check` warns when one has no recheck_by.
@@ -216,7 +216,7 @@ personal = "1 year"
 # claim = ["components"]
 
 # [[ignore]]
-# An expected issue on one item; codes are listed in `ledger check --help`.
+# An expected issue on one item; codes are listed in `sothen check --help`.
 # item = "clm-xxxxx"
 # code = "claim-unused"
 '''

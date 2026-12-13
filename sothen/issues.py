@@ -1,10 +1,10 @@
 """Issues raised by loading and checking a ledger. Codes are a stable interface: `[[ignore]]`
-entries in `ledger.toml` and `check --json` consumers refer to them."""
+entries in `sothen.toml` and `check --json` consumers refer to them."""
 
 from dataclasses import dataclass
 from enum import StrEnum
 
-from claim_ledger.model import LONG_STATEMENT
+from sothen.model import LONG_STATEMENT
 
 
 class Severity(StrEnum):
@@ -73,7 +73,7 @@ class Code(StrEnum):
 class CodeSpec:
     severity: Severity
     meaning: str
-    """What `check` found, as listed in `ledger check --help`."""
+    """What `check` found, as listed in `sothen check --help`."""
 
 
 _E, _W, _I = Severity.ERROR, Severity.WARNING, Severity.INFO
@@ -86,9 +86,9 @@ SPEC: dict[Code, CodeSpec] = {
     Code.UNKNOWN_REF: CodeSpec(_E, "a citation names no item of the expected type"),
     Code.UNKNOWN_ID_IN_TEXT: CodeSpec(_W, "an ID written in text names no item"),
     Code.CITES_INVALID: CodeSpec(_E, "a cited claim is superseded or refuted"),
-    Code.CITES_CHANGED: CodeSpec(_E, "a cited item changed since the last `ledger clear`"),
+    Code.CITES_CHANGED: CodeSpec(_E, "a cited item changed since the last `sothen clear`"),
     Code.CITES_STALE: CodeSpec(_W, "a cited claim is past its recheck_by"),
-    Code.UNPINNED: CodeSpec(_W, "a citation was never pinned by `ledger clear`"),
+    Code.UNPINNED: CodeSpec(_W, "a citation was never pinned by `sothen clear`"),
     Code.CYCLE: CodeSpec(_E, "claims cite each other in a loop"),
     Code.ORPHAN_STATE: CodeSpec(_E, "a state file has no item"),
     Code.STALE_ACCEPT: CodeSpec(_E, "the state file pins an item the item no longer cites"),
@@ -98,7 +98,7 @@ SPEC: dict[Code, CodeSpec] = {
     ),
     Code.SUPERSEDED_WITHOUT_SUCCESSOR: CodeSpec(_E, "a superseded claim has no superseded_by"),
     Code.SUCCESSOR_ON_ACTIVE: CodeSpec(_E, "superseded_by is set on a claim that is not superseded"),
-    Code.LONG_STATEMENT: CodeSpec(_W, f"a statement is longer than `long_statement` in ledger.toml (default {LONG_STATEMENT} characters)"),
+    Code.LONG_STATEMENT: CodeSpec(_W, f"a statement is longer than `long_statement` in sothen.toml (default {LONG_STATEMENT} characters)"),
     Code.CLAIM_UNUSED: CodeSpec(_W, "no question or claim cites the claim, and it is not a `conclusion`"),
     Code.SOURCE_UNUSED: CodeSpec(_W, "no claim cites the source"),
     Code.SOURCE_INCOMPLETE: CodeSpec(

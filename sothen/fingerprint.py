@@ -4,7 +4,7 @@ Key order, quoting, whitespace runs, `title` and `recheck_by` do not change it."
 import hashlib
 import json
 
-from claim_ledger.model import ItemType, LedgerItem, Question
+from sothen.model import ItemType, LedgerItem, Question
 
 MEANING_FIELDS: dict[ItemType, frozenset[str]] = {
     ItemType.SOURCE: frozenset(

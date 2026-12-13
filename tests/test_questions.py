@@ -2,7 +2,7 @@ from typing import Any
 
 import pytest
 
-from claim_ledger.issues import Code
+from sothen.issues import Code
 from tests.helpers import LedgerDir, choose_question, inferred_claim, web_claim
 
 
