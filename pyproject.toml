@@ -73,3 +73,28 @@ dev = [
 typecheck = [
     "basedpyright (>=1.40,<2)",
 ]
+
+# Release notes from Conventional Commits, written into each GitHub release by
+# .github/workflows/release.yml. Commit types left out of the parsers below are skipped.
+[tool.git-cliff.changelog]
+header = ""
+body = """
+{% for group, commits in commits | group_by(attribute="group") %}
+### {{ group | striptags | trim }}
+{% for commit in commits %}
+- {{ commit.message | split(pat="\n") | first | trim | upper_first }}{% if commit.breaking %} (breaking){% endif %}\
+{% endfor %}
+{% endfor %}
+"""
+trim = true
+
+[tool.git-cliff.git]
+conventional_commits = true
+filter_unconventional = true
+commit_parsers = [
+    { message = "^feat", group = "<!-- 0 -->Features" },
+    { message = "^fix", group = "<!-- 1 -->Fixes" },
+    { message = "^refactor", group = "<!-- 2 -->Changes" },
+    { message = "^docs", group = "<!-- 3 -->Docs" },
+    { message = ".*", skip = true },
+]
