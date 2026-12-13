@@ -86,6 +86,30 @@ def test_bulk_flow_reaches_a_clean_check(project: Path) -> None:
     assert summary["unpinned"] == 0 and summary["errors"] == 0
 
 
+@pytest.mark.usefixtures("project")
+def test_json_output_keeps_its_keys() -> None:
+    runner.invoke(app, ["new", "claim"])
+
+    result = runner.invoke(app, ["check", "--json"])
+    output = json.loads(result.output)
+
+    assert result.exit_code == 1
+    assert set(output) == {"issues", "summary"}
+    assert set(output["summary"]) == {
+        "errors",
+        "warnings",
+        "info",
+        "unpinned",
+        "unreviewed",
+        "ignored",
+        "items",
+    }
+    assert output["issues"]
+    assert all(
+        set(issue) == {"severity", "code", "item", "message", "hint"} for issue in output["issues"]
+    )
+
+
 def test_show_lists_citers_and_flags(project: Path) -> None:
     write(project / "claims" / "clm-aaaaa.yml", web_claim(recheck_by="2020-01-01"))
     write(

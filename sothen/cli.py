@@ -1,6 +1,5 @@
 """The `sothen` command."""
 
-import json
 from datetime import date
 from pathlib import Path
 from typing import Annotated, NoReturn
@@ -18,7 +17,7 @@ from sothen.config import (
     load_config,
 )
 from sothen.graph import Snapshot
-from sothen.issues import Code, Severity
+from sothen.issues import CheckOutput, Code, JsonIssue, Severity, Summary
 from sothen.model import ItemType, Mode
 from sothen.reference import check_reference, field_reference
 from sothen.rules import assess
@@ -171,26 +170,21 @@ def check(
         bool, typer.Option("--verbose", "-v", help="Also print info issues")
     ] = False,
 ) -> None:
-    """Validate the ledger. Writes nothing; exits 1 on any error."""
+    """Validate the ledger. Writes nothing; exits 0 with no errors, 1 with any, 2 if it could not check."""
     config, snapshot = _open()
     report = assess(snapshot, config, date.today()).report
-    unpinned = sum(1 for i in report.issues if i.code is Code.UNPINNED)
-    unreviewed = sum(1 for i in report.issues if i.code is Code.UNREVIEWED)
-    summary = {
-        "errors": report.count(Severity.ERROR),
-        "warnings": report.count(Severity.WARNING),
-        "info": report.count(Severity.INFO),
-        "unpinned": unpinned,
-        "unreviewed": unreviewed,
-        "ignored": report.ignored,
-        "items": len(snapshot.items),
-    }
+    summary = Summary(
+        errors=report.count(Severity.ERROR),
+        warnings=report.count(Severity.WARNING),
+        info=report.count(Severity.INFO),
+        unpinned=sum(1 for i in report.issues if i.code is Code.UNPINNED),
+        unreviewed=sum(1 for i in report.issues if i.code is Code.UNREVIEWED),
+        ignored=report.ignored,
+        items=len(snapshot.items),
+    )
     if as_json:
-        typer.echo(
-            json.dumps(
-                {"issues": [i.as_json() for i in report.issues], "summary": summary}, indent=2
-            )
-        )
+        output = CheckOutput(issues=[JsonIssue.of(i) for i in report.issues], summary=summary)
+        typer.echo(output.model_dump_json(indent=2))
     else:
         for issue in report.issues:
             if issue.severity is Severity.INFO and not verbose:
@@ -201,9 +195,10 @@ def check(
             if issue.hint:
                 typer.echo(f"{'':17} -> {issue.hint}")
         typer.echo(
-            f"{summary['items']} items: {summary['errors']} errors, {summary['warnings']} warnings, "
-            f"{summary['info']} info; {unpinned} unpinned citations, {unreviewed} unreviewed items"
-            + (f"; {report.ignored} ignored" if report.ignored else "")
+            f"{summary.items} items: {summary.errors} errors, {summary.warnings} warnings, "
+            f"{summary.info} info; {summary.unpinned} unpinned citations, "
+            f"{summary.unreviewed} unreviewed items"
+            + (f"; {summary.ignored} ignored" if summary.ignored else "")
         )
     raise typer.Exit(0 if report.ok else 1)
 

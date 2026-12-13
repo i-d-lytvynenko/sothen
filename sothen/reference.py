@@ -10,7 +10,7 @@ from pydantic import BaseModel
 from pydantic.fields import FieldInfo
 
 from sothen.fingerprint import BASIS_EXCLUDED, MEANING_FIELDS
-from sothen.issues import SPEC, Severity
+from sothen.issues import SPEC, CheckOutput, JsonIssue, Severity, Summary
 from sothen.model import (
     BASIS_KEYS,
     BASIS_TYPES,
@@ -177,5 +177,32 @@ def check_reference() -> str:
         "claim, show as possibly affected in `show` and the viewer, and do not fail `check`.",
         "",
         "An expected issue on one item can be silenced with an `[[ignore]]` entry in sothen.toml.",
+        "",
+        "**Exit codes**",
+        "",
+        "- 0: no errors. Warnings, such as stale claims, never fail `check`, so time passing does",
+        "  not fail an unrelated CI run.",
+        "- 1: at least one error.",
+        "- 2: nothing was checked: no ledger found, a bad sothen.toml, or bad arguments. The",
+        "  message goes to stderr as plain text, also with `--json`.",
+        "",
+        "**JSON output** (`--json`). New keys may be added; existing keys keep their name and meaning.",
+        *_json_rows(),
     ]
     return "\n".join(lines) + "\n"
+
+
+def json_models() -> list[type[BaseModel]]:
+    """The models that make up `check --json`, outermost first."""
+    return [CheckOutput, Summary, JsonIssue]
+
+
+def _json_rows() -> list[str]:
+    lines: list[str] = []
+    for model in json_models():
+        lines += ["", _one_line(model.__doc__), "", "| Key | Holds |", "|---|---|"]
+        lines += [
+            f"| `{name}` | {_one_line(info.description)} |"
+            for name, info in model.model_fields.items()
+        ]
+    return lines

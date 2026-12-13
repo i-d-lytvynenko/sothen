@@ -4,6 +4,8 @@ entries in `sothen.toml` and `check --json` consumers refer to them."""
 from dataclasses import dataclass
 from enum import StrEnum
 
+from pydantic import BaseModel, ConfigDict
+
 from sothen.model import LONG_STATEMENT
 
 
@@ -171,11 +173,65 @@ class Issue:
     def severity(self) -> Severity:
         return SPEC[self.code].severity
 
-    def as_json(self) -> dict[str, str | None]:
-        return {
-            "severity": self.severity.value,
-            "code": self.code.value,
-            "item": self.item,
-            "message": self.message,
-            "hint": self.hint,
-        }
+
+# The models below are the `check --json` format. Their fields are listed in `check --help`, and
+# tests lock the key names: a consumer such as a CI action may rely on them.
+
+
+class JsonIssue(BaseModel):
+    """One entry of `issues`."""
+
+    model_config = ConfigDict(frozen=True, use_attribute_docstrings=True)
+
+    severity: Severity
+    """`error`, `warning` or `info`."""
+    code: Code
+    """The issue code, as in the table above."""
+    item: str | None
+    """The item's ID, or null for an issue about the ledger as a whole."""
+    message: str
+    """What is wrong."""
+    hint: str | None
+    """How to fix it, or null."""
+
+    @classmethod
+    def of(cls, issue: Issue) -> "JsonIssue":
+        return cls(
+            severity=issue.severity,
+            code=issue.code,
+            item=issue.item,
+            message=issue.message,
+            hint=issue.hint,
+        )
+
+
+class Summary(BaseModel):
+    """The `summary` object: counts over the whole ledger."""
+
+    model_config = ConfigDict(frozen=True, use_attribute_docstrings=True)
+
+    errors: int
+    """Issues that fail `check`."""
+    warnings: int
+    """Issues that print and do not fail `check`."""
+    info: int
+    """Issues printed only with `-v`; `issues` holds them all the same."""
+    unpinned: int
+    """Citations not yet pinned with `sothen clear`."""
+    unreviewed: int
+    """Items no person has reviewed since they last changed."""
+    ignored: int
+    """Issues silenced by `[[ignore]]` entries; they are not in `issues`."""
+    items: int
+    """Items in the ledger."""
+
+
+class CheckOutput(BaseModel):
+    """What `check --json` prints."""
+
+    model_config = ConfigDict(frozen=True, use_attribute_docstrings=True)
+
+    issues: list[JsonIssue]
+    """Every issue, info included, in the order `check` prints them."""
+    summary: Summary
+    """Counts over the whole ledger."""

@@ -9,13 +9,13 @@ from typer.testing import CliRunner
 from sothen.cli import app
 from sothen.issues import Code
 from sothen.model import DIRECTORY, MODEL_OF, ItemType
-from sothen.reference import documented_models
+from sothen.reference import documented_models, json_models
 
 runner = CliRunner()
 README = Path(__file__).parent.parent / "README.md"
 
 
-@pytest.mark.parametrize("model", documented_models(), ids=lambda m: m.__name__)
+@pytest.mark.parametrize("model", documented_models() + json_models(), ids=lambda m: m.__name__)
 def test_every_field_says_what_it_holds(model: type[BaseModel]) -> None:
     undocumented = [
         name for name, info in model.model_fields.items() if not (info.description or "").strip()

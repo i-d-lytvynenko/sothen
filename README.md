@@ -99,7 +99,7 @@ Commands find the ledger by walking up from the working directory to a `sothen/s
 
 `check --json` and `[[ignore]]` entries use the codes listed in `sothen check --help`, each
 with a fixed severity. Errors fail `check`; `info` issues (unreviewed items, URLs repeated
-inline) print only with `-v`.
+inline) print only with `-v`. The same help lists the exit codes and the `--json` keys.
 
 ## Development
 
