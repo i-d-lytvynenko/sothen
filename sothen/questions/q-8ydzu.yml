@@ -1,0 +1,52 @@
+title: Whether check flags a must criterion with no support
+question: Should check report a decided choose question when no evidence supports the chosen option on one of its must criteria?
+mode: choose
+state: decided
+options:
+  - id: nothing
+    text: >-
+      Change nothing. A must criterion only rules options out, and the empty cell in the matrix
+      shows the gap to a reader.
+  - id: warn
+    text: >-
+      A warning, chosen-must-unsupported, for each must criterion on which no evidence supports
+      the chosen option. An expected case is silenced with an [[ignore]] entry.
+  - id: error
+    text: The same check as an error, so check fails until the support is added.
+criteria:
+  - id: reported
+    kind: must
+    text: A decision whose chosen option was never shown to meet a requirement is reported by check.
+  - id: no-filler
+    kind: consider
+    text: Does not push people to write filler claims.
+  - id: no-false-fail
+    kind: consider
+    text: check fails only on what is wrong.
+evidence:
+  - claim: clm-x6aza
+    effect: supports
+    option: [warn, error]
+    criterion: reported
+  - claim: clm-x6aza
+    effect: against
+    option: nothing
+    criterion: reported
+    note: the gap went unseen by the person who made the decision
+  - claim: clm-yr2pz
+    effect: against
+    option: [warn, error]
+    criterion: no-filler
+    note: a claim written only to silence the check is filler
+  - claim: clm-uc88c
+    effect: against
+    option: error
+    criterion: no-false-fail
+chosen: warn
+decided_on: 2026-12-14
+notes: >-
+  This makes a must criterion ask for some support for the chosen option, where before it only
+  ruled options out. The warning concerns the chosen option alone, so options that were not
+  picked need no support.
+probability: 90%
+revisit: 2027-06-01

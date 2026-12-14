@@ -1,0 +1,5 @@
+title: A project change reaches the ledger only through a person
+statement: Under every option in q-4zbw7, a change in the project reaches the ledger only when a person records it, by changing a version or editing a claim.
+basis:
+  - claim: clm-igdmw
+    note: the tool does not look at the project, so no option notices a change on its own

@@ -1,0 +1,5 @@
+title: Some results cannot be reproduced exactly
+statement: Some results cannot be reproduced exactly, because training seeds, someone else's API or a database that keeps changing can give a different result on the next run, so a script's pass or fail cannot confirm such a claim alone.
+basis:
+  - claim: clm-wpj79
+    note: a pass needs a threshold for how much difference to allow

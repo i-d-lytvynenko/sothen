@@ -1,0 +1,5 @@
+title: Editing a claim flags its citers, refuting it fails them
+statement: When a claim is edited, every item that cites it directly is flagged until sothen clear, and when it is refuted or superseded, those items fail check.
+basis:
+  - code: src/sothen/cli.py
+    note: the Code projects section of the sothen --help text

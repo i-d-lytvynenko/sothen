@@ -1,0 +1,3 @@
+title: A version string says that a part changed, not what or why
+statement: A version string on a part of a project records that the part changed, but not what changed or why.
+basis: []

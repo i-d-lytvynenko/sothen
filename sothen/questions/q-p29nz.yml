@@ -1,0 +1,116 @@
+title: What the tool reads or runs outside the ledger
+question: What may sothen read, hash or run outside the ledger to notice that the evidence for a claim changed?
+mode: choose
+state: decided
+scope: Covers project code, scripts, data files and lockfiles. Ledger items are fingerprinted as before.
+options:
+  - id: run-scripts
+    text: >-
+      A claim names a script that checks it, and a sothen verify command runs that script when
+      asked and stores the exit code. A failing script flags the claim.
+  - id: hash-files
+    text: >-
+      sothen clear stores a hash of each script a claim cites as evidence, and of its reproduce
+      script. check flags the claim when one of those files changes.
+  - id: read-lockfile
+    text: >-
+      A claim can name a library and the version it was checked with, such as
+      sentence-transformers 3.4.1. check reads the project's lockfile and flags the claim when
+      the locked version differs.
+  - id: paths-only
+    text: >-
+      The tool reads only the ledger. Outside it, check only confirms that files and folders
+      named in claims exist. A change in the project reaches the ledger when a person edits a
+      claim.
+criteria:
+  - id: one-job
+    kind: consider
+    text: Leaves running and testing to the project's own tools.
+  - id: confirms
+    kind: consider
+    text: What the tool reports says something true about the claim.
+  - id: low-noise
+    kind: consider
+    text: Flags only changes that may matter to a claim.
+  - id: any-language
+    kind: consider
+    text: Works for a project in any language.
+  - id: notices-change
+    kind: consider
+    text: The tool notices when a file or package a claim rests on changes.
+evidence:
+  - claim: clm-imfhj
+    effect: against
+    option: hash-files
+    criterion: low-noise
+    note: every refactor of a cited file would flag the claims on it
+  - claim: clm-8g9pf
+    effect: against
+    option: paths-only
+    criterion: notices-change
+    note: a change reaches the ledger only when a person edits a claim
+  - claim: clm-ckhqd
+    effect: supports
+    option: hash-files
+    criterion: notices-change
+  - claim: clm-ugfd8
+    effect: against
+    option: read-lockfile
+    criterion: notices-change
+    note: a silent change to a model or API is not seen
+  - claim: clm-myaqe
+    effect: against
+    option: read-lockfile
+    criterion: any-language
+  - claim: clm-jtvy8
+    effect: against
+    option: read-lockfile
+    criterion: low-noise
+    note: every update of a named package flags, and most change nothing
+  - claim: clm-9t3tx
+    effect: supports
+    option: paths-only
+    criterion: one-job
+    note: the tool runs nothing
+  - claim: clm-igdmw
+    effect: supports
+    option: paths-only
+    criterion: low-noise
+    note: a refactor or a changed data file flags nothing
+  - claim: clm-9t3tx
+    effect: against
+    option: run-scripts
+    criterion: one-job
+  - claim: clm-nkqq4
+    effect: against
+    option: run-scripts
+    criterion: confirms
+    note: the run cannot be repeated after each change
+  - claim: clm-rgpun
+    effect: against
+    option: run-scripts
+    criterion: confirms
+    note: a pass or fail cannot say whether a result is within normal variation
+  - claim: clm-9mapv
+    effect: against
+    option: hash-files
+    criterion: low-noise
+  - claim: clm-96yzh
+    effect: against
+    option: hash-files
+    criterion: low-noise
+    note: applies when the lockfile is a basis file
+  - claim: clm-nh79k
+    effect: supports
+    option: paths-only
+    criterion: any-language
+    note: code entries take a path, and a symbol goes in the note
+holds_if: [clm-s4c7z, clm-w7ut6]
+chosen: paths-only
+decided_on: 2026-12-13
+notes: >-
+  A change in the project reaches the ledger when a person edits a claim; review of the diff is
+  the safeguard for scripts. The reproduce field and the no-reproduction error came out of the
+  same discussion.
+probability: 60%
+revisit: 2026-12-21

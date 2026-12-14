@@ -1,0 +1,6 @@
+title: The ml profile did nothing apart from components
+statement: Before profiles were removed, the ml profile only made components a required claim field and added it to the claim template, and the web profile set nothing.
+recheck_by: 2027-12-14
+basis:
+  - test: Read the diff of commit c54a926, which removed profiles. PROFILES gave web no required fields and ml only components, and the claim template added components only for ml; nothing else read the profile.
+    done_on: 2026-12-14

@@ -1,0 +1,3 @@
+title: Symbols cannot be checked cheaply in every language
+statement: Checking that a symbol such as a function exists inside a file would need a parser for each language, while checking that a file or folder exists works for any project.
+basis: []

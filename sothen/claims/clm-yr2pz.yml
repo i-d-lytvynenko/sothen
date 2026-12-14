@@ -1,0 +1,4 @@
+title: No tool can tell that an assumption is missing
+statement: No tool can tell that an assumption is missing, because a rule can only check the form of a claim, and strict rules about it lead people to write filler.
+basis: []
+reasoning: A line such as "we assume the code is correct" passes any such rule and is worse than nothing, because it looks like documentation.

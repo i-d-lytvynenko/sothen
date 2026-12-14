@@ -1,0 +1,14 @@
+title: Lack of time is the main reason rationale goes unwritten
+statement: Practitioners name lack of time or budget, at 60.5% of respondents, as the most common reason for not documenting design rationale.
+recheck_by: 2027-06-13
+basis:
+  - url: https://research-portal.uu.nl/ws/files/236342633/Evaluating_Design_Rationale_in_Architecture.pdf
+    publisher: Utrecht University research portal
+    source_type: secondary
+    quote: "Many practitioners consider lack of time and/or budget (60.5%) as the most common cause of not docu-menting design rationale"
+    accessed: 2026-12-13
+    fetched_via: Tavily extract
+    locator: Section on the time dimension of effectiveness
+reasoning: >-
+  The paper reports this figure from an earlier survey, which by the description matches the
+  2005 survey by Tang and others; the original was not read.

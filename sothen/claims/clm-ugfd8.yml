@@ -1,0 +1,3 @@
+title: Model revisions and API versions are in no lockfile
+statement: Hub model revisions and the versions of outside APIs that a project calls are not recorded in its lockfile.
+basis: []

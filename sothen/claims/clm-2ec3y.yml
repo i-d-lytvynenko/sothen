@@ -1,0 +1,7 @@
+title: Size of a change does not say whether it breaks a claim
+statement: Whether a change to a part of a project breaks a claim depends on the claim, so a semantic version on the part, where only a major bump counts as breaking, misses changes that break claims.
+basis: []
+reasoning: >-
+  Adding 2% more rows is a patch-sized change to the data, yet it breaks a claim about class
+  balance. A retrain with the same code is a minor change to a model, yet it can break every
+  claim about what the model does.

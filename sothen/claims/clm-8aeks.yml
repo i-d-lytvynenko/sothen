@@ -1,0 +1,6 @@
+title: Live data changes with no event to react to
+statement: Data that is appended to every day changes without any event the ledger could react to, so only a recheck_by date or a statement limited to a fixed period can catch the change.
+basis:
+  - claim: clm-igdmw
+    note: the tool cannot query the table
+reasoning: Nobody bumps a version when a table grows.

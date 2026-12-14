@@ -1,0 +1,27 @@
+# `check` warns on claim statements longer than this many characters.
+long_statement = 300
+
+[basis]
+# Bases whose rules_out evidence may eliminate an option, and bases counted as weak.
+can_rule_out = ["official", "observed"]
+weak = ["secondary", "asserted"]
+
+[vocab]
+# Allowed `channel` values; empty allows any.
+channel = []
+
+[recheck]
+# Default recheck_by offsets used by `sothen new claim --channel ...`.
+default = "6 months"
+# price_list = "3 months"
+# Claims with basis personal (a person's own statement or test): `check` warns when one has no recheck_by.
+personal = "1 year"
+
+# [required]
+# Extra required fields per item type.
+# claim = ["reproduce"]
+
+# [[ignore]]
+# An expected issue on one item; codes are listed in `sothen check --help`.
+# item = "clm-xxxxx"
+# code = "claim-unused"

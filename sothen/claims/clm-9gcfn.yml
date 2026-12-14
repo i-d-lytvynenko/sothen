@@ -1,0 +1,6 @@
+title: A broken unwritten assumption can be added later
+statement: When an assumption nobody wrote down turns out to be wrong, it can be added to the ledger as a claim and refuted then, so a rule that forces assumptions to be written down beforehand is not needed.
+basis: []
+reasoning: >-
+  Refuting the new claim records why the findings were wrong. The findings still have to cite it
+  to be flagged, so this works only together with a change to the parts they cite.

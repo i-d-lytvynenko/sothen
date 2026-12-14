@@ -1,0 +1,4 @@
+title: Running confirming scripts is a test runner's job
+statement: A script that confirms a claim is a test, and pytest and CI already run tests, so a sothen that also ran such scripts would do a second job, against the UNIX rule of one tool for one job.
+basis: []
+reasoning: Exit 0 shows only that the script ran; it shows the claim only if the script asserts it, which makes the script a test.

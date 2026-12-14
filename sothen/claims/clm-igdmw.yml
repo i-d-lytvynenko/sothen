@@ -1,0 +1,5 @@
+title: Outside the ledger the tool only checks that paths exist
+statement: Outside the ledger, sothen only checks that paths named in claims exist; it runs no project code, hashes no project files and queries no data.
+basis:
+  - code: src/sothen/model.py
+    note: docstrings of the code basis entry and the reproduce field

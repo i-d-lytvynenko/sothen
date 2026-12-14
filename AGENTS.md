@@ -5,7 +5,10 @@ This document outlines the essential commands and code style guidelines for agen
 ## Design
 
 Read `docs/adr/README.md` before changing the design, and `sothen new TYPE --help` before
-changing what users write in `sothen/`.
+changing what users write in a ledger.
+
+This repo keeps its own ledger in `sothen/`; the package is in `src/sothen/`. Run
+`sothen --help` before editing the ledger.
 
 ## Documentation
 

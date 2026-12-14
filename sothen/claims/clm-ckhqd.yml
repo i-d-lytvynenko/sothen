@@ -1,0 +1,3 @@
+title: A stored hash detects any change to a file
+statement: Comparing a file's hash with one stored earlier detects any change to the file's bytes, whoever made it.
+basis: []

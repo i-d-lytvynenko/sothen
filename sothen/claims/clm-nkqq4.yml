@@ -1,0 +1,3 @@
+title: Some code is too heavy to rerun on every change
+statement: Some code a claim rests on takes too long to run again after every change, such as training that takes several GPU days, so a person has to judge whether the claim still holds.
+basis: []

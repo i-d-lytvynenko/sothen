@@ -1,0 +1,100 @@
+title: How findings follow changes to project parts
+question: How should findings about a code project be flagged when a part they rest on, such as the data, the split or the training code, changes or turns out to be wrong?
+mode: choose
+state: decided
+scope: >-
+  Covers what a part of a project is in the ledger and how a change reaches the findings on it.
+  How the tool reads files outside the ledger is q-p29nz; profiles are q-btvai.
+options:
+  - id: semver-components
+    text: >-
+      A new kind of entry, the component: a named part such as data or split, with a version
+      such as "2.1.0" in sothen.toml. Each claim lists the components it rests on, and sothen
+      clear stores the major version it was checked against. Raising the major version, the
+      semver sign of a breaking change, flags every claim that lists the component; minor and
+      patch changes flag nothing.
+  - id: string-components
+    text: >-
+      Components as above, but the version is any string, such as "labels-v3" or a model
+      registry number, and the team changes it when claims on the part need a fresh look. Any
+      change to the string flags every claim that lists the component.
+  - id: assumes-components
+    text: >-
+      Components with version strings, where each component also lists the claims that state
+      its assumptions, such as "a random split is a fair test" for the split. check fails on a
+      component with an empty list, so a team cannot add a part without writing down what it
+      assumes.
+  - id: part-claims
+    text: >-
+      No new kind of entry. Each part is an ordinary claim that says what the part is, such as
+      "folds are a shuffled, stratified 5-fold split with seed 42", and points at its code.
+      Findings cite every part they rest on. Editing a part's claim flags its citers, and
+      refuting it fails them.
+criteria:
+  - id: catches-breaks
+    kind: must
+    text: A change that breaks a finding flags it.
+  - id: says-why
+    kind: consider
+    text: The ledger records what changed in a part and why.
+  - id: live-data
+    kind: consider
+    text: Handles parts that change with no event, such as a table appended daily.
+  - id: no-filler
+    kind: consider
+    text: Asks only for what people will write in earnest.
+evidence:
+  - claim: clm-ewykh
+    effect: supports
+    option: part-claims
+    criterion: catches-breaks
+    note: editing a part's claim flags its findings, and refuting it fails them
+  - claim: clm-8g9pf
+    effect: against
+    option: [semver-components, string-components, assumes-components, part-claims]
+    criterion: catches-breaks
+    note: no option notices a change on its own
+  - claim: clm-2ec3y
+    effect: against
+    option: semver-components
+    criterion: catches-breaks
+    note: a patch to the data can break a claim, and only a major bump flags
+  - claim: clm-xqgjj
+    effect: against
+    option: [semver-components, string-components, assumes-components]
+    criterion: says-why
+  - claim: clm-xqgjj
+    effect: supports
+    option: part-claims
+    criterion: says-why
+    note: the part's claim holds what it is and why it changed
+  - claim: clm-8aeks
+    effect: against
+    option: [semver-components, string-components, assumes-components]
+    criterion: live-data
+    note: nobody bumps a version when a table grows
+  - claim: clm-8aeks
+    effect: supports
+    option: part-claims
+    criterion: live-data
+    note: a part claim takes a recheck_by, and its citers go stale with it
+  - claim: clm-yr2pz
+    effect: against
+    option: assumes-components
+    criterion: no-filler
+    note: a required assumes list can be filled with filler
+  - claim: clm-9gcfn
+    effect: against
+    option: assumes-components
+    criterion: no-filler
+    note: the rule guards against something that is cheap to fix afterwards
+holds_if: [clm-s4c7z, clm-w7ut6, clm-8dvwm]
+chosen: part-claims
+decided_on: 2026-12-13
+notes: >-
+  Components were weighed in several forms and added nothing over plain claims. Editing a part's
+  claim flags its citers, refuting it fails them, and a recheck_by makes them stale, all with the
+  existing citation engine. Flags reach direct citers only, so a finding cites each part and not
+  a claim that bundles them.
+probability: 70%
+revisit: 2027-02-01

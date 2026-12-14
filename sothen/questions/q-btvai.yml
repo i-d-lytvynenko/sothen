@@ -1,0 +1,42 @@
+title: Whether to keep project profiles
+question: Should sothen keep the ml profile, rename it to a code profile, or drop profiles?
+mode: choose
+state: decided
+options:
+  - id: keep-ml
+    text: >-
+      Keep profiles: a profile = "ml" line in sothen.toml switches on rules for one kind of
+      project. The ml profile made every claim list its components.
+  - id: rename-code
+    text: >-
+      Keep profiles, but rename ml to code, since claims about parts fit any code project, not
+      only machine learning.
+  - id: drop
+    text: >-
+      Remove the profile setting. Every ledger follows the same rules, and a team that wants
+      stricter ones lists extra required fields under [required] in sothen.toml.
+criteria:
+  - id: no-dead-setting
+    kind: must
+    text: Every setting left in sothen.toml changes how the tool behaves.
+  - id: one-concept-less
+    kind: consider
+    text: Fewer concepts in the help text.
+evidence:
+  - claim: clm-bfnez
+    effect: against
+    option: [keep-ml, rename-code]
+    criterion: no-dead-setting
+    note: with components gone, the profile would change nothing
+  - claim: clm-bfnez
+    effect: supports
+    option: drop
+    criterion: no-dead-setting
+    note: removing the setting leaves nothing that does nothing
+chosen: drop
+decided_on: 2026-12-13
+notes: >-
+  Once components were removed (q-4zbw7), nothing in the ml profile depended on the kind of
+  project, so renaming it would keep a setting that changes nothing.
+probability: 75%
+revisit: 2027-02-01

@@ -1,0 +1,7 @@
+title: Hashing the lockfile flags every claim on every bump
+statement: If claims cited a hash of the lockfile, every dependency update would flag all of them, which teaches people to clear flags without looking.
+basis:
+  - claim: clm-jtvy8
+    note: most of those flags would be for updates that change nothing
+  - claim: clm-imfhj
+    note: flags that change nothing teach people to clear without looking

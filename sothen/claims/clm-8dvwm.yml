@@ -1,0 +1,13 @@
+title: Design decisions mostly go unwritten
+statement: In software projects, most design decisions and the assumptions behind them are not written down where others can find them later.
+basis:
+  - claim: clm-ngyaf
+    note: few architects in a recent survey had used ADRs
+  - claim: clm-wngsf
+    note: practitioners name lack of time as the main reason they skip writing down design rationale
+reasoning: >-
+  Both surveys are small and ask architects, not whole teams. A 2005 survey of 81 practitioners
+  by Tang, Babar, Gorton and Han is reported to find that 62.9% say they document design
+  rationale completely, which goes against this claim; the full text could not be read, so it
+  is not cited here. Self-reports of documentation tend to run high, but that is not shown here
+  either.

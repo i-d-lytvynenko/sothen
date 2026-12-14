@@ -1,0 +1,3 @@
+title: Each lockfile format needs its own parser
+statement: Reading the locked version of a package needs a parser for each lockfile format, such as uv.lock, poetry.lock, package-lock.json and requirements.txt.
+basis: []
