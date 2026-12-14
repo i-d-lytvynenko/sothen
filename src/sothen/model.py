@@ -387,7 +387,8 @@ class Claim(Model):
     title: Text
     """Short name shown next to the ID. Editing it flags nothing."""
     statement: Text
-    """The claim in one sentence, with its unit and period."""
+    """The claim in one sentence, with its unit and period, and the context a reader who was not
+    there needs."""
     status: ClaimStatus = ClaimStatus.ACTIVE
     """`active`: believed now. `superseded`: replaced by the claims in `superseded_by`.
     `refuted`: shown to be false. Items citing a superseded or refuted claim fail `check`."""
@@ -450,7 +451,8 @@ class Option(Model):
     id: Text
     """Short name that evidence, open checks and `chosen` refer to."""
     text: Str | None = None
-    """What the option or hypothesis is. Required in `explain` mode."""
+    """What the option or hypothesis is, in terms a reader who was not there can follow. Required
+    in `explain` mode."""
     # explain mode only
     prior: Str | None = None
     """`explain` only: how likely it is before the evidence, as a percentage such as `30%` or a
