@@ -308,3 +308,14 @@ def test_review_records_the_git_user_and_show_prints_it(project: Path) -> None:
     runner.invoke(app, ["review", "clm-aaaaa"])
 
     assert f"by {REVIEWER}" in runner.invoke(app, ["show", "clm-aaaaa"]).output
+
+
+def test_check_counts_items_that_fail_to_load(project: Path) -> None:
+    write(project / "claims" / "clm-aaaaa.yml", web_claim())
+    write(project / "claims" / "clm-bbbbb.yml", {"title": ""})
+    (project / "claims" / "clm-ccccc.yml").write_text("[not a mapping", encoding="utf-8")
+    write(project / "claims" / "not-an-id.yml", web_claim())
+
+    summary = json.loads(runner.invoke(app, ["check", "--format", "json"]).output)["summary"]
+
+    assert summary["items"] == 3

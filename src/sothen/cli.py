@@ -213,7 +213,7 @@ def check(
         unpinned=sum(1 for i in report.issues if i.code is Code.UNPINNED),
         unreviewed=sum(1 for i in report.issues if i.code is Code.UNREVIEWED),
         ignored=report.ignored,
-        items=len(snapshot.items),
+        items=len(snapshot.items) + len(snapshot.broken),
     )
     if output_format is OutputFormat.JSON:
         issues = [JsonIssue.of(i, _file_shown(i, config.root)) for i in report.issues]

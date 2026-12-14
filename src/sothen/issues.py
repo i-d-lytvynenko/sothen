@@ -254,7 +254,7 @@ class Summary(BaseModel):
     ignored: int
     """Issues silenced by `[[ignore]]` entries; they are not in `issues`."""
     items: int
-    """Items in the ledger."""
+    """Item files in the ledger, those that fail to load included."""
 
 
 class CheckOutput(BaseModel):
