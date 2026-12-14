@@ -1,0 +1,3 @@
+title: Markdown prose needs no quoting rules
+statement: Prose in a markdown body needs no quoting, so a person can write it by hand without knowing YAML's rules.
+basis: []

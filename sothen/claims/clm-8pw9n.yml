@@ -1,0 +1,4 @@
+title: sothen.toml holds the settings that differ
+statement: sothen.toml sets basis gating, the channel vocabulary, recheck defaults, extra required fields and issues to ignore per item, and sothen reads it as data without running any code from the ledger.
+basis:
+  - code: src/sothen/config.py

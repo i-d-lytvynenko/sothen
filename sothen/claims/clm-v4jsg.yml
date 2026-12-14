@@ -1,0 +1,6 @@
+title: Reviews on two branches merge cleanly
+statement: Two git branches that each ran sothen review on a different item merged with no conflict, since each review wrote only that item's state file.
+recheck_by: 2027-12-14
+basis:
+  - test: In a scratch repository with two claims, reviewed one claim on one branch and the other on a second branch, then merged. The merge had no conflict and check passed.
+    done_on: 2026-12-14

@@ -1,0 +1,8 @@
+title: Random IDs have about 33.5 million values per type
+statement: A sothen ID is a type prefix and 5 characters from a 32-character alphabet without look-alikes, about 33.5 million values per type, so two branches rarely pick the same one.
+basis:
+  - code: src/sothen/model.py
+    note: ID_ALPHABET and ID_LENGTH
+reasoning: >-
+  The file name is the ID, so a clash would show as two files with one name, which git reports
+  as a conflict. sothen new skips IDs already taken in the working tree.

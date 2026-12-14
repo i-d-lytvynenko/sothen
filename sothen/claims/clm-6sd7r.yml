@@ -1,0 +1,7 @@
+title: The basis is derived and gated in settings
+statement: sothen derives each claim's basis from its basis entries, and sothen.toml lists which bases may rule out an option and which count as weak.
+basis:
+  - code: src/sothen/analysis.py
+    note: derived basis and gating
+  - code: src/sothen/config.py
+    note: the basis settings

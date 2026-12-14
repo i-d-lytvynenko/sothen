@@ -1,0 +1,4 @@
+title: A state file per item has costs
+statement: With a state file next to each item, a ledger of 100 claims can hold 200 files, and renaming a claim's file leaves its old state file behind until someone removes it.
+basis: []
+reasoning: check reports a state file with no item, so it does not go unseen.

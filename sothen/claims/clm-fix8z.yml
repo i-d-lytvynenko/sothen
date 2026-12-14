@@ -1,0 +1,5 @@
+title: An inline source needs no other file
+statement: A url basis entry holds the page's address, publisher, source type, quote and access date inside the claim, so citing a web page needs no file besides the claim.
+basis:
+  - code: src/sothen/model.py
+    note: UrlBasis

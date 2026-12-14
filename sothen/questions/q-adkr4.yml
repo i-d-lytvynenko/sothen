@@ -1,0 +1,63 @@
+title: How item IDs are made
+question: How should sothen make item IDs?
+mode: choose
+state: decided
+options:
+  - id: random
+    text: >-
+      A type prefix, such as clm, and 5 random characters. The file name is the ID, with
+      no id field to drift from it. Scripts take fresh IDs from sothen id.
+  - id: sequential
+    text: Numbers in order with a type prefix, such as CLM-041.
+  - id: renumber
+    text: Sequential IDs, plus a renumber command to run after a merge.
+  - id: per-ledger
+    text: Each ledger picks random or sequential IDs in its settings.
+criteria:
+  - id: no-collide
+    kind: must
+    text: IDs made on two branches without talking do not clash.
+  - id: untouched
+    kind: consider
+    text: Never rewrites files people wrote.
+  - id: readable
+    kind: consider
+    text: IDs are easy to read and remember.
+  - id: one-scheme
+    kind: consider
+    text: One scheme to build and document.
+evidence:
+  - claim: "clm-vuw96"
+    effect: supports
+    option: null
+    criterion: no-collide
+    note: several people add items on their own branches
+  - claim: "clm-tf4th"
+    effect: against
+    option: sequential
+    criterion: no-collide
+  - claim: "clm-5zw6d"
+    effect: supports
+    option: random
+    criterion: no-collide
+  - claim: "clm-8uhm7"
+    effect: against
+    option: renumber
+    criterion: untouched
+    note: goes against q-a6r5x
+  - claim: "clm-253w8"
+    effect: against
+    option: random
+    criterion: readable
+  - claim: "clm-253w8"
+    effect: supports
+    option: [sequential, renumber]
+    criterion: readable
+  - claim: "clm-p338u"
+    effect: against
+    option: per-ledger
+    criterion: one-scheme
+chosen: random
+decided_on: 2026-12-08
+probability: 90%
+revisit: 2027-06-08

@@ -1,0 +1,3 @@
+title: Static pages cannot record a review
+statement: HTML files opened from disk cannot write a review stamp, since no process receives the click, and they do not reload when a file changes.
+basis: []

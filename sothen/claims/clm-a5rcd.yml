@@ -1,0 +1,6 @@
+title: The libraries an own layer needs have types
+statement: pydantic, Jinja2 and typer ship type information, and PyYAML has it through the types-PyYAML stubs.
+recheck_by: 2027-12-14
+basis:
+  - test: Looked for py.typed in the installed pydantic, Jinja2 and typer, and for the yaml-stubs package from types-PyYAML.
+    done_on: 2026-12-14

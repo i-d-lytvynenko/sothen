@@ -1,0 +1,3 @@
+title: Any open page can call a local server
+statement: A server on 127.0.0.1 that changes files on a POST can be called by any web page open in the browser, unless it checks a secret token or the request's origin.
+basis: []

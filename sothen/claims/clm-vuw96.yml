@@ -1,0 +1,6 @@
+title: People will write items by hand
+statement: In machine learning projects, people will write ledger items by hand, not only agents through scripts.
+recheck_by: 2027-12-08
+basis:
+  - said: In ML projects the research and the items will likely be done by people as well, not only by agents.
+    said_on: 2026-12-08

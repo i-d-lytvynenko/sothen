@@ -1,0 +1,3 @@
+title: Two modes need mode-aware checks
+statement: With one question type, fields such as prior and outcome are allowed in explain mode only, so checks have to look at the mode, and the viewer needs a page layout for each mode.
+basis: []

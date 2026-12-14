@@ -1,0 +1,3 @@
+title: An ID scheme per ledger means two schemes
+statement: Letting each ledger choose its ID scheme means two schemes to build, test and document.
+basis: []

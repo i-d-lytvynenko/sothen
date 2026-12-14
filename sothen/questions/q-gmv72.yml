@@ -1,0 +1,66 @@
+title: How ledgers in different projects differ
+question: How should a ledger set the few rules that differ between projects?
+mode: choose
+state: decided
+scope: Whether to keep profiles is q-btvai.
+options:
+  - id: toml
+    text: >-
+      Settings in sothen.toml, read as data: basis gating, the channel vocabulary, recheck
+      defaults, extra required fields, and ignore entries that silence one issue on one item.
+  - id: hooks
+    text: Python hooks in each ledger that check runs.
+  - id: none
+    text: No settings; every ledger follows the same rules.
+criteria:
+  - id: differs
+    kind: must
+    text: Each ledger can set the rules that differ between projects.
+  - id: no-ledger-code
+    kind: consider
+    text: check runs no code from the ledger.
+  - id: one-tool
+    kind: consider
+    text: No copies of tool logic in projects.
+  - id: flexible
+    kind: consider
+    text: A new kind of rule needs no change to the tool.
+evidence:
+  - claim: "clm-8pw9n"
+    effect: supports
+    option: toml
+    criterion: differs
+  - claim: "clm-8pw9n"
+    effect: supports
+    option: toml
+    criterion: no-ledger-code
+  - claim: "clm-w9ghi"
+    effect: against
+    option: hooks
+    criterion: no-ledger-code
+  - claim: "clm-w9ghi"
+    effect: against
+    option: hooks
+    criterion: one-tool
+  - claim: "clm-5gvba"
+    effect: against
+    option: toml
+    criterion: flexible
+  - claim: clm-5gvba
+    effect: supports
+    option: hooks
+    criterion: flexible
+    note: a hook can add any rule
+  - claim: clm-jqg2g
+    effect: supports
+    option: null
+    criterion: differs
+  - claim: clm-jqg2g
+    effect: against
+    option: none
+    criterion: differs
+chosen: toml
+decided_on: 2026-12-08
+notes: Issue codes are a stable interface, since ignore entries name them.
+probability: 85%
+revisit: 2027-06-08

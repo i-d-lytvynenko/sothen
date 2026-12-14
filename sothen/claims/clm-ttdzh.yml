@@ -1,0 +1,3 @@
+title: Doorstop links only items to items
+statement: Doorstop links only items to items, so a dependency on anything else, such as a recheck date, has to live outside its model.
+basis: []

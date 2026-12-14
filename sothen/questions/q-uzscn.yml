@@ -1,0 +1,77 @@
+title: How sothen notices that a cited item changed
+question: How should sothen notice that an item no longer holds because what it cites changed or its time ran out, and how far should flags reach?
+mode: choose
+state: decided
+scope: What the tool reads outside the ledger is q-p29nz.
+options:
+  - id: meaning
+    text: >-
+      Each item yields dependencies of a few kinds, a recheck date and cited items, each with
+      one evaluator. A citation stores a fingerprint of the cited item's meaning fields when it
+      is cleared. check flags only direct citers; deeper ones are shown in show and the viewer.
+  - id: raw
+    text: As above, but the stored stamp is taken over the raw text of each field.
+  - id: git
+    text: Find changes from git history, with no stored stamps.
+  - id: transitive
+    text: As the first option, but a change flags every item downstream, not only direct citers.
+criteria:
+  - id: no-git
+    kind: must
+    text: Works in a folder without git.
+  - id: reformat
+    kind: consider
+    text: Reformatting an item without changing what it says flags nothing.
+  - id: few-clears
+    kind: consider
+    text: One edit asks for few clears.
+  - id: no-list
+    kind: consider
+    text: No list of fields to keep right.
+evidence:
+  - claim: "clm-2s67q"
+    effect: against
+    option: git
+    criterion: no-git
+  - claim: "clm-exc9s"
+    effect: supports
+    option: [meaning, transitive]
+    criterion: no-git
+    note: the fingerprint needs only the item files
+  - claim: clm-imfhj
+    effect: supports
+    option: null
+    criterion: reformat
+  - claim: "clm-6tuzt"
+    effect: against
+    option: raw
+    criterion: reformat
+  - claim: "clm-exc9s"
+    effect: supports
+    option: [meaning, transitive]
+    criterion: reformat
+  - claim: "clm-hb3mq"
+    effect: against
+    option: transitive
+    criterion: few-clears
+  - claim: clm-ewykh
+    effect: supports
+    option: meaning
+    criterion: few-clears
+    note: only direct citers are flagged
+  - claim: "clm-dea4z"
+    effect: against
+    option: [meaning, transitive]
+    criterion: no-list
+  - claim: clm-dea4z
+    effect: supports
+    option: [raw, git]
+    criterion: no-list
+    note: every field counts
+chosen: meaning
+decided_on: 2026-12-08
+notes: >-
+  A citation that was never cleared warns as unpinned and does not fail, since new citations
+  start that way.
+probability: 85%
+revisit: 2027-06-08

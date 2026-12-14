@@ -1,0 +1,3 @@
+title: Doorstop's own fields carry YAML traps
+statement: Doorstop item files carry fields only Doorstop uses, such as level, normative and derived, and a level such as 1.10 left unquoted is read by YAML as the number 1.1.
+basis: []

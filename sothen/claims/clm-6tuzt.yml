@@ -1,0 +1,3 @@
+title: Stamps over raw text change with formatting
+statement: A stamp over a field's raw text changes when someone wraps a long statement over two lines or swaps single quotes for double, though the statement says the same.
+basis: []

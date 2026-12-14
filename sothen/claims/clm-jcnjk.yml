@@ -1,0 +1,3 @@
+title: A registry built from URLs hides where data lives
+statement: If sothen built a source registry from inline URLs, a reader fixing a publisher's name would not know whether to edit each claim or the registry, and a local copy of the page would still need a file of its own.
+basis: []

@@ -1,0 +1,68 @@
+title: Where a claim's source is written
+question: Should a claim's source be written inside the claim, as a separate source item, or either?
+mode: choose
+state: decided
+options:
+  - id: either
+    text: >-
+      A basis entry is either inline (url, publisher, source_type, quote, accessed and so on)
+      or source plus quote and locator, pointing at a source item. Both load into the same
+      model. The quote and locator stay on the claim, since each claim quotes its own passage.
+  - id: inline-only
+    text: Every source is written inside the claim that cites it.
+  - id: items-only
+    text: Every source is a source item, and claims point at it.
+  - id: auto-registry
+    text: Sources are written inline, and the tool builds a registry of them on its own.
+criteria:
+  - id: cheap-web
+    kind: must
+    text: A claim from web research costs one entry, with no step to register the page.
+  - id: shared
+    kind: consider
+    text: A source cited by many claims keeps its details, such as a local copy and checksum, in one place.
+  - id: one-form
+    kind: consider
+    text: One input form to validate and document.
+  - id: plain
+    kind: consider
+    text: It is plain where each detail of a source is edited.
+evidence:
+  - claim: "clm-uy6hg"
+    effect: against
+    option: either
+    criterion: one-form
+  - claim: "clm-jcnjk"
+    effect: against
+    option: auto-registry
+    criterion: plain
+  - claim: clm-uy6hg
+    effect: supports
+    option: [inline-only, items-only]
+    criterion: one-form
+  - claim: clm-29zaz
+    effect: against
+    option: items-only
+    criterion: cheap-web
+  - claim: clm-29zaz
+    effect: supports
+    option: [either, inline-only, auto-registry]
+    criterion: cheap-web
+    note: a page cited once needs no file
+  - claim: clm-j578e
+    effect: against
+    option: inline-only
+    criterion: shared
+  - claim: clm-j578e
+    effect: supports
+    option: [either, items-only]
+    criterion: shared
+  - claim: clm-fix8z
+    effect: supports
+    option: [either, inline-only]
+    criterion: cheap-web
+chosen: either
+decided_on: 2026-12-08
+notes: check prints repeated-url, as info, when one URL is written inline in several claims, as a hint that it could become a source item.
+probability: 85%
+revisit: 2027-06-08

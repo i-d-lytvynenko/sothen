@@ -1,0 +1,4 @@
+title: The review button needs a token and a matching origin
+statement: sothen view binds 127.0.0.1, and its review endpoint needs a token made at server start and embedded in the page, and an Origin header that matches the server.
+basis:
+  - code: src/sothen/view.py

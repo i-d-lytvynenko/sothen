@@ -1,0 +1,4 @@
+title: Stamps in the item file mean re-saving it
+statement: If tool stamps lived inside item files, the tool would re-save files that people or agents wrote, which needs round-trip YAML editing and touches the authored file on every clear.
+basis: []
+reasoning: Hand editors would also see fingerprints in the files they edit.

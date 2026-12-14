@@ -1,0 +1,76 @@
+title: How the viewer serves pages and takes reviews
+question: How should the viewer build its pages, and how should a reader mark an item reviewed?
+mode: choose
+state: decided
+options:
+  - id: on-request
+    text: >-
+      sothen view keeps a parsed snapshot, reloaded when any file changes, renders each page on
+      request, and reloads open pages when the snapshot changes. Its port is derived from the
+      ledger path, or the next free one. A review button posts to the server, which checks a
+      token made at start and the request's origin, and binds 127.0.0.1 only.
+  - id: build-swap
+    text: Build all pages to a folder on each change, and swap a link to the new folder when done.
+  - id: static
+    text: Write static HTML files when asked, opened from disk.
+  - id: one-server
+    text: One server for the ledgers of every project.
+criteria:
+  - id: review-in-page
+    kind: must
+    text: A reader can mark an item reviewed from the page.
+  - id: safe-review
+    kind: must
+    text: Only the page this server rendered can write a review.
+  - id: no-build
+    kind: consider
+    text: No build folders or half-written page sets.
+  - id: no-clash
+    kind: consider
+    text: Viewers of several projects run at once with no setup.
+  - id: fast
+    kind: consider
+    text: Pages load fast.
+evidence:
+  - claim: "clm-byvpt"
+    effect: against
+    option: static
+    criterion: review-in-page
+  - claim: "clm-yqm3h"
+    effect: supports
+    option: on-request
+    criterion: review-in-page
+  - claim: "clm-4kiex"
+    effect: supports
+    option: null
+    criterion: safe-review
+  - claim: "clm-jynpp"
+    effect: supports
+    option: on-request
+    criterion: safe-review
+  - claim: "clm-kazi7"
+    effect: against
+    option: build-swap
+    criterion: no-build
+  - claim: "clm-vew3z"
+    effect: against
+    option: one-server
+    criterion: no-clash
+  - claim: "clm-pygw8"
+    effect: against
+    option: on-request
+    criterion: fast
+  - claim: clm-pygw8
+    effect: supports
+    option: [build-swap, static]
+    criterion: fast
+    note: pages are written once and served as files
+  - claim: clm-fssmk
+    effect: supports
+    option: null
+    criterion: no-clash
+chosen: on-request
+decided_on: 2026-12-08
+notes: A port derived from the ledger path keeps bookmarks working. A failed parse shows the error on the page while the last good snapshot stays served.
+probability: 85%
+revisit: 2027-06-08

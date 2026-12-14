@@ -1,0 +1,4 @@
+title: Sequential IDs are easier to read
+statement: CLM-041 is easy to remember and shows it was made after CLM-040, while a random ID of 5 letters and digits shows neither.
+basis: []
+reasoning: Titles are shown next to IDs everywhere, which makes up for part of this.

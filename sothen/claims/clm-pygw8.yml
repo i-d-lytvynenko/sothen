@@ -1,0 +1,4 @@
+title: Rendering on request costs time on each load
+statement: Rendering a page on each request adds the render time to every page load, while a page built in advance is only read from disk.
+basis: []
+reasoning: sothen keeps a parsed snapshot and reloads it only when a file changes, so the cost is rendering alone.

@@ -1,0 +1,81 @@
+title: Build on Doorstop or write an own storage layer
+question: Should sothen build on Doorstop, an existing requirements tool, or write its own layer for loading items, IDs, links and review stamps?
+mode: choose
+state: decided
+scope: >-
+  Covers the layer that loads and saves items, allocates IDs and tracks links and reviews. The
+  file format is q-e863z.
+options:
+  - id: adapter
+    text: >-
+      Keep Doorstop as a library behind an adapter, so the rules and the viewer see only sothen's
+      own types. Doorstop's file handling and its workarounds stay.
+  - id: own-same-files
+    text: >-
+      Write an own layer that reads and writes Doorstop's file format, so existing Doorstop
+      ledgers keep working with no migration.
+  - id: own-layer
+    text: >-
+      Write an own layer with a new file format, and convert existing Doorstop ledgers once by
+      script.
+  - id: fork
+    text: Fork Doorstop and patch the parts that cause trouble.
+criteria:
+  - id: typed
+    kind: must
+    text: The code is clean under basedpyright with nothing suppressed.
+  - id: untouched
+    kind: consider
+    text: The tool does not re-save files that people or agents wrote.
+  - id: room
+    kind: consider
+    text: Room for typed sources, dependencies on more than items, and settings per project.
+  - id: little-code
+    kind: consider
+    text: Little code to write and maintain.
+evidence:
+  - claim: "clm-m5t3y"
+    effect: against
+    option: [adapter, fork]
+    criterion: typed
+    note: every call into Doorstop is untyped, unless the fork adds types to all of it
+  - claim: "clm-a5rcd"
+    effect: supports
+    option: [own-same-files, own-layer]
+    criterion: typed
+  - claim: "clm-y5tbw"
+    effect: against
+    option: [adapter, fork]
+    criterion: untouched
+    note: a fork can patch this, at the cost of diverging from upstream
+  - claim: "clm-ttdzh"
+    effect: against
+    option: adapter
+    criterion: room
+  - claim: "clm-up62p"
+    effect: against
+    option: own-same-files
+    criterion: room
+    note: the format keeps Doorstop's fields and their traps
+  - claim: "clm-p725g"
+    effect: against
+    option: [own-same-files, own-layer]
+    criterion: little-code
+  - claim: "clm-3kps3"
+    effect: against
+    option: fork
+    criterion: little-code
+  - claim: "clm-xhc4d"
+    effect: supports
+    option: own-layer
+    criterion: little-code
+    note: measured on the layer as built
+chosen: own-layer
+decided_on: 2026-12-08
+notes: >-
+  Abandon the own layer if load and save, IDs, links with fingerprints and review stamps need
+  more than about 800 lines, or if a Doorstop feature turns out to be needed. Validation rules,
+  settings, analysis and the viewer are not counted. Doorstop's file references with checksums do
+  not change this: the hash is taken only on review, so an edited file goes unnoticed.
+probability: 75%
+revisit: 2027-03-08

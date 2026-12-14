@@ -1,0 +1,9 @@
+title: TOML needs more marks than YAML for notes and evidence
+statement: >-
+  To wrap a long note over several lines, TOML needs a backslash at the end of each line inside a
+  triple-quoted string, where YAML needs only >- before the text. Each evidence entry on a
+  question also needs its own [[evidence]] header line, and every text value needs quotes.
+recheck_by: 2027-12-14
+basis:
+  - test: Parsed a note wrapped with a backslash at each line end inside triple quotes and two [[evidence]] entries with tomllib; the note came out as one line and the entries as a list.
+    done_on: 2026-12-14

@@ -1,0 +1,89 @@
+title: The file format for ledger items
+question: In what file format should ledger items be stored?
+mode: choose
+state: decided
+options:
+  - id: yaml
+    text: >-
+      One YAML file per item. Prose goes in optional block fields such as reasoning, and every
+      field is read with strict types, so a text field holding a number or a yes/no is an error
+      with a hint to quote it. Templates from sothen new quote their text fields.
+  - id: markdown
+    text: One markdown file per item, with fields in YAML front matter and prose in the body.
+  - id: toml
+    text: One TOML file per item.
+  - id: sqlite
+    text: One SQLite database for the whole ledger.
+criteria:
+  - id: git
+    kind: must
+    text: Items diff and merge in git, and can be edited by hand.
+  - id: short
+    kind: consider
+    text: The format nudges writers toward short items.
+  - id: safe-values
+    kind: consider
+    text: A value is never changed or cut short without an error.
+  - id: scripts
+    kind: consider
+    text: Agents and scripts already write it reliably.
+  - id: by-hand
+    kind: consider
+    text: People can write it by hand without learning traps.
+evidence:
+  - claim: "clm-xiag3"
+    effect: supports
+    option: [yaml, markdown, toml]
+    criterion: git
+  - claim: "clm-rnhge"
+    effect: against
+    option: sqlite
+    criterion: git
+  - claim: "clm-5rna5"
+    effect: supports
+    option: yaml
+    criterion: short
+  - claim: "clm-5rna5"
+    effect: against
+    option: markdown
+    criterion: short
+  - claim: "clm-bedya"
+    effect: against
+    option: [yaml, markdown]
+    criterion: safe-values
+    note: front matter is YAML too
+  - claim: "clm-bsu99"
+    effect: supports
+    option: yaml
+    criterion: safe-values
+    note: the hash sign case stays silent
+  - claim: "clm-vuw96"
+    effect: supports
+    option: null
+    criterion: by-hand
+  - claim: "clm-s7zpg"
+    effect: supports
+    option: markdown
+    criterion: by-hand
+  - claim: "clm-bedya"
+    effect: against
+    option: yaml
+    criterion: by-hand
+  - claim: "clm-ymv37"
+    effect: against
+    option: toml
+    criterion: by-hand
+  - claim: clm-x9uab
+    effect: supports
+    option: yaml
+    criterion: safe-values
+    note: files written by scripts
+  - claim: clm-x9uab
+    effect: supports
+    option: yaml
+    criterion: scripts
+chosen: yaml
+decided_on: 2026-12-08
+notes: One file per item also keeps merges local.
+probability: 85%
+revisit: 2027-06-08

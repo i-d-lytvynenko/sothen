@@ -1,0 +1,3 @@
+title: Doorstop writes its stamps into item files
+statement: Doorstop writes link stamps and review stamps into the same YAML files people write, and saves the whole file again when it updates them, so clearing a link can change the file's formatting.
+basis: []

@@ -1,0 +1,6 @@
+title: YAML written by a library is quoted safely
+statement: PyYAML's safe_dump quotes text that YAML would misread, such as no, 1.90, a colon followed by a space or a hash sign, so files written by a script avoid the traps of unquoted values.
+recheck_by: 2027-12-14
+basis:
+  - test: Dumped the strings no, 1.90, x and y joined by a colon, fee and 2 joined by a hash sign, and a date with yaml.safe_dump; each came out quoted.
+    done_on: 2026-12-14

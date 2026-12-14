@@ -1,0 +1,3 @@
+title: Flags on every downstream item multiply clears
+statement: If a change flagged every item downstream, editing one claim that 3 claims cite, each cited by 4 questions, would ask for 15 clears where flagging direct citers asks for 3.
+basis: []

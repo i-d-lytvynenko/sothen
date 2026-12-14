@@ -1,0 +1,66 @@
+title: How decisions, hypotheses and findings are stored
+question: What item types should hold choices among options, rival hypotheses and findings?
+mode: choose
+state: decided
+options:
+  - id: one-type
+    text: >-
+      One question type with a mode. choose weighs options against criteria. explain weighs
+      rival hypotheses, each with a prior, what would move it and an outcome. Both modes use the
+      same evidence entries. A finding is an ordinary claim whose basis is other claims.
+  - id: three-types
+    text: Separate decision, hypothesis and finding types.
+  - id: lone-hypotheses
+    text: Choices as questions, and each hypothesis as a claim with a prior.
+criteria:
+  - id: covers
+    kind: must
+    text: Holds choices, rival hypotheses with priors, and findings.
+  - id: one-model
+    kind: consider
+    text: One evidence model, one rule for ruling options out, one set of checks.
+  - id: simple-checks
+    kind: consider
+    text: Few fields whose rules depend on context.
+evidence:
+  - claim: "clm-rm2nm"
+    effect: against
+    option: lone-hypotheses
+    criterion: covers
+  - claim: "clm-xndkn"
+    effect: supports
+    option: one-type
+    criterion: one-model
+  - claim: "clm-xndkn"
+    effect: against
+    option: three-types
+    criterion: one-model
+    note: two of the three schemas would share evidence and gating
+  - claim: "clm-gj3u5"
+    effect: against
+    option: three-types
+    criterion: one-model
+    note: a finding type repeats what a claim does
+  - claim: "clm-eqseb"
+    effect: against
+    option: one-type
+    criterion: simple-checks
+  - claim: clm-eqseb
+    effect: supports
+    option: three-types
+    criterion: simple-checks
+    note: each type has fixed fields
+  - claim: clm-m7ca8
+    effect: supports
+    option: null
+    criterion: covers
+  - claim: clm-sixjm
+    effect: supports
+    option: one-type
+    criterion: covers
+    note: one type holds both kinds
+chosen: one-type
+decided_on: 2026-12-08
+notes: A hypothesis is never an item of its own; it lives in its question. Findings can be cited like any claim.
+probability: 85%
+revisit: 2027-06-08

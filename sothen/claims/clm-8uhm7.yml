@@ -1,0 +1,3 @@
+title: Renumbering rewrites references
+statement: If two branches each add CLM-041 and a renumber step turns one into CLM-042, every claim and question citing it has to be rewritten to say CLM-042.
+basis: []

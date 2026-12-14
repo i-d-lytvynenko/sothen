@@ -1,0 +1,3 @@
+title: A dataset is cited by many claims
+statement: A dataset or a script is often cited by many claims, such as every finding scored on one test set, and its local copy and sha256 are the same for each of them.
+basis: []

@@ -1,0 +1,4 @@
+title: YAML discourages long text
+statement: In YAML a paragraph of prose needs a block scalar such as reasoning with indented lines, which makes long text awkward and keeps claims short, while a markdown body takes pages of prose with no effort.
+basis: []
+reasoning: Claims are meant to be one sentence, and longer prose has its own optional fields.

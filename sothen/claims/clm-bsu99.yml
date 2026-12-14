@@ -1,0 +1,5 @@
+title: Strict types turn silent conversions into errors
+statement: sothen rejects a number, date or boolean in a text field with a hint to quote it, so YAML's silent conversions become errors; a value cut short by a comment still passes.
+basis:
+  - code: src/sothen/model.py
+    note: the module docstring and the strict string and date types

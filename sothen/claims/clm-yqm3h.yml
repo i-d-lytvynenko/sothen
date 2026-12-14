@@ -1,0 +1,5 @@
+title: sothen view takes the review click
+statement: sothen view serves pages from a process that receives the review click and writes the review stamp.
+basis:
+  - code: src/sothen/view.py
+    note: the POST /review handler

@@ -1,0 +1,6 @@
+title: A ledger must work without git
+statement: A ledger must work in a folder that is not a git repository; features that need git may work only when it is there.
+recheck_by: 2027-12-08
+basis:
+  - said: Git is optional for a ledger. Features that need it only have to work when it is there.
+    said_on: 2026-12-08

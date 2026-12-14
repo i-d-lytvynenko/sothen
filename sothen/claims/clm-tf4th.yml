@@ -1,0 +1,3 @@
+title: Sequential IDs collide on branches
+statement: Sequential IDs such as CLM-041 collide when two people add items on separate branches, since both take the next number.
+basis: []

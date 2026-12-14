@@ -1,0 +1,3 @@
+title: Hooks per ledger run ledger code
+statement: If each ledger had a Python hook file, check would run that file's code, and a project that edits its hook to change a rule ends up with its own copy of tool logic.
+basis: []

@@ -1,0 +1,3 @@
+title: Built pages need a build folder and a swap
+statement: If pages were built to disk on each change, a reader loading a page during a build could get a mix of old and new pages, unless each build goes to a new folder and a link is swapped at the end.
+basis: []

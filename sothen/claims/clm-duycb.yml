@@ -1,0 +1,3 @@
+title: Stamps in one lock file conflict on merge
+statement: If one lock file held the stamps of every item, sorted by ID, two branches that clear two items whose lines sit next to each other would get a merge conflict.
+basis: []

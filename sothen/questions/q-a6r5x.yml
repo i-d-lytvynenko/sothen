@@ -1,0 +1,70 @@
+title: Where tool-written state lives
+question: Where should the fingerprints and review stamps that sothen writes be stored?
+mode: choose
+state: decided
+options:
+  - id: sidecar
+    text: >-
+      In state/ID.yml, one file per item, written only by clear and review. After sothen new
+      creates a file, the tool never writes an authored file, and check writes nothing.
+  - id: in-item
+    text: Inside each item file, next to the fields people write, as Doorstop does.
+  - id: lock-file
+    text: In one lock file for the whole ledger.
+criteria:
+  - id: untouched
+    kind: must
+    text: The tool never re-saves a file a person or agent wrote.
+  - id: merges
+    kind: consider
+    text: Clearing or reviewing different items on two branches does not conflict.
+  - id: clean-files
+    kind: consider
+    text: People editing items by hand never see fingerprints.
+  - id: few-files
+    kind: consider
+    text: Few files to keep in step.
+evidence:
+  - claim: "clm-y5tbw"
+    effect: supports
+    option: null
+    criterion: untouched
+    note: re-saving forced an order between commands
+  - claim: "clm-pxbn8"
+    effect: against
+    option: in-item
+    criterion: untouched
+  - claim: "clm-v4jsg"
+    effect: supports
+    option: sidecar
+    criterion: untouched
+    note: review wrote only the state file
+  - claim: "clm-v4jsg"
+    effect: supports
+    option: sidecar
+    criterion: merges
+  - claim: "clm-duycb"
+    effect: against
+    option: lock-file
+    criterion: merges
+  - claim: "clm-vuw96"
+    effect: supports
+    option: null
+    criterion: clean-files
+  - claim: "clm-pxbn8"
+    effect: against
+    option: in-item
+    criterion: clean-files
+  - claim: "clm-f9div"
+    effect: against
+    option: sidecar
+    criterion: few-files
+  - claim: clm-f9div
+    effect: supports
+    option: [in-item, lock-file]
+    criterion: few-files
+chosen: sidecar
+decided_on: 2026-12-08
+notes: state/ is committed with the ledger like any other folder.
+probability: 85%
+revisit: 2027-06-08

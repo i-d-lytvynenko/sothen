@@ -1,0 +1,3 @@
+title: Two viewers cannot share a port
+statement: Two servers cannot listen on one port, so if every ledger's viewer used one fixed port, viewers of two projects could not run at once.
+basis: []

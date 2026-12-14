@@ -1,0 +1,5 @@
+title: Fingerprints read meaning fields only
+statement: A sothen fingerprint is sha256 over canonical JSON of an item's meaning fields, computed from the item files alone, so formatting, key order and fields such as title do not change it.
+basis:
+  - code: src/sothen/fingerprint.py
+    note: MEANING_FIELDS and fingerprint()

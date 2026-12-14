@@ -1,0 +1,5 @@
+title: Both question modes take the same evidence
+statement: A sothen question has the mode choose or explain, and both modes take the same evidence entries of claim, option, criterion and effect.
+basis:
+  - code: src/sothen/model.py
+    note: Question and EvidenceEntry

@@ -1,0 +1,3 @@
+title: YAML misreads some unquoted values
+statement: "YAML reads some unquoted values in surprising ways: text with a colon and a space fails to parse, no becomes false, 1.90 becomes 1.9, and a space followed by a hash sign starts a comment that drops the rest of the value."
+basis: []

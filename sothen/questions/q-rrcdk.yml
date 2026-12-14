@@ -1,0 +1,68 @@
+title: How the strength of a claim is shown
+question: How should sothen record how strong a claim's backing is?
+mode: choose
+state: decided
+options:
+  - id: derived
+    text: >-
+      A basis category derived from the claim's basis entries, such as official, observed,
+      personal, secondary, inferred or asserted. sothen.toml lists which may rule out an option
+      and which count as weak.
+  - id: status-only
+    text: No strength at all; a claim is active, superseded or refuted.
+  - id: probability
+    text: A stated probability on each claim.
+  - id: admiralty
+    text: Admiralty grades, a source reliability from A to F and a credibility from 1 to 6.
+criteria:
+  - id: gates
+    kind: must
+    text: Only strong evidence can rule out an option.
+  - id: no-upkeep
+    kind: consider
+    text: Nobody types or keeps up a strength value.
+  - id: has-reader
+    kind: consider
+    text: Every part of it is read by some check or page.
+  - id: honest
+    kind: consider
+    text: Strength reflects whether the source really says what the claim does.
+evidence:
+  - claim: "clm-48j7k"
+    effect: against
+    option: status-only
+    criterion: gates
+  - claim: "clm-6sd7r"
+    effect: supports
+    option: derived
+    criterion: gates
+  - claim: "clm-6sd7r"
+    effect: supports
+    option: derived
+    criterion: no-upkeep
+  - claim: "clm-hhvwt"
+    effect: against
+    option: [probability, admiralty]
+    criterion: no-upkeep
+  - claim: "clm-ddiwr"
+    effect: against
+    option: probability
+    criterion: has-reader
+  - claim: "clm-eyq7j"
+    effect: against
+    option: admiralty
+    criterion: has-reader
+    note: finer than any use needs
+  - claim: "clm-eyq7j"
+    effect: supports
+    option: derived
+    criterion: has-reader
+  - claim: "clm-9vhzz"
+    effect: against
+    option: derived
+    criterion: honest
+chosen: derived
+decided_on: 2026-12-08
+notes: By default only official and observed claims may rule out an option.
+probability: 80%
+revisit: 2027-06-08

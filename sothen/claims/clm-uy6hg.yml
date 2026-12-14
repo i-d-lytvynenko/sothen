@@ -1,0 +1,3 @@
+title: Two source forms cost more to validate
+statement: Accepting a source both inline and as an item means check, the help text and the tests each cover two forms, an inline url entry and a source entry with its quote.
+basis: []

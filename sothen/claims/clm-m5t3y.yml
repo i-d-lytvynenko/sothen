@@ -1,0 +1,6 @@
+title: Doorstop has no type information
+statement: Doorstop 3.2 on PyPI ships no py.typed marker and no .pyi stubs, and no types-doorstop package exists, so basedpyright sees every call into Doorstop as untyped.
+recheck_by: 2027-12-14
+basis:
+  - test: Listed the files of the doorstop-3.2 wheel from PyPI, and asked PyPI for a types-doorstop package, which does not exist.
+    done_on: 2026-12-14
