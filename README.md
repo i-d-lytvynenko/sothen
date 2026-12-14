@@ -3,18 +3,29 @@
 [![CI](https://github.com/i-d-lytvynenko/sothen/actions/workflows/ci.yml/badge.svg)](https://github.com/i-d-lytvynenko/sothen/actions/workflows/ci.yml)
 
 sothen (SOOTH-en, from Middle English: to confirm the truth of) keeps a ledger of sources, claims and questions as YAML files in a project's `sothen/`
-directory. `sothen check` flags claims that went stale and citations whose target changed;
-`sothen view` serves live pages with a review button.
+directory. `sothen check` flags claims past their recheck date and citations to items edited
+since they were last cleared; `sothen view` serves live pages with a review button.
 
 ## Why
 
-Research notes go stale. Prices change, rules get revised, and a claim a decision rests on gets
-replaced. sothen keeps each claim with its source and quote, and links questions to the
-claims they rest on. When a claim expires or its text changes, `sothen check` flags everything
-that cites it, so you know which decisions to look at again.
+sothen is for decisions you need to check: yourself before you accept them, or later when
+the facts under them change.
 
-It suits research done with agents: an agent writes claims as YAML files in bulk, and a person
-reviews them in the viewer.
+It was built for two cases:
+
+- Auditing research done by an agent. An agent can research a question such as which broker
+  to use and come back with a confident answer. Before you act on it, you want each claim with
+  the quote it came from, which options each claim supports or rules out, and which claims you
+  have read yourself. The agent writes claims and questions as YAML files; you sign off on them
+  one by one in the viewer, and `sothen show` lays out the evidence as options by criteria.
+- Keeping design decisions current. Why a model uses a given split or loss is usually written
+  once, in a doc nobody updates. Here each decision is a question whose options and criteria
+  cite claims, and a claim can point at the code it describes. When a claim is edited or passes
+  its `recheck_by` date, `sothen check` flags every decision that cites it, in pre-commit or CI.
+  This repo's own design is kept this way, in [sothen/questions/](sothen/questions/).
+
+Notes and ADRs record a decision but not what it rests on, so nothing tells you when one needs
+another look.
 
 ## Status
 
