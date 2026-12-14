@@ -15,6 +15,8 @@
 <p>
 {% if page.reviewed(id) %}<span class="reviewed">✓ {{ page.reviewed(id) }}</span>
 {% else %}<span class="muted">not reviewed</span> <button onclick="markReviewed('{{ id }}')">mark reviewed</button>{% endif %}
+{% set next = page.next_to_review(id) %}
+{% if next %}<br><span class="muted">next not reviewed ({{ page.review_queue()|reject('equalto', id)|list|length }} left):</span> {{ ref(page, next) }}{% endif %}
 </p>
 {%- endmacro %}
 

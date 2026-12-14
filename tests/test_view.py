@@ -124,6 +124,44 @@ def test_review_button_records_the_git_user(server: tuple[int, str, LedgerDir]) 
     assert f"by {REVIEWER}" in request(port, "GET", "/item/clm-aaaaa")[1]
 
 
+def section(page: str, heading: str) -> str:
+    return page.split(heading)[1].split("<h2>")[0]
+
+
+def test_index_lists_unreviewed_items_with_their_text(server: tuple[int, str, LedgerDir]) -> None:
+    port, token, _ = server
+    headers = {"Origin": f"http://127.0.0.1:{port}", "X-Ledger-Token": token}
+    request(port, "POST", "/review/q-qqqqq", headers)
+
+    _, index = request(port, "GET", "/")
+
+    unreviewed = section(index, "<h2>Not reviewed (1)</h2>")
+    assert "/item/clm-aaaaa" in unreviewed and "Fee is &lt;script&gt;" in unreviewed
+    assert "/item/q-qqqqq" not in unreviewed
+
+
+def test_item_page_links_the_next_unreviewed_item(server: tuple[int, str, LedgerDir]) -> None:
+    port, token, ledger = server
+    ledger.write("clm-bbbbb", inferred_claim("clm-aaaaa", conclusion=True))
+    headers = {"Origin": f"http://127.0.0.1:{port}", "X-Ledger-Token": token}
+
+    _, first = request(port, "GET", "/item/q-qqqqq")
+    request(port, "POST", "/review/clm-aaaaa", headers)
+    _, after_review = request(port, "GET", "/item/clm-aaaaa")
+    request(port, "POST", "/review/clm-bbbbb", headers)
+    request(port, "POST", "/review/q-qqqqq", headers)
+    _, done = request(port, "GET", "/item/q-qqqqq")
+
+    assert re.search(
+        r"next not reviewed \(2 left\):</span> <a class=\"id\" href=\"/item/clm-aaaaa\"", first
+    )
+    assert re.search(
+        r"next not reviewed \(2 left\):</span> <a class=\"id\" href=\"/item/clm-bbbbb\"",
+        after_review,
+    )
+    assert "next not reviewed" not in done
+
+
 def test_foreign_host_header_is_refused(server: tuple[int, str, LedgerDir]) -> None:
     port, _, _ = server
 

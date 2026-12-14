@@ -96,6 +96,9 @@ def _git_committers(root: Path) -> dict[str, str]:
     return committers
 
 
+_REVIEW_ORDER = (ItemType.QUESTION, ItemType.CLAIM, ItemType.SOURCE)
+
+
 @dataclass
 class Page:
     """What templates call to describe any item."""
@@ -148,6 +151,38 @@ class Page:
         # Stamps written before `by` existed fall back to the last committer of the state file.
         who = state.reviewed.by or self.committers.get(item_id)
         return f"reviewed {state.reviewed.date}" + (f" by {who}" if who else "")
+
+    def review_queue(self) -> list[str]:
+        """Items no one has reviewed as they are now, in the index's order: questions, claims,
+        sources."""
+        return [
+            item_id
+            for item_type in _REVIEW_ORDER
+            for item_id, item in sorted(self.snapshot.items.items())
+            if item.type is item_type and not self.assessment.is_reviewed(item_id)
+        ]
+
+    def next_to_review(self, item_id: str) -> str | None:
+        """The first unreviewed item after this one in the queue's order, wrapping around, so
+        that marking an item reviewed and following the link walks the whole queue."""
+        queue = [i for i in self.review_queue() if i != item_id]
+        if not queue:
+            return None
+
+        def key(i: str) -> tuple[int, str]:
+            return _REVIEW_ORDER.index(self.snapshot.items[i].type), i
+
+        return next((i for i in queue if key(i) > key(item_id)), queue[0])
+
+    def text(self, item_id: str) -> str:
+        """The sentence a reader judges the item by: a claim's statement or a question."""
+        match self.snapshot.items[item_id].data:
+            case Claim() as claim:
+                return claim.statement
+            case Question() as question:
+                return question.question
+            case Source():
+                return ""
 
     def issues(self, item_id: str) -> list[tuple[str, str, str]]:
         return [

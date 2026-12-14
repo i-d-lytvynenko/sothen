@@ -15,6 +15,14 @@
 </table>
 {% else %}<p class="muted">none yet</p>{% endif %}
 
+{% set queue = page.review_queue() %}
+{% if queue %}
+<h2>Not reviewed ({{ queue|length }})</h2>
+<table>
+{% for id in queue %}<tr><td>{{ ref(page, id) }}{% if page.text(id) %}<br><span class="muted">{{ page.text(id) }}</span>{% endif %}</td></tr>{% endfor %}
+</table>
+{% endif %}
+
 <h2>Verify next</h2>
 {% if verify %}
 <table><tr><th>Claim</th><th>Why</th><th>Dependents</th></tr>
@@ -43,8 +51,8 @@
 {% if problems|length > 300 %}<p class="muted">{{ problems|length - 300 }} more; run <code>sothen check</code></p>{% endif %}
 {% else %}<p class="muted">none</p>{% endif %}
 
-<details><summary>All claims ({{ claims|length }})</summary>
+<details id="all-claims"><summary>All claims ({{ claims|length }})</summary>
 <ul>{% for id in claims %}<li>{{ ref(page, id) }}</li>{% endfor %}</ul></details>
-<details><summary>All sources ({{ sources|length }})</summary>
+<details id="all-sources"><summary>All sources ({{ sources|length }})</summary>
 <ul>{% for id in sources %}<li>{{ ref(page, id) }}</li>{% endfor %}</ul></details>
 {% endblock %}

@@ -39,6 +39,12 @@ th.criterion .chip { margin-left: 0; }
 {% block content %}{% endblock %}
 <script>
 const version = {{ version|tojson }};
+// Pages reload on every ledger change; keep folded sections as the reader left them.
+document.querySelectorAll('details[id]').forEach(d => {
+  const key = 'open:' + location.pathname + '#' + d.id;
+  if (sessionStorage.getItem(key) !== null) d.open = sessionStorage.getItem(key) === '1';
+  d.addEventListener('toggle', () => sessionStorage.setItem(key, d.open ? '1' : '0'));
+});
 setInterval(async () => {
   try { const r = await fetch('/__version', {cache: 'no-store'}); if ((await r.text()) !== version) location.reload(); } catch (e) {}
 }, 1000);
