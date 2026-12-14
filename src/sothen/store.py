@@ -1,4 +1,4 @@
-"""File I/O. Authored item files are only ever created here, never rewritten (ADR-0003);
+"""File I/O. Authored item files are only ever created here, never rewritten (q-a6r5x);
 everything written later goes to `state/<id>.yml`."""
 
 import hashlib

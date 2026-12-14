@@ -119,7 +119,7 @@ Commands find the ledger by walking up from the working directory to a `sothen/s
 ## Files
 
 `sothen new TYPE --help` lists every field of that item type and what it holds;
-`sothen check --help` lists what `check` flags. Design decisions are in [docs/adr/](docs/adr/README.md).
+`sothen check --help` lists what `check` flags. This repo's design decisions are questions in its own ledger, in [sothen/questions/](sothen/questions/).
 
 ## Issue codes
 

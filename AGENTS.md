@@ -4,8 +4,8 @@ This document outlines the essential commands and code style guidelines for agen
 
 ## Design
 
-Read `docs/adr/README.md` before changing the design, and `sothen new TYPE --help` before
-changing what users write in a ledger.
+Read the questions in `sothen/questions/` (`sothen view` shows them) before changing the design,
+and `sothen new TYPE --help` before changing what users write in a ledger.
 
 This repo keeps its own ledger in `sothen/`; the package is in `src/sothen/`. Run
 `sothen --help` before editing the ledger.
@@ -21,8 +21,9 @@ in one of them:
   the issue codes in `src/sothen/issues.py`; tests fail on a field or code without one.
   `sothen.toml` is explained by the comments `sothen init` writes (`config_template`). The
   workflow and rules for agents are in `sothen --help` (`src/sothen/cli.py`).
-- `docs/adr/`: a decision that is costly to reverse and had real alternatives. Accepted ADRs
-  are not rewritten; a new ADR replaces an old one and marks it superseded.
+- The ledger in `sothen/`: a decision that is costly to reverse and had real alternatives goes
+  in as a question, with its options, criteria and the claims they rest on. `sothen --help` says
+  how to change one.
 
 Do not write docs that restate the code: module lists, implementation notes, plans, progress notes or summaries of a session. Link to the source file
 instead. If a fact needs a new doc file to live in, ask first.
@@ -58,7 +59,7 @@ These rules apply to docs, comments, docstrings and commit messages:
 - No capitalised words for emphasis. Write like a reasonable person.
 - Avoid rhetorical setups: no "not X, it is Y", no "the hard part is", no "the harder part was". Don't close a paragraph with a line that restates it in tidier form. State what happened.
 - Cut asides that add emphasis rather than information. If a sentence would survive deletion with no fact lost, delete it.
-- No date stamps in prose. Dates that are data (decision log rows, ADR status lines, field values) stay.
+- No date stamps in prose. Dates that are data (decision log rows, field values) stay.
 - No em or en dashes, arrows, ellipsis characters or other special symbols in prose. Use plain punctuation. Code, identifiers, markdown syntax and UI text are exempt.
 - Keep your notes concise. Don't try to record every step and its rationale.
 - Use shorter words when possible: people prefer short and simple words (around 2 syllables). Also don't be afraid to reuse phrases, as otherwise you'll end up over-engineering synonyms.

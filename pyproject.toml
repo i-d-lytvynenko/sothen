@@ -34,7 +34,7 @@ packages = ["src/sothen"]
 # A list of what to ship, because hatch reads .gitignore only and would take every other
 # untracked file in the checkout.
 [tool.hatch.build.targets.sdist]
-only-include = ["src", "tests", "docs", "README.md", "TESTS.md", "LICENSE"]
+only-include = ["src", "tests", "sothen", "README.md", "TESTS.md", "LICENSE"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

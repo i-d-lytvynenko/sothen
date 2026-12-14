@@ -1,4 +1,4 @@
-"""Derived claim basis, gating and rankings (ADR-0008)."""
+"""Derived claim basis, gating and rankings (q-rrcdk)."""
 
 from collections import Counter
 from dataclasses import dataclass

@@ -1,4 +1,4 @@
-"""Find the ledger and read `sothen.toml` (ADR-0009, ADR-0011). No ledger code runs."""
+"""Find the ledger and read `sothen.toml` (q-gmv72, q-btvai). No ledger code runs."""
 
 import calendar
 import re

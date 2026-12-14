@@ -20,12 +20,14 @@ jobs:
       - run: uv run basedpyright
       - run: uv run pytest
 
-  # Runs action.yml from this checkout on a clean ledger and on one with errors.
+  # Runs action.yml from this checkout on this repo's own ledger, on a clean new ledger and on
+  # one with errors.
   action:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
+      - uses: ./
       - run: mkdir ci-ledger && cd ci-ledger && uvx --from .. sothen init
       - uses: ./
         with:

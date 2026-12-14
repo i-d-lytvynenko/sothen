@@ -1,4 +1,4 @@
-"""Dependency engine (ADR-0007). Each kind has one evaluator."""
+"""Dependency engine (q-uzscn). Each kind has one evaluator."""
 
 from dataclasses import dataclass
 from datetime import date

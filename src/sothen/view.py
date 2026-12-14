@@ -1,4 +1,4 @@
-"""Live viewer (ADR-0010): renders on request from a cached assessment that is rebuilt when any
+"""Live viewer (q-rkmdr): renders on request from a cached assessment that is rebuilt when any
 ledger file changes. Binds 127.0.0.1; `POST /review/<id>` needs the per-server token and a
 matching Origin."""
 

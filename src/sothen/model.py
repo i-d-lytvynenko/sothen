@@ -138,7 +138,7 @@ class Model(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, use_attribute_docstrings=True)
 
 
-# ---- derived basis (ADR-0008) ----
+# ---- derived basis (q-rrcdk) ----
 
 
 class Basis(StrEnum):
@@ -587,7 +587,7 @@ class LedgerItem:
         return self.data.title
 
 
-# ---- tool state (ADR-0003) ----
+# ---- tool state (q-a6r5x) ----
 
 
 class ReviewStamp(Model):

@@ -1,4 +1,4 @@
-"""Semantic fingerprints (ADR-0007): sha256 over canonical JSON of an item's meaning fields.
+"""Semantic fingerprints (q-uzscn): sha256 over canonical JSON of an item's meaning fields.
 Key order, quoting, whitespace runs, `title` and `recheck_by` do not change it."""
 
 import hashlib
