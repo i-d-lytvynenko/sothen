@@ -114,6 +114,10 @@ def _file_shown(issue: Issue, root: Path) -> str | None:
     return None if file is None else _shown(file)
 
 
+def _count(n: int, noun: str) -> str:
+    return f"{n} {noun}" if n == 1 else f"{n} {noun}s"
+
+
 def _shown(path: Path) -> str:
     try:
         return str(path.relative_to(Path.cwd()))
@@ -232,9 +236,10 @@ def check(
         if issue.hint:
             typer.echo(f"{'':17} -> {issue.hint}")
     typer.echo(
-        f"{summary.items} items: {summary.errors} errors, {summary.warnings} warnings, "
-        f"{summary.info} info; {summary.unpinned} unpinned citations, "
-        f"{summary.unreviewed} unreviewed items"
+        f"{_count(summary.items, 'item')}: {_count(summary.errors, 'error')}, "
+        f"{_count(summary.warnings, 'warning')}, {summary.info} info; "
+        f"{_count(summary.unpinned, 'unpinned citation')}, "
+        f"{_count(summary.unreviewed, 'unreviewed item')}"
         + (f"; {summary.ignored} ignored" if summary.ignored else "")
     )
     raise typer.Exit(0 if report.ok else 1)

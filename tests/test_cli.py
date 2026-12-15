@@ -319,3 +319,12 @@ def test_check_counts_items_that_fail_to_load(project: Path) -> None:
     summary = json.loads(runner.invoke(app, ["check", "--format", "json"]).output)["summary"]
 
     assert summary["items"] == 3
+
+
+@pytest.mark.usefixtures("project")
+def test_check_summary_counts_in_singular_and_plural() -> None:
+    runner.invoke(app, ["new", "claim"])
+
+    summary = runner.invoke(app, ["check"]).output.splitlines()[-1]
+
+    assert summary.startswith("1 item: 5 errors, 0 warnings,")
