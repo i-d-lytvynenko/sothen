@@ -6,6 +6,10 @@ sothen (SOOTH-en, from Middle English: *to confirm the truth of*) records what a
 
 The ledger is YAML files in a `sothen/` folder, inside a project or on its own.
 
+![The viewer's page for a decision: Postgres was chosen over Redis to queue jobs, and an error says a claim it rests on is refuted](https://raw.githubusercontent.com/i-d-lytvynenko/sothen/master/screenshot.png)
+
+A made-up decision in `sothen view`. Redis is ruled out because it lost jobs when killed. The load test behind Postgres was later refuted, so the decision needs another look.
+
 ## Why
 
 Notes and ADRs record a decision but not what it rests on, so nothing tells you when one needs another look. sothen was built for two jobs:
