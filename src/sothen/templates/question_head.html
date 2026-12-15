@@ -1,4 +1,4 @@
-{% from "macros.html" import review_bar %}
+{% from "macros.html" import issue_list, review_bar %}
 <p class="muted id">{{ item_id }} · {{ q.mode.value }} · {{ q.state.value }}</p>
 <h1>{{ q.title }}</h1>
 <p><strong>{{ q.question }}</strong></p>
@@ -11,4 +11,5 @@
 {% if q.revisit %}{% set _ = decision.append('revisit ' ~ q.revisit) %}{% endif %}
 {% if decision %}<p>{{ decision|join(' · ') }}</p>{% endif %}
 {% endif %}
+{{ issue_list(page, item_id) }}
 {% if q.scope %}<div class="prose">{{ page.prose(q.scope) }}</div>{% endif %}

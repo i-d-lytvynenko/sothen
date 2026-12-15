@@ -350,3 +350,38 @@ def test_counts_of_one_use_singular_nouns(server: tuple[int, str, LedgerDir]) ->
 
     assert ">1 error</span>" in index
     assert "1 question, 1 claim, 0 sources" in index
+
+
+def test_question_page_shows_issues_before_the_options(
+    server: tuple[int, str, LedgerDir],
+) -> None:
+    port, _, ledger = server
+    ledger.write("clm-aaaaa", web_claim(status="refuted"))
+
+    _, page = request(port, "GET", "/item/q-qqqqq")
+
+    before_options = page.split("<h2>Options</h2>")[0]
+    assert "clm-aaaaa is refuted" in before_options
+    assert page.count("<h2>Issues</h2>") == 1
+
+
+def test_explain_page_marks_each_outcome_beside_its_hypothesis(
+    server: tuple[int, str, LedgerDir],
+) -> None:
+    port, _, ledger = server
+    outcomes = {"leak": "true", "drift": "false", "bug": "unresolved", "noise": "open"}
+    hypotheses = [
+        {"id": name, "text": f"Cause {name}.", "prior": "25%", "outcome": outcome}
+        for name, outcome in outcomes.items()
+    ]
+    ledger.write("q-bbbbb", choose_question(mode="explain", options=hypotheses, criteria=[]))
+
+    _, page = request(port, "GET", "/item/q-bbbbb")
+    rows = {
+        name: next(r for r in page.split("<tr") if f"<strong>{name}</strong>" in r)
+        for name in outcomes
+    }
+
+    assert [name for name, row in rows.items() if "★" in row] == ["leak"]
+    assert [name for name, row in rows.items() if 'class="struck"' in row] == ["drift"]
+    assert [name for name, row in rows.items() if "unresolved" in row] == ["bug"]
