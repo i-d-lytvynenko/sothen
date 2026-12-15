@@ -299,3 +299,54 @@ def test_claim_page_nests_what_rests_on_its_citers(server: tuple[int, str, Ledge
     cited_by = page.split("<h2>Cited by</h2>")[1]
 
     assert re.search(r"clm-bbbbb.*?<ul><li>.*?clm-ccccc", cited_by, re.DOTALL)
+
+
+def test_decided_explain_page_has_no_chosen_line(server: tuple[int, str, LedgerDir]) -> None:
+    port, _, ledger = server
+    hypotheses = [
+        {"id": "leak", "text": "The split leaks.", "prior": "60%", "outcome": "true"},
+        {"id": "drift", "text": "The data drifted.", "prior": "40%", "outcome": "false"},
+    ]
+    ledger.write(
+        "q-bbbbb",
+        choose_question(
+            mode="explain",
+            options=hypotheses,
+            criteria=[],
+            state="decided",
+            decided_on="2026-12-01",
+        ),
+    )
+
+    _, page = request(port, "GET", "/item/q-bbbbb")
+
+    assert "Chosen" not in page
+    assert "<p>decided 2026-12-01</p>" in page
+
+
+def test_decided_choose_page_shows_the_choice_with_its_details(
+    server: tuple[int, str, LedgerDir],
+) -> None:
+    port, _, ledger = server
+    ledger.write(
+        "q-bbbbb",
+        choose_question(
+            state="decided", chosen="alpha", probability="<80%", decided_on="2026-12-01"
+        ),
+    )
+
+    _, page = request(port, "GET", "/item/q-bbbbb")
+
+    assert (
+        "<p>Chosen: <strong>alpha</strong> · probability &lt;80% · decided 2026-12-01</p>" in page
+    )
+
+
+def test_counts_of_one_use_singular_nouns(server: tuple[int, str, LedgerDir]) -> None:
+    port, _, ledger = server
+    ledger.write("clm-aaaaa", web_claim(status="refuted"))
+
+    _, index = request(port, "GET", "/")
+
+    assert ">1 error</span>" in index
+    assert "1 question, 1 claim, 0 sources" in index

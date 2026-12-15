@@ -4,7 +4,11 @@
 <p><strong>{{ q.question }}</strong></p>
 {{ review_bar(page, item_id) }}
 {% if q.state.value == 'decided' %}
-<p>Chosen: <strong>{{ q.chosen or '—' }}</strong>{% if q.probability %} · probability {{ q.probability }}{% endif %}
-{% if q.decided_on %} · decided {{ q.decided_on }}{% endif %}{% if q.revisit %} · revisit {{ q.revisit }}{% endif %}</p>
+{% set decision = [] %}
+{% if q.mode.value == 'choose' %}{% set _ = decision.append('Chosen: <strong>'|safe ~ (q.chosen or '—') ~ '</strong>'|safe) %}{% endif %}
+{% if q.probability %}{% set _ = decision.append('probability ' ~ q.probability) %}{% endif %}
+{% if q.decided_on %}{% set _ = decision.append('decided ' ~ q.decided_on) %}{% endif %}
+{% if q.revisit %}{% set _ = decision.append('revisit ' ~ q.revisit) %}{% endif %}
+{% if decision %}<p>{{ decision|join(' · ') }}</p>{% endif %}
 {% endif %}
 {% if q.scope %}<div class="prose">{{ page.prose(q.scope) }}</div>{% endif %}

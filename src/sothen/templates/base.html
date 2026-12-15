@@ -1,3 +1,4 @@
+{% from "macros.html" import count %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -34,7 +35,7 @@ th.criterion .chip { margin-left: 0; }
 </head>
 <body>
 <nav><a href="/">{{ ledger }}</a>{% block crumbs %}{% endblock %}
-{% if counts %} · <span class="{{ 'error' if counts.error else 'muted' }}">{{ counts.error }} errors</span>, {{ counts.warning }} warnings{% endif %}</nav>
+{% if counts %} · <span class="{{ 'error' if counts.error else 'muted' }}">{{ count(counts.error, 'error') }}</span>, {{ count(counts.warning, 'warning') }}{% endif %}</nav>
 {% if error %}<div class="banner error">Reload failed, showing the last good state: {{ error }}</div>{% endif %}
 {% block content %}{% endblock %}
 <script>
