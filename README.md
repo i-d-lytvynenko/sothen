@@ -10,7 +10,7 @@ The ledger is YAML files in a `sothen/` folder, inside a project or on its own.
 
 Notes and ADRs record a decision but not what it rests on, so nothing tells you when one needs another look. sothen was built for two jobs:
 
-- **Decisions and findings in a codebase.** Why a part was built a certain way, such as a model's split or a service's retry policy, and what an experiment showed: why a metric moved, whether a feature helps, a negative result. This reasoning is usually written once, in a doc nobody updates, and when the code or the data changes, nothing says which parts still hold. Here each part of the project is a claim that points at its code, and each decision or finding cites the parts it rests on. Whoever changes a part edits its claim, and `check` flags everything that cites it; refuting a part, such as a split found to leak, fails them. sothen does not hash or run your code ([why](sothen/questions/q-p29nz.yml)): a person decides whether a change matters. This repo keeps its own design this way, in [sothen/questions/](sothen/questions/).
+- **Decisions and findings in a codebase.** Why a part was built a certain way, such as a model's split or a service's retry policy, and what an experiment showed: why a metric moved, whether a feature helps, a negative result. This reasoning is usually written once, in a doc nobody updates, and when the code or the data changes, nothing says which parts still hold. Here each part of the project is a claim that points at its code, and each decision or finding cites the parts it rests on. Whoever changes a part edits its claim, and `check` flags everything that cites it; refuting a part, such as a split found to leak, fails them. sothen does not hash or run your code ([why](https://github.com/i-d-lytvynenko/sothen/blob/master/sothen/questions/q-p29nz.yml)): a person decides whether a change matters. This repo keeps its own design this way, in [sothen/questions/](https://github.com/i-d-lytvynenko/sothen/tree/master/sothen/questions).
 - **Auditing research done by agents.** An agent can research a costly question, such as which broker to use, and come back with a confident answer. Before you act on it, you want each claim with the quote it came from, which options each claim supports or rules out, and which claims you have read yourself. The agent writes the YAML; you sign off item by item in the viewer, and `sothen show` lays out the evidence as options by criteria.
 
 ## Example
@@ -126,7 +126,7 @@ Commands find the ledger by walking up from the working directory to a `sothen/s
 
 ## Development
 
-Every design decision in this repo is a question in its own ledger, in [sothen/questions/](sothen/questions/), with the alternatives weighed and the claims they rest on. [Build on Doorstop or write an own storage layer](sothen/questions/q-h2st4.yml) is a good one to start with.
+Every design decision in this repo is a question in its own ledger, in [sothen/questions/](https://github.com/i-d-lytvynenko/sothen/tree/master/sothen/questions), with the alternatives weighed and the claims they rest on. [Build on Doorstop or write an own storage layer](https://github.com/i-d-lytvynenko/sothen/blob/master/sothen/questions/q-h2st4.yml) is a good one to start with.
 
 CI runs ruff, basedpyright and the test suite on every push. The help for `sothen new` and `sothen check` is built from the field docstrings in `src/sothen/model.py` and the issue codes in `src/sothen/issues.py`, and tests fail on a field or code without one. The YAML examples in this README are checked as valid items in the tests too.
 
@@ -139,4 +139,4 @@ uv run ruff format --check
 
 ## License
 
-[Mozilla Public License 2.0](LICENSE).
+[Mozilla Public License 2.0](https://github.com/i-d-lytvynenko/sothen/blob/master/LICENSE).
