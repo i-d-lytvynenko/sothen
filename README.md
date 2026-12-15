@@ -2,78 +2,75 @@
 
 [![CI](https://github.com/i-d-lytvynenko/sothen/actions/workflows/ci.yml/badge.svg)](https://github.com/i-d-lytvynenko/sothen/actions/workflows/ci.yml)
 
-sothen (SOOTH-en, from Middle English: to confirm the truth of) keeps a ledger of sources, claims and questions as YAML files in a project's `sothen/`
-directory. `sothen check` flags claims past their recheck date and citations to items edited
-since they were last cleared; `sothen view` serves live pages with a review button.
+sothen (SOOTH-en, from Middle English: *to confirm the truth of*) records what a decision or a finding rests on and how sure you can be of each part, and tells you when a part changes. Each fact is a claim with its basis: a quote from a source, an experiment run, a dataset, a script, or the code it describes. A question weighs options or rival explanations against those claims. `sothen check` runs in pre-commit or CI and flags every question whose claims were edited, refuted or passed their recheck date. `sothen view` serves the ledger as local pages where you sign off on what you have read.
+
+The ledger is YAML files in a `sothen/` folder, inside a project or on its own.
 
 ## Why
 
-sothen is for decisions you need to check: yourself before you accept them, or later when
-the facts under them change.
+Notes and ADRs record a decision but not what it rests on, so nothing tells you when one needs another look. sothen was built for two jobs:
 
-It was built for two cases:
+- **Decisions and findings in a codebase.** Why a part was built a certain way, such as a model's split or a service's retry policy, and what an experiment showed: why a metric moved, whether a feature helps, a negative result. This reasoning is usually written once, in a doc nobody updates, and when the code or the data changes, nothing says which parts still hold. Here each part of the project is a claim that points at its code, and each decision or finding cites the parts it rests on. Whoever changes a part edits its claim, and `check` flags everything that cites it; refuting a part, such as a split found to leak, fails them. sothen does not hash or run your code ([why](sothen/questions/q-p29nz.yml)): a person decides whether a change matters. This repo keeps its own design this way, in [sothen/questions/](sothen/questions/).
+- **Auditing research done by agents.** An agent can research a costly question, such as which broker to use, and come back with a confident answer. Before you act on it, you want each claim with the quote it came from, which options each claim supports or rules out, and which claims you have read yourself. The agent writes the YAML; you sign off item by item in the viewer, and `sothen show` lays out the evidence as options by criteria.
 
-- Auditing research done by an agent. An agent can research a question such as which broker
-  to use and come back with a confident answer. Before you act on it, you want each claim with
-  the quote it came from, which options each claim supports or rules out, and which claims you
-  have read yourself. The agent writes claims and questions as YAML files; you sign off on them
-  one by one in the viewer, and `sothen show` lays out the evidence as options by criteria.
-- Keeping design decisions current. Why a model uses a given split or loss is usually written
-  once, in a doc nobody updates. Here each decision is a question whose options and criteria
-  cite claims, and a claim can point at the code it describes. When a claim is edited or passes
-  its `recheck_by` date, `sothen check` flags every decision that cites it, in pre-commit or CI.
-  This repo's own design is kept this way, in [sothen/questions/](sothen/questions/).
+## Example
 
-Notes and ADRs record a decision but not what it rests on, so nothing tells you when one needs
-another look.
+Validation AUC fell after a retrain. An `explain` question lists rival causes with priors set before looking, the result that would count most against each, and what the evidence showed:
+
+```yaml
+# sothen/questions/q-e3n9s.yml
+title: AUC drop after the March retrain
+question: Why did validation AUC fall from 0.81 to 0.74 after the March retrain?
+mode: explain
+state: decided
+options:
+  - id: leak_fixed
+    text: The old split put the same users in train and validation; 0.74 is the honest score.
+    prior: 40%
+    moves_if: No user in the old validation split has rows in train.
+    outcome: true
+  - id: drift
+    text: User behaviour changed in the March data.
+    prior: 40%
+    moves_if: March click-through rate matches February's.
+    outcome: false
+  - id: pipeline_bug
+    text: The new feature pipeline computes some feature differently.
+    prior: 20%
+    moves_if: Both pipelines give the same features on the same rows.
+    outcome: false
+evidence:
+  - {claim: clm-wrw3r, option: leak_fixed, effect: supports}
+  - {claim: clm-qkpxv, option: drift, effect: against}
+  - {claim: clm-vxwnb, option: pipeline_bug, effect: against}
+```
+
+Each piece of evidence is a claim with its basis. This one rests on an MLflow run and names the script that reproduces it:
+
+```yaml
+# sothen/claims/clm-wrw3r.yml
+title: Old split shared users with train
+statement: In the validation split used before the March retrain, 18% of users also had rows in train.
+basis:
+  - run: 3f9a1c2e
+    note: MLflow run of scripts/split_overlap.py on the February split
+reproduce: scripts/split_overlap.py
+```
+
+`sothen clear q-e3n9s` pins the claims the question cites. Say a bug then turns up in `split_overlap.py` and the overlap was never real. Mark the claim `status: refuted`, and the explanation that rests on it fails:
+
+```
+$ sothen check
+ERROR   q-e3n9s   cites-invalid: clm-wrw3r is refuted
+                  -> cite the replacement claim instead
+4 items: 1 error, 0 warnings, 4 info; 0 unpinned citations, 4 unreviewed items
+```
+
+An edit to the claim's statement flags the question the same way, until someone checks that it still holds and runs `sothen clear q-e3n9s` again. So does the claim's `recheck_by` date passing.
 
 ## Status
 
 Early, used by its author. The file format may still change.
-
-## Example
-
-A claim with its source:
-
-```yaml
-# sothen/claims/clm-7hx3p.yml
-title: Broker A outbound transfer free
-statement: Broker A charges nothing for an outbound transfer.
-status: active
-recheck_by: 2027-02-28
-basis:
-  - url: https://example.org/broker-a/price-list.pdf
-    publisher: Broker A
-    source_type: official
-    quote: "Custody account transfer (outbound): free"
-    accessed: 2026-11-29
-```
-
-A question that cites it:
-
-```yaml
-# sothen/questions/q-4dw8n.yml
-title: Broker for the ETF portfolio
-question: Which broker should hold the ETF portfolio?
-mode: choose
-state: open
-options:
-  - id: broker_a
-  - id: broker_b
-criteria:
-  - {id: cost, kind: consider}
-evidence:
-  - {claim: clm-7hx3p, option: broker_a, criterion: cost, effect: supports}
-```
-
-`sothen clear q-4dw8n` pins what the question cites. If the claim's statement is edited later:
-
-```
-$ sothen check
-ERROR   q-4dw8n   cites-changed: clm-7hx3p changed since the last clear
-                  -> check that q-4dw8n still holds, then `sothen clear q-4dw8n`
-2 items: 1 errors, 0 warnings, 2 info; 0 unpinned citations, 2 unreviewed items
-```
 
 ## Install
 
@@ -81,8 +78,7 @@ ERROR   q-4dw8n   cites-changed: clm-7hx3p changed since the last clear
 uv tool install sothen
 ```
 
-To run `sothen check` before each commit, add this to `.pre-commit-config.yaml` and run
-`pre-commit autoupdate`, which sets `rev` to the latest release:
+To run `sothen check` before each commit, add this to `.pre-commit-config.yaml` and run `pre-commit autoupdate`, which sets `rev` to the latest release:
 
 ```yaml
 repos:
@@ -104,10 +100,11 @@ steps:
     #   working-directory: path/to/folder   # the folder that holds sothen/
 ```
 
-`v0` follows the latest 0.x release. Pin an exact tag, such as one Dependabot keeps current, if
-a release must not change your CI.
+`v0` follows the latest 0.x release. Pin an exact tag, such as one Dependabot keeps current, if a release must not change your CI.
 
 ## Commands
+
+A claim is one fact with its basis: an assumption, a measurement or a finding. A question is a decision (`choose` mode) or a diagnosis (`explain` mode). `clear` accepts the current state of what an item cites; `review` records that a person has read the item.
 
 | Command | Does |
 |---|---|
@@ -125,25 +122,13 @@ a release must not change your CI.
 
 Commands find the ledger by walking up from the working directory to a `sothen/sothen.toml`.
 
-`sothen --help` holds the workflow and rules for agents. Point a project's `AGENTS.md` at it.
-
-## Files
-
-`sothen new TYPE --help` lists every field of that item type and what it holds;
-`sothen check --help` lists what `check` flags. This repo's design decisions are questions in its own ledger, in [sothen/questions/](sothen/questions/).
-
-## Issue codes
-
-`check --format json` and `[[ignore]]` entries use the codes listed in `sothen check --help`, each
-with a fixed severity. Errors fail `check`; `info` issues (unreviewed items, URLs repeated
-inline) print only with `-v`. The same help lists the exit codes and the JSON keys.
+`sothen new TYPE --help` lists every field of that item type and what it holds. `sothen check --help` lists the issue codes with their severities, the exit codes and the JSON keys. `sothen --help` holds the workflow and rules for agents; point a project's `AGENTS.md` at it.
 
 ## Development
 
-CI runs ruff, basedpyright and the test suite on every push. The help for `sothen new` and
-`sothen check` is built from the field docstrings in `src/sothen/model.py` and the issue codes in
-`src/sothen/issues.py`, and tests fail on a field or code without one. The YAML examples in this
-README are checked as valid items in the tests too.
+Every design decision in this repo is a question in its own ledger, in [sothen/questions/](sothen/questions/), with the alternatives weighed and the claims they rest on. [Build on Doorstop or write an own storage layer](sothen/questions/q-h2st4.yml) is a good one to start with.
+
+CI runs ruff, basedpyright and the test suite on every push. The help for `sothen new` and `sothen check` is built from the field docstrings in `src/sothen/model.py` and the issue codes in `src/sothen/issues.py`, and tests fail on a field or code without one. The YAML examples in this README are checked as valid items in the tests too.
 
 ```bash
 uv run pytest
