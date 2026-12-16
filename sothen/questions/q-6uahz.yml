@@ -1,0 +1,65 @@
+title: What makes an agent check the ledger before a task
+question: What should make an agent check the ledger before it starts a task that an existing decision may cover?
+mode: choose
+state: open
+options:
+  - id: nothing
+    text: Change nothing. The project's agent instructions name the ledger, and sothen --help covers writing to it.
+  - id: instruction
+    text: A line in the project's agent instructions, such as AGENTS.md, says to check the ledger before starting a task.
+  - id: skill
+    text: A skill whose description tells the agent when to check the ledger.
+  - id: hook
+    text: A hook puts a short overview of the ledger in the agent's context when a session starts.
+criteria:
+  - id: looks
+    kind: must
+    text: An agent checks the ledger before a task that an existing decision covers, when the prompt does not name the ledger.
+  - id: context
+    kind: consider
+    text: Takes little context in sessions that have nothing to do with the ledger.
+  - id: any-agent
+    kind: consider
+    text: Works with any agent that has a shell.
+evidence:
+  - claim: clm-6spc8
+    effect: against
+    option: nothing
+    criterion: looks
+  - claim: clm-3uppe
+    effect: against
+    option: instruction
+    criterion: looks
+    note: the agent has to follow the line
+  - claim: clm-b3yeh
+    effect: against
+    option: skill
+    criterion: looks
+    note: the agent has to judge that it applies
+  - claim: clm-3uppe
+    effect: supports
+    option: hook
+    criterion: looks
+  - claim: clm-b3yeh
+    effect: supports
+    option: skill
+    criterion: context
+  - claim: clm-gqcd9
+    effect: against
+    option: hook
+    criterion: context
+  - claim: clm-24iju
+    effect: supports
+    option: hook
+    criterion: context
+    note: the overview is short
+  - claim: clm-bptff
+    effect: against
+    option: hook
+    criterion: any-agent
+open_checks:
+  - text: >-
+      Give fresh agents tasks that an existing decision covers, without naming the ledger in the
+      prompt, and count how often they find the decision under each option.
+    criterion: looks
+scope: Covers what makes an agent look. How it then finds the right item is q-s99mw.

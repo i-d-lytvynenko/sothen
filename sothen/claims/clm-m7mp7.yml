@@ -1,0 +1,7 @@
+title: Hits grouped by question take about 1,100 characters
+statement: In six ledgers in use on 2026-12-16, a search for one topic word that prints one line per matching item, grouped under questions, took a median of 1,148 characters, and over 3,000 for one word in ten.
+basis:
+  - test: Ran the 137 searches of clm-g7ev8 through a throwaway version of the grouped output. It was shorter than grep in 136 of them.
+    done_on: 2026-12-16
+recheck_by: 2027-01-16
+reasoning: This is the cost of one search. An agent that tries several words pays it each time.

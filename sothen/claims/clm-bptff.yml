@@ -1,0 +1,5 @@
+title: Session hooks are set up per agent tool
+statement: A hook that runs when an agent session starts is configured in each agent tool's own way, and a tool without such hooks cannot use it.
+recheck_by: 2027-01-16
+basis: []
+reasoning: Claude Code, for one, reads hooks from its own settings files. Other tools were not checked.

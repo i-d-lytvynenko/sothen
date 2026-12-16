@@ -1,0 +1,9 @@
+title: Grep for a topic word prints about 4,000 characters
+statement: In six ledgers in use on 2026-12-16, grep for one topic word over all item files printed a median of 4,076 characters, and over 17,500 for one word in ten.
+basis:
+  - test: Searched each ledger for each word of five letters or more from its question titles, minus a few common words, 137 searches in all, and counted the matching lines with their file paths and line numbers.
+    done_on: 2026-12-16
+recheck_by: 2027-01-16
+reasoning: >-
+  Grep for question titles alone is far cheaper, at most 1,739 characters per ledger, but an
+  agent has to know to narrow the search that way.

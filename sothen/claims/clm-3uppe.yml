@@ -1,0 +1,4 @@
+title: An instruction can be skipped, a hook's output cannot
+statement: Text that a session hook puts in an agent's context is there without the agent doing anything, while an instruction to run a command works only if the agent follows it.
+basis: []
+reasoning: How often agents skip such an instruction was not measured.

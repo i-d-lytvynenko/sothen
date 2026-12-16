@@ -1,0 +1,6 @@
+title: The CLI should find what the viewer finds
+statement: The CLI and the viewer are meant to be on the same level, so what a person can find in one can be found in the other, though the layout may differ.
+recheck_by: 2027-01-16
+basis:
+  - said: People can use the viewer, but the CLI should be on the same level, and a working viewer is no reason to skip a CLI solution.
+    said_on: 2026-12-16

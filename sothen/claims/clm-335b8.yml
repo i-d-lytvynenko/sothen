@@ -1,0 +1,3 @@
+title: A text search misses items worded another way
+statement: A text search finds only items that use the searched word, so someone who looks for "salary" misses a decision titled with "pay".
+basis: []

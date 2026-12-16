@@ -1,0 +1,7 @@
+title: In most ledgers nearly every claim is under a question
+statement: In five of six ledgers in use on 2026-12-16, 500 of 522 claims could be reached by following citations from a question.
+basis:
+  - test: Followed evidence, holds_if, breaks_if and claim basis entries from every question in each ledger, and counted the claims reached.
+    done_on: 2026-12-16
+recheck_by: 2027-01-16
+reasoning: The sixth ledger is the exception, in clm-8zk26.

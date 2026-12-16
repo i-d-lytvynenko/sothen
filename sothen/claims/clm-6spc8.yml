@@ -1,0 +1,7 @@
+title: An agent advised against a decision it had not looked up
+statement: In one session in another project, an agent advised on a matter already decided in that project's sothen ledger, gave a different answer, and opened the ledger only after the user pointed to it.
+recheck_by: 3026-12-16
+basis:
+  - test: Read the session's transcript. The project's agent instructions named the ledger, but did not say to check it before giving advice.
+    done_on: 2026-12-16
+reasoning: One case. It shows that this happens, not how often.

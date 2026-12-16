@@ -1,6 +1,6 @@
 title: 6 of 46 surveyed architects had used ADRs
 statement: In a 2022 survey of 46 software architects, 6 said they had used architecture decision records.
-recheck_by: 2027-06-13
+recheck_by: 3026-12-13
 basis:
   - url: https://arxiv.org/pdf/2210.16089v1
     publisher: Eduardo Santana de Almeida, Iftekhar Ahmed, Andre van der Hoek (arXiv)

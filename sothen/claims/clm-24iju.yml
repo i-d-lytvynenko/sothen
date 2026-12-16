@@ -1,0 +1,6 @@
+title: One line per question fits in 1,500 characters
+statement: In six ledgers in use on 2026-12-16, a list of every question's ID, state, title and chosen option took at most 1,497 characters per ledger, for 21 questions.
+basis:
+  - test: Built the list for each ledger with a throwaway script and counted its characters. Flags were not included.
+    done_on: 2026-12-16
+recheck_by: 2027-01-16

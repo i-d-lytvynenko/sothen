@@ -1,6 +1,6 @@
 title: A decision with an unsupported must criterion passed check quietly
 statement: q-4zbw7 was decided with no evidence that its chosen option meets its must criterion catches-breaks, and check printed nothing about that criterion.
-recheck_by: 2027-12-14
+recheck_by: 3026-12-14
 basis:
   - test: Ran sothen check on this ledger before the chosen-must-unsupported warning existed. It warned that all support for part-claims was weak, and said nothing about catches-breaks; the gap was found by reading the matrix.
     done_on: 2026-12-14

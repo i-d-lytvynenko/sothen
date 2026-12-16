@@ -15,7 +15,7 @@ channel = []
 default = "6 months"
 # price_list = "3 months"
 # Claims with basis personal (a person's own statement or test): `check` warns when one has no recheck_by.
-personal = "1 year"
+personal = "1 month"
 
 # [required]
 # Extra required fields per item type.

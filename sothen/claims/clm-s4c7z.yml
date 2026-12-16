@@ -1,6 +1,6 @@
 title: sothen records assumptions, not metrics
 statement: sothen is meant to give teams a clear record of their assumptions and where each one comes from, while metrics stay in tools such as MLflow.
-recheck_by: 2027-12-13
+recheck_by: 2027-01-16
 basis:
   - said: The goal is a clear record of a team's assumptions and where they come from. sothen should not compete with MLflow or other metric trackers.
     said_on: 2026-12-13

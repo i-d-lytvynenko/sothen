@@ -1,0 +1,127 @@
+title: How people and agents find what the ledger already says
+question: How should someone who does not know an item's ID find the decisions and findings on a topic?
+mode: choose
+state: decided
+options:
+  - id: nothing
+    text: Change nothing. People use the viewer, and agents grep the ledger's files, then run sothen show on an ID.
+  - id: overview
+    text: >-
+      sothen show with no ID prints one line per question with its ID, state, any flags, chosen
+      option and title, and sothen show ID goes on from there. The title comes last and is never
+      cut, so a long one wraps in a terminal and stays one line for grep. Colour is used only in
+      a terminal. Claims are not listed.
+  - id: by-decision
+    text: >-
+      A sothen find TEXT command matches any item and groups the hits under the questions they
+      bear on, with each hit's status and basis.
+criteria:
+  - id: findable
+    kind: must
+    text: Someone who does not know an item's ID can find the decisions and findings on a topic.
+  - id: parity
+    kind: consider
+    text: What can be found in the viewer can be found from the CLI, and the other way round.
+  - id: still-holds
+    kind: consider
+    text: Shows whether the decision or claim still holds.
+  - id: uncited
+    kind: consider
+    text: Reaches claims that no question cites.
+  - id: context
+    kind: consider
+    text: Takes little of an agent's context.
+  - id: greppable
+    kind: consider
+    text: Prints each item as one whole line that an agent can grep, and that a person can still read in a terminal.
+evidence:
+  - claim: clm-uctqv
+    effect: supports
+    option: overview
+    criterion: findable
+    note: nearly every claim is reached from a question
+  - claim: clm-335b8
+    effect: against
+    option: [nothing, by-decision]
+    criterion: findable
+    note: from the CLI, both start from a text search
+  - claim: clm-8dj3t
+    effect: supports
+    option: null
+    criterion: parity
+  - claim: clm-yjgjk
+    effect: supports
+    option: overview
+    criterion: parity
+  - claim: clm-yjgjk
+    effect: against
+    option: [nothing, by-decision]
+    criterion: parity
+    note: neither adds the list to the CLI
+  - claim: clm-nb3ps
+    effect: against
+    option: nothing
+    criterion: still-holds
+  - claim: clm-265cd
+    effect: supports
+    option: [overview, by-decision]
+    criterion: still-holds
+  - claim: clm-uctqv
+    effect: against
+    option: null
+    criterion: uncited
+    note: in most ledgers few claims are outside every question
+  - claim: clm-i4unh
+    effect: against
+    option: null
+    criterion: uncited
+    note: listing every claim to reach these few is not wanted
+  - claim: clm-8zk26
+    effect: against
+    option: overview
+    criterion: uncited
+  - claim: clm-8zk26
+    effect: supports
+    option: [nothing, by-decision]
+    criterion: uncited
+    note: both search every item, so claims under no question are found too
+  - claim: clm-vnjx6
+    effect: against
+    option: nothing
+    criterion: uncited
+    note: a search of titles alone misses these claims
+  - claim: clm-24iju
+    effect: supports
+    option: overview
+    criterion: context
+  - claim: clm-g7ev8
+    effect: against
+    option: nothing
+    criterion: context
+  - claim: clm-m7mp7
+    effect: supports
+    option: by-decision
+    criterion: context
+    note: one search costs about as much as the whole overview
+  - claim: clm-b67kz
+    effect: supports
+    option: overview
+    criterion: greppable
+    note: short enough to print whole
+  - claim: clm-nb3ps
+    effect: against
+    option: nothing
+    criterion: greppable
+    note: the matching line is only part of the item
+  - claim: clm-cvqgj
+    effect: against
+    option: by-decision
+    criterion: greppable
+chosen: overview
+decided_on: 2026-12-16
+probability: 85%
+revisit: 2027-06-16
+scope: >-
+  Covers finding items once someone looks. What makes an agent look is q-6uahz. Leaves out
+  finding the claims that rest on a file, finding old claims to retire, and a view of the links
+  between claims and questions in the viewer.

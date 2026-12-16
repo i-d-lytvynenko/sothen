@@ -1,0 +1,6 @@
+title: In one ledger half the claims are under no question
+statement: In one of six ledgers in use on 2026-12-16, 48 of 97 claims could not be reached by following citations from any question.
+basis:
+  - test: The same count as in clm-uctqv.
+    done_on: 2026-12-16
+recheck_by: 2027-01-16

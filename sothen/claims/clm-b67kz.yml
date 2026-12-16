@@ -1,0 +1,6 @@
+title: One line per question stays under 100 characters
+statement: In six ledgers in use on 2026-12-16, a line with a question's ID, state, title and chosen option was at most 91 characters, and 51 of 54 lines fit in 80.
+basis:
+  - test: Built the line for every question in each ledger and measured it. Flags were not included.
+    done_on: 2026-12-16
+recheck_by: 2027-01-16

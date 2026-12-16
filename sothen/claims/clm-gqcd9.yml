@@ -1,0 +1,4 @@
+title: A session hook spends context on unrelated sessions
+statement: A hook that runs at every session start adds its text to the agent's context even when the task has nothing to do with the ledger.
+basis: []
+reasoning: The cost is small while the text is short, as in clm-24iju.

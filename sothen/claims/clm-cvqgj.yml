@@ -1,0 +1,3 @@
+title: Grep on grouped output loses the group
+statement: When hits are printed on lines below their question, grep on that output keeps the matching line and drops the question it belongs to.
+basis: []

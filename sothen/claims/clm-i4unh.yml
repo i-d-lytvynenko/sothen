@@ -1,0 +1,7 @@
+title: A list of every claim is too noisy to orient by
+statement: A list of every claim in a ledger is too noisy to help someone find their way around it.
+recheck_by: 2027-01-16
+basis:
+  - said: Showing all claims is noisy.
+    said_on: 2026-12-16
+reasoning: The largest ledgers in use hold 174 claims, against 5 and 9 questions.

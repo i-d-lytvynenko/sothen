@@ -1,0 +1,4 @@
+title: A grep hit does not show status or citing questions
+statement: A grep hit in a ledger shows the matching line, but not whether the item is superseded or refuted, nor which questions cite it, so each hit takes another command to judge.
+basis: []
+reasoning: Status is on another line of the same file, and the citation is in the question's file.

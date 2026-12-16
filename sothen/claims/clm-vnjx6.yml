@@ -1,0 +1,6 @@
+title: Grep for titles misses claim titles written as YAML blocks
+statement: In two of six ledgers in use on 2026-12-16, 34 claim titles and no question titles were YAML block text, so grep for title lines printed the key without the title.
+basis:
+  - test: Counted the title lines that end in a YAML block marker in the claims and questions of six ledgers. One ledger had 11, another 23, the rest none.
+    done_on: 2026-12-16
+recheck_by: 2027-01-16

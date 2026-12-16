@@ -1,0 +1,5 @@
+title: A skill loads only when the agent judges that it applies
+statement: An agent sees a skill's short description in every session, and loads its full text only when it judges that the skill fits the task.
+recheck_by: 2027-01-16
+basis: []
+reasoning: This is how Claude Code skills work. Other tools were not checked.

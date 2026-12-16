@@ -1,6 +1,6 @@
 title: The workflow sothen is built for
 statement: sothen is meant for a workflow in which a team has a question, finds an answer, commits the proof such as a script, and then commits the answer as a claim that cites the proof.
-recheck_by: 2027-12-13
+recheck_by: 2027-01-16
 basis:
   - said: This is the workflow the tool is built for, not how teams work today.
     said_on: 2026-12-13
