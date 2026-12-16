@@ -1,7 +1,7 @@
-title: The viewer lists questions and the CLI cannot
-statement: The viewer's index page lists every question with its state and chosen option, and no sothen command prints such a list.
+title: The viewer listed questions before the CLI could
+statement: Before sothen show worked without an ID, the viewer's index page listed every question with its state and chosen option, and no sothen command printed such a list.
+recheck_by: 3026-12-16
 basis:
-  - code: src/sothen/templates/index.html
-    note: the Questions table
-  - code: src/sothen/cli.py
-    note: show needs an ID, and no command lists questions
+  - test: Read the Questions table in src/sothen/templates/index.html and the commands in src/sothen/cli.py. show needed an ID, and no command listed questions.
+    done_on: 2026-12-16
+reasoning: Edited when sothen show gained the list that q-s99mw chose.

@@ -152,6 +152,81 @@ def test_show_lists_citers_and_flags(project: Path) -> None:
     assert "q-qqqqq" in output and "stale" in output
 
 
+def test_show_without_an_id_lists_each_question_on_one_whole_line(project: Path) -> None:
+    long_title = "Which broker should hold the ETFs " * 6 + "for 30 years"
+    write(
+        project / "questions" / "q-aaaaa.yml",
+        choose_question(title="Old", state="decided", chosen="beta", decided_on="2025-01-01"),
+    )
+    write(
+        project / "questions" / "q-bbbbb.yml",
+        choose_question(title="New", state="decided", chosen="alpha", decided_on="2026-01-01"),
+    )
+    (project / "questions" / "q-ccccc.yml").write_text(
+        yaml.safe_dump(choose_question()).replace("title: Broker", f"title: |-\n  {long_title}")
+    )
+    write(project / "questions" / "q-ddddd.yml", choose_question(title="Gone", state="withdrawn"))
+
+    lines = runner.invoke(app, ["show"]).output.splitlines()[1:]
+
+    assert [line.split()[0] for line in lines] == ["q-ccccc", "q-bbbbb", "q-aaaaa", "q-ddddd"]
+    assert lines[0].endswith(long_title)
+    assert lines[1].split()[1] == "decided" and lines[1].split()[-2:] == ["alpha", "New"]
+
+
+def test_show_without_an_id_names_the_worst_flag_and_counts_the_rest(project: Path) -> None:
+    write(project / "claims" / "clm-aaaaa.yml", web_claim(status="refuted"))
+    evidence = [
+        {"claim": "clm-aaaaa", "option": "alpha", "criterion": "cost", "effect": "supports"}
+    ]
+    question = choose_question(
+        evidence,
+        state="decided",
+        chosen="alpha",
+        decided_on="2019-01-01",
+        probability="80%",
+        revisit="2020-01-01",
+    )
+    write(project / "questions" / "q-qqqqq.yml", question)
+    runner.invoke(app, ["clear", "q-qqqqq"])
+
+    [line] = runner.invoke(app, ["show"]).output.splitlines()[1:]
+
+    flag, _, others = line.split()[2].partition("+")
+    assert flag == "cites-invalid" and int(others) >= 1
+
+
+def test_show_without_an_id_gives_the_hypotheses_found_true(project: Path) -> None:
+    question = choose_question(
+        mode="explain",
+        criteria=[],
+        state="decided",
+        options=[
+            {"id": "leak", "text": "A leak.", "prior": "60%", "outcome": "true"},
+            {"id": "drift", "text": "Drift.", "prior": "40%", "outcome": "false"},
+        ],
+    )
+    write(project / "questions" / "q-qqqqq.yml", question)
+
+    [line] = runner.invoke(app, ["show"]).output.splitlines()[1:]
+
+    assert "leak" in line and "drift" not in line
+
+
+def test_show_without_an_id_lists_a_question_that_failed_to_load(project: Path) -> None:
+    (project / "questions" / "q-qqqqq.yml").write_text("title: [unclosed\n")
+
+    [line] = runner.invoke(app, ["show"]).output.splitlines()[1:]
+
+    assert line.split()[:2] == ["q-qqqqq", "unreadable"]
+
+
+@pytest.mark.usefixtures("project")
+def test_show_without_an_id_in_an_empty_ledger_and_with_filters() -> None:
+    assert "no questions" in runner.invoke(app, ["show"]).output
+    assert runner.invoke(app, ["show", "--evidence"]).exit_code == 2
+
+
 def _question_with_evidence(project: Path) -> None:
     write(project / "claims" / "clm-aaaaa.yml", web_claim(statement="Alpha charges no fee."))
     write(project / "claims" / "clm-bbbbb.yml", web_claim(statement="Beta charges 2 EUR a trade."))

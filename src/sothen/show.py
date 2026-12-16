@@ -3,12 +3,25 @@
 from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass
+from datetime import date
+
+import typer
 
 from sothen.analysis import option_support
 from sothen.deps import DepStatus
 from sothen.graph import Branch
 from sothen.issues import Severity
-from sothen.model import Claim, ClaimStatus, Effect, Question, Source
+from sothen.model import (
+    Claim,
+    ClaimStatus,
+    Effect,
+    ItemType,
+    Outcome,
+    Question,
+    QuestionState,
+    Source,
+    item_type_of,
+)
 from sothen.rules import Assessment
 
 _MARK = {Effect.SUPPORTS: "+", Effect.AGAINST: "-", Effect.RULES_OUT: "X"}
@@ -185,6 +198,56 @@ def _evidence(assessment: Assessment, question: Question, focus: Focus) -> list[
         if group:
             lines += [f"    {option or NO_OPTION}", *group]
     return lines if len(lines) > 1 else ["  evidence: none"]
+
+
+def overview_lines(assessment: Assessment) -> list[str]:
+    """One line per question: open ones first, then decided, newest first, then withdrawn. The
+    title comes last and nothing is cut, so a line is whole for grep (q-s99mw)."""
+    states = list(QuestionState)
+    questions = [
+        (item_id, item.data)
+        for item_id, item in sorted(assessment.snapshot.items.items())
+        if isinstance(item.data, Question)
+    ]
+    questions.sort(key=lambda q: q[1].decided_on or date.min, reverse=True)
+    questions.sort(key=lambda q: states.index(q[1].state))
+
+    def flags(item_id: str) -> str:
+        # The report puts errors first. Naming only the first code keeps one question with many
+        # from widening every line.
+        issues = assessment.report.for_item(item_id)
+        codes = list(dict.fromkeys(i.code.value for i in issues if i.severity is not Severity.INFO))
+        more = f"+{len(codes) - 1}" if len(codes) > 1 else ""
+        return codes[0] + more if codes else "-"
+
+    def answer(question: Question) -> str:
+        true = [o.id for o in question.options if o.outcome is Outcome.TRUE]
+        return question.chosen or ",".join(true) or "-"
+
+    # A question that failed to load may hold a decision, so it is listed, not left out.
+    rows = [
+        [item_id, "unreadable", flags(item_id), "-", "run sothen check"]
+        for item_id in sorted(assessment.snapshot.broken)
+        if item_type_of(item_id) is ItemType.QUESTION
+    ]
+    rows += [
+        [item_id, q.state.value, flags(item_id), answer(q), _one_line(q.title)]
+        for item_id, q in questions
+    ]
+    if not rows:
+        return ["no questions yet"]
+    rows.insert(0, ["question", "state", "flags", "chosen", "title"])
+    widths = [max(len(row[i]) for row in rows) for i in range(len(rows[0]) - 1)]
+    lines: list[str] = []
+    for index, row in enumerate(rows):
+        cells = [text.ljust(width) for text, width in zip(row, widths, strict=False)]
+        if index == 0:
+            lines.append(typer.style("  ".join([*cells, row[-1]]), bold=True))
+            continue
+        if row[2] != "-":
+            cells[2] = typer.style(cells[2], fg=typer.colors.YELLOW)
+        lines.append("  ".join([*cells, row[-1]]))
+    return lines
 
 
 def show_lines(

@@ -23,7 +23,7 @@ from sothen.issues import CheckOutput, Code, Issue, JsonIssue, Severity, Summary
 from sothen.model import ItemType, Mode
 from sothen.reference import check_reference, field_reference
 from sothen.rules import assess
-from sothen.show import Focus, FocusError, show_lines
+from sothen.show import Focus, FocusError, overview_lines, show_lines
 from sothen.store import create_items, init_ledger, load, mint_ids
 
 # The guide for agents lives in the help text so it changes with the code; `--help` is what an
@@ -41,6 +41,10 @@ GUIDE = """A ledger of sources, claims and questions, kept as YAML files in soth
 4. When `check` says a cited item changed, confirm the citing item still holds, edit it if not,
    then run `sothen clear ID`.
 5. Commit sothen/ with the rest of the work, state/ included.
+
+To find what the ledger already says on a topic, run `sothen show`, which lists every question
+on one line, then `sothen show ID`. A claim that no question cites is not listed; search
+sothen/claims/ for those.
 
 **Files**
 
@@ -247,7 +251,9 @@ def check(
 
 @app.command()
 def show(
-    item_id: Annotated[str, typer.Argument(help="Item ID")],
+    item_id: Annotated[
+        str | None, typer.Argument(help="Item ID; without one, every question on one line")
+    ] = None,
     evidence: Annotated[
         bool,
         typer.Option(
@@ -263,12 +269,20 @@ def show(
         typer.Option("--criterion", help="Question: show only this criterion; repeatable"),
     ] = None,
 ) -> None:
-    """Show an item, what it cites, what cites it, and its flags.
+    """List every question, or show an item, what it cites, what cites it, and its flags.
+
+    Without an ID, each question is one line: its state, the code of its worst issue with a
+    count of other codes, the chosen option or the hypotheses found true, and the title.
 
     For a question, also a matrix of criteria by options with evidence and open-check counts.
     Dependencies that are unchanged are counted, not listed.
     """
     config, snapshot = _open()
+    if item_id is None:
+        if evidence or options or criteria:
+            _fail("--evidence, --option and --criterion need a question ID")
+        typer.echo("\n".join(overview_lines(assess(snapshot, config, date.today()))))
+        return
     if item_id not in snapshot.items:
         _fail(f"no such item: {item_id}")
     focus = Focus(frozenset(options or ()), frozenset(criteria or ()))
