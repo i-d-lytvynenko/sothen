@@ -63,6 +63,7 @@ the viewer but does not cite it.
 - Never delete an item. Set a claim's `status` to `superseded` (with `superseded_by`) or
   `refuted`, or a question's `state` to `withdrawn`, and say why. Deleting loses the record of
   what was believed and why it changed, and leaves the items that cite it pointing at nothing.
+- Search sothen/claims/ before adding a claim, so as not to repeat one.
 - One fact per claim, with its unit and period. Citations, recheck dates and change flags apply
   to a whole claim, so two facts in one claim go stale together, and a number without its unit
   and period cannot be checked again.
