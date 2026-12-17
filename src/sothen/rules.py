@@ -91,6 +91,29 @@ class Assessment:
             if issue.code is Code.UNPINNED and issue.item is not None
         )
 
+    def _reported_claims(self, code: Code, status: DepStatus) -> list[str]:
+        """Claims cited with `status` by an item whose `code` issue is in the report."""
+        targets = {
+            result.target
+            for issue in self.report.issues
+            if issue.code is code and issue.item is not None
+            for result in self.deps[issue.item]
+            if result.status is status and result.target is not None
+        }
+        return sorted(t for t in targets if self.snapshot.claim(t) is not None)
+
+    @property
+    def new_claims(self) -> list[str]:
+        """Cited claims that no item has pinned. An old claim cited in one more place is not new."""
+        pinned = {t for state in self.snapshot.states.values() for t in state.accepted}
+        unpinned = self._reported_claims(Code.UNPINNED, DepStatus.UNPINNED)
+        return [claim_id for claim_id in unpinned if claim_id not in pinned]
+
+    @property
+    def edited_claims(self) -> list[str]:
+        """Claims changed since an item that cites them was last cleared."""
+        return self._reported_claims(Code.CITES_CHANGED, DepStatus.SUSPECT)
+
     def is_reviewed(self, item_id: str) -> bool:
         state = self.snapshot.states.get(item_id)
         return (

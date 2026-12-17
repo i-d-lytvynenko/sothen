@@ -23,7 +23,7 @@ from sothen.issues import CheckOutput, Code, Issue, JsonIssue, Severity, Summary
 from sothen.model import ItemType, Mode
 from sothen.reference import check_reference, field_reference
 from sothen.rules import assess
-from sothen.show import Focus, FocusError, overview_lines, show_lines
+from sothen.show import Focus, FocusError, disturbed_lines, overview_lines, show_lines
 from sothen.store import create_items, init_ledger, load, mint_ids
 
 # The guide for agents lives in the help text so it changes with the code; `--help` is what an
@@ -40,7 +40,9 @@ GUIDE = """A ledger of sources, claims and questions, kept as YAML files in soth
    lists the issue codes. `sothen show ID` explains one item.
 4. When `check` says a cited item changed, confirm the citing item still holds, edit it if not,
    then run `sothen clear ID`.
-5. Commit sothen/ with the rest of the work, state/ included.
+5. When `check` lists the questions after you add a claim, open the few it could disturb. Supersede
+   or refute the old claims it overturns, then run `sothen clear ID` on each item you edited.
+6. Commit sothen/ with the rest of the work, state/ included.
 
 To find what the ledger already says on a topic, run `sothen show`, which lists every question
 on one line, then `sothen show ID`. A claim that no question cites is not listed; search
@@ -241,6 +243,10 @@ def check(
         )
         if issue.hint:
             typer.echo(f"{'':17} -> {issue.hint}")
+    # Not in CI: the one who wrote the claim is not there to answer.
+    if output_format is OutputFormat.TEXT:
+        for line in disturbed_lines(assessment):
+            typer.echo(line)
     typer.echo(
         f"{_count(summary.items, 'item')}: {_count(summary.errors, 'error')}, "
         f"{_count(summary.warnings, 'warning')}, {summary.info} info; "

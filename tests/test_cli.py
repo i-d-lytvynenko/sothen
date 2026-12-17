@@ -98,12 +98,78 @@ def test_check_prints_one_line_for_all_unpinned_citations_of_an_item(project: Pa
 
     lines = runner.invoke(app, ["check"]).output.splitlines()
 
-    question_lines = [line for line in lines if "q-qqqqq" in line and "clm-" in line]
-    claim_lines = [line for line in lines if "clm-ccccc" in line]
+    question_lines = [line for line in lines if line.startswith("WARNING q-qqqqq")]
+    claim_lines = [line for line in lines if line.startswith("WARNING clm-ddddd unpinned")]
     assert len(question_lines) == 1 and len(claim_lines) == 1
     assert "the citations of clm-aaaaa, clm-bbbbb are not pinned yet" in question_lines[0]
     assert "the citation of clm-ccccc is not pinned yet" in claim_lines[0]
     assert "3 unpinned citations" in lines[-1]
+
+
+def support(*claim_ids: str) -> dict[str, object]:
+    return choose_question(
+        [
+            {"claim": claim_id, "option": "alpha", "criterion": "cost", "effect": "supports"}
+            for claim_id in claim_ids
+        ]
+    )
+
+
+@pytest.fixture
+def two_questions(project: Path) -> Path:
+    """q-aaaaa cites clm-aaaaa, which is pinned; q-bbbbb is titled Bank and cites nothing."""
+    write(project / "claims" / "clm-aaaaa.yml", web_claim())
+    write(project / "questions" / "q-aaaaa.yml", support("clm-aaaaa"))
+    write(project / "questions" / "q-bbbbb.yml", choose_question(title="Bank"))
+    assert runner.invoke(app, ["clear", "--unpinned"]).exit_code == 0
+    return project
+
+
+def test_check_lists_every_question_once_while_new_claims_are_unpinned(
+    two_questions: Path,
+) -> None:
+    assert "Bank" not in runner.invoke(app, ["check"]).output
+    for claim_id in ("clm-bbbbb", "clm-ccccc"):
+        write(two_questions / "claims" / f"{claim_id}.yml", web_claim())
+    write(
+        two_questions / "questions" / "q-aaaaa.yml",
+        support("clm-aaaaa", "clm-bbbbb", "clm-ccccc"),
+    )
+
+    output = runner.invoke(app, ["check"]).output
+
+    assert "New claims: clm-bbbbb, clm-ccccc." in output
+    assert output.count("Bank") == 1
+
+    runner.invoke(app, ["clear", "--unpinned"])
+    assert "Bank" not in runner.invoke(app, ["check"]).output
+
+
+def test_check_does_not_list_questions_when_an_old_claim_is_cited_again(
+    two_questions: Path,
+) -> None:
+    write(two_questions / "questions" / "q-bbbbb.yml", support("clm-aaaaa") | {"title": "Bank"})
+
+    output = runner.invoke(app, ["check"]).output
+
+    assert "1 unpinned citation" in output
+    assert "New claim" not in output and "Bank" not in output
+
+
+def test_check_prints_only_a_reminder_for_an_edited_claim(two_questions: Path) -> None:
+    write(two_questions / "claims" / "clm-aaaaa.yml", web_claim(statement="It charges EUR 25."))
+
+    output = runner.invoke(app, ["check"]).output
+
+    assert "Edited claim: clm-aaaaa." in output
+    assert "Bank" not in output
+
+
+def test_github_format_does_not_list_questions(two_questions: Path) -> None:
+    write(two_questions / "claims" / "clm-bbbbb.yml", web_claim())
+    write(two_questions / "questions" / "q-aaaaa.yml", support("clm-aaaaa", "clm-bbbbb"))
+
+    assert "Bank" not in runner.invoke(app, ["check", "--format", "github"]).output
 
 
 @pytest.mark.usefixtures("project")

@@ -250,6 +250,34 @@ def overview_lines(assessment: Assessment) -> list[str]:
     return lines
 
 
+def disturbed_lines(assessment: Assessment) -> list[str]:
+    """Asks which questions a new or edited claim could disturb, so that its author finds the old
+    claims it replaces (q-9u8eq). Empty when there is no such claim or no question."""
+    snapshot = assessment.snapshot
+    if not any(item_type_of(i) is ItemType.QUESTION for i in {*snapshot.items, *snapshot.broken}):
+        return []
+    lines: list[str] = []
+    if new := assessment.new_claims:
+        one = len(new) == 1
+        old = "the new one replaces or contradicts" if one else "the new ones replace or contradict"
+        lines += [
+            (
+                f"New {'claim' if one else 'claims'}: {', '.join(new)}. "
+                f"Which of these questions could {'it' if one else 'they'} disturb?"
+            ),
+            f"Before clearing, open only those with `sothen show ID --evidence` and look for claims {old}.",
+            *(f"  {line}" for line in overview_lines(assessment)),
+        ]
+    if edited := assessment.edited_claims:
+        one = len(edited) == 1
+        lines.append(
+            f"Edited {'claim' if one else 'claims'}: {', '.join(edited)}. If the meaning changed, "
+            f"check which other questions {'it' if one else 'they'} could disturb "
+            "(`sothen show` lists them)."
+        )
+    return lines
+
+
 def show_lines(
     assessment: Assessment, item_id: str, focus: Focus = Focus(), evidence: bool = False
 ) -> list[str]:
