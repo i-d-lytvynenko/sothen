@@ -358,19 +358,39 @@ def test_show_question_prints_option_and_criterion_text(project: Path) -> None:
     assert any(line.strip() == "cost (consider): Low yearly fees." for line in lines)
 
 
-def test_show_evidence_lists_statements_and_open_checks_by_option(project: Path) -> None:
+def test_show_evidence_lists_each_claim_once_with_what_it_bears_on(project: Path) -> None:
+    _question_with_evidence(project)
+    question = choose_question(
+        [
+            {"claim": "clm-aaaaa", "option": "alpha", "criterion": "cost", "effect": "supports"},
+            {"claim": "clm-aaaaa", "option": "beta", "criterion": "cost", "effect": "supports"},
+            {"claim": "clm-bbbbb", "option": "beta", "criterion": "cost", "effect": "against"},
+        ],
+        holds_if=["clm-ccccc"],
+        open_checks=[
+            {"text": "Does beta charge for custody?", "option": "beta", "criterion": "cost"}
+        ],
+    )
+    write(project / "questions" / "q-qqqqq.yml", question)
+
+    output = runner.invoke(app, ["show", "q-qqqqq", "--evidence"]).output
+    lines = output[output.index("  evidence") :].splitlines()
+
+    assert output.count("Alpha charges no fee.") == 1
+    alpha = next(i for i, line in enumerate(lines) if "Alpha charges no fee." in line)
+    assert lines[alpha + 1].strip() == "+ cost (consider): alpha, beta"
+    fees = next(i for i, line in enumerate(lines) if "Fees add up over 30 years." in line)
+    assert lines[fees + 1].strip() == "holds_if"
+    assert "? beta / cost: Does beta charge for custody?" in output
+
+
+def test_show_evidence_prints_notes_and_criterion_facts(project: Path) -> None:
     _question_with_evidence(project)
 
     output = runner.invoke(app, ["show", "q-qqqqq", "--evidence"]).output
-    evidence = output[output.index("  evidence:") :]
 
-    assert (
-        evidence.index("alpha")
-        < evidence.index("Alpha charges no fee.")
-        < evidence.index("Cheapest.")
-    )
-    assert evidence.index("beta") < evidence.index("Does beta charge for custody?")
-    assert evidence.index("(no option)") < evidence.index("Fees add up over 30 years.")
+    assert output.index("Alpha charges no fee.") < output.index("note: Cheapest.")
+    assert "+ cost (consider): (no option)" in output
 
 
 def test_show_evidence_keeps_the_options_asked_for_and_criterion_facts(project: Path) -> None:

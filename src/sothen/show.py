@@ -159,45 +159,60 @@ def _matrix(question: Question, focus: Focus) -> list[str]:
     return lines
 
 
+def _claim_line(assessment: Assessment, claim_id: str) -> str:
+    claim = assessment.snapshot.claim(claim_id)
+    if claim is None:
+        return f"    {claim_id} (missing)"
+    status = f" [{claim.status.value}]" if claim.status is not ClaimStatus.ACTIVE else ""
+    return f"    {claim_id} [{_basis(assessment, claim_id)}]{status} {_one_line(claim.statement)}"
+
+
 def _evidence(assessment: Assessment, question: Question, focus: Focus) -> list[str]:
+    """One entry per claim, so a claim cited for several options is read once. A citation line
+    joins the options that share its effect, criterion and note."""
     columns, rows = _layout(question, focus)
     kinds = {c.id: c.kind.value for c in question.criteria}
-    lines = ["  evidence:"]
-    for option in columns:
-        group: list[str] = []
-        for criterion in rows:
-            entries: list[str] = []
-            for evidence in question.evidence:
-                if evidence.criterion != criterion or option not in (evidence.option_ids or [None]):
-                    continue
-                claim = assessment.snapshot.claim(evidence.claim)
-                if claim is None:
-                    entries.append(f"        {_MARK[evidence.effect]} {evidence.claim} (missing)")
-                    continue
-                status = (
-                    f" [{claim.status.value}]" if claim.status is not ClaimStatus.ACTIVE else ""
-                )
-                entries.append(
-                    f"        {_MARK[evidence.effect]} {evidence.claim} [{_basis(assessment, evidence.claim)}]{status} "
-                    + _one_line(claim.statement)
-                )
-                if evidence.note:
-                    entries.append(f"            note: {_one_line(evidence.note)}")
-            entries += [
-                f"        ? {_one_line(c.text)}"
-                for c in question.open_checks
-                if c.option == option and c.criterion == criterion
-            ]
-            if entries:
-                label = (
-                    NO_CRITERION
-                    if criterion is None
-                    else f"{criterion} ({kinds.get(criterion, 'undeclared')})"
-                )
-                group += [f"      {label}", *entries]
-        if group:
-            lines += [f"    {option or NO_OPTION}", *group]
-    return lines if len(lines) > 1 else ["  evidence: none"]
+    uses: dict[str, dict[tuple[Effect, str | None, str | None], list[str | None]]] = {}
+    for evidence in question.evidence:
+        if evidence.criterion not in rows:
+            continue
+        options = [o for o in evidence.option_ids or [None] if o in columns]
+        if options:
+            key = (evidence.effect, evidence.criterion, evidence.note)
+            uses.setdefault(evidence.claim, {}).setdefault(key, []).extend(options)
+    # Claims follow the criteria they bear on, so one option's case reads in criterion order.
+    order = sorted(uses, key=lambda c: min(rows.index(k[1]) for k in uses[c]))
+    stands: dict[str, list[str]] = {}
+    if not focus:
+        for field, claims in (("holds_if", question.holds_if), ("breaks_if", question.breaks_if)):
+            for claim_id in claims:
+                stands.setdefault(claim_id, []).append(field)
+    order += [c for c in stands if c not in uses]
+
+    lines = ["  evidence (+ supports, - against, X rules out):"]
+    for claim_id in order:
+        lines.append(_claim_line(assessment, claim_id))
+        for (effect, criterion, note), options in uses.get(claim_id, {}).items():
+            label = (
+                NO_CRITERION
+                if criterion is None
+                else f"{criterion} ({kinds.get(criterion, 'undeclared')})"
+            )
+            names = ", ".join(dict.fromkeys(o or NO_OPTION for o in options))
+            lines.append(f"      {_MARK[effect]} {label}: {names}")
+            if note:
+                lines.append(f"          note: {_one_line(note)}")
+        lines += [f"      {field}" for field in stands.get(claim_id, [])]
+    checks = [
+        f"    ? {c.option or NO_OPTION} / {c.criterion or NO_CRITERION}: {_one_line(c.text)}"
+        for c in question.open_checks
+        if c.option in columns and c.criterion in rows
+    ]
+    if len(lines) == 1:
+        lines = ["  evidence: none"]
+    if checks:
+        lines += ["  open checks:", *checks]
+    return lines
 
 
 def overview_lines(assessment: Assessment) -> list[str]:

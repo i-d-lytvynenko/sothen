@@ -265,7 +265,8 @@ def show(
     evidence: Annotated[
         bool,
         typer.Option(
-            "--evidence", help="Question: list claims and open checks by option and criterion"
+            "--evidence",
+            help="Question: list each claim it cites with the options and criteria it bears on, then open checks",
         ),
     ] = False,
     options: Annotated[
