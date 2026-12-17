@@ -1,0 +1,3 @@
+title: A fixed-length list is never empty
+statement: A command that always prints the top few old claims prints them even when none conflicts with the new one, so authors may learn to skip it.
+basis: []

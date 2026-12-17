@@ -1,0 +1,13 @@
+title: A ranking by shared words found 8 of 16 old claims
+statement: >-
+  In a test on this ledger, sothen's 107 claims were ranked by how many uncommon words they share
+  with a new claim. For 8 of 16 new claims, the old claim that each one replaced or contradicted
+  was among the first 5 results.
+basis:
+  - test: >-
+      Drew 16 claims at random from those a question cites in this ledger of 107 claims, and wrote a new claim that replaces or contradicts each in other words. Ranked the title and statement of every claim with BM25, a common formula for text search.
+    done_on: 2026-12-17
+recheck_by: 3026-12-17
+reasoning: >-
+  Reading the first 10 results instead of 5 would have found 2 more old claims, 10 of 16.
+  The new claims were worded differently on purpose, so the ranking may do better on real ones.

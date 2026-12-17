@@ -1,0 +1,5 @@
+title: Some claims change without the command that creates them
+statement: A message shown when a claim is created from a template is missed by people who edit an existing claim and by scripts that write claim files themselves.
+basis:
+  - code: src/sothen/cli.py
+    note: new_claim creates the template; id_ gives scripts their IDs

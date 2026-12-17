@@ -1,0 +1,193 @@
+title: How to find the claims a new one replaces
+question: When someone adds or edits a claim, how should they find the existing claims it may replace or contradict?
+mode: choose
+state: decided
+options:
+  - id: help-rule
+    text: >-
+      Widen the rule in sothen --help. Before adding or editing a claim, search sothen/claims/ in
+      several wordings, then supersede or refute any claim the new one replaces. Today the rule
+      asks for one search, to avoid repeats. No code.
+  - id: shared-words
+    text: >-
+      sothen ranks active claims by the uncommon words they share with the new one, using only the
+      standard library, and lists the top few with the questions that cite them. The author sees the
+      list on the claim's page in the terminal, and again when accepting a new or edited claim as
+      evidence (sothen show and sothen clear).
+  - id: embeddings
+    text: >-
+      sothen ranks active claims by closeness in meaning to the new one, using a text embedding
+      model, and lists the top few in the same places as shared-words.
+  - id: via-questions
+    text: >-
+      While a question or claim cites a new claim that nobody has accepted as evidence yet, the
+      ledger check lists every question on one line each, once per run, and asks which of them the
+      new fact could disturb. The author opens those and checks the claims under them. For an
+      edited claim, the check prints one line instead: if the meaning changed, check which other
+      questions it could disturb.
+  - id: drip
+    text: >-
+      Each new claim makes sothen show a few old active claims, those longest unconfirmed first, and
+      ask whether they still hold. Over many new claims this goes round the whole ledger. Claims that
+      nothing cites are skipped, unless marked conclusion.
+criteria:
+  - id: finds-old
+    kind: must
+    text: The author sees the active claims that the new one may replace or contradict, without having to remember that they exist.
+  - id: other-words
+    kind: consider
+    text: Finds an old claim that says the same thing in other words.
+  - id: unprompted
+    kind: consider
+    text: Works even when the author does not think to look.
+  - id: few-hits
+    kind: consider
+    text: Shows few unrelated claims, so the author reads all that it shows.
+  - id: decided
+    kind: consider
+    text: Reaches claims under decided questions, where a claim that no longer holds leaves a decision resting on it.
+  - id: light
+    kind: consider
+    text: Needs no network, outside service or large download.
+evidence:
+  - claim: clm-335b8
+    effect: against
+    option: [help-rule, shared-words]
+    criterion: finds-old
+    note: an old claim in other words stays hidden
+  - claim: clm-ic46f
+    effect: supports
+    option: embeddings
+    criterion: finds-old
+  - claim: clm-uctqv
+    effect: supports
+    option: via-questions
+    criterion: finds-old
+    note: nearly every claim can be reached from a question
+  - claim: clm-udh6u
+    effect: against
+    option: drip
+    criterion: finds-old
+    note: the related claim comes up only by chance
+  - claim: clm-335b8
+    effect: supports
+    option: null
+    criterion: other-words
+  - claim: clm-335b8
+    effect: against
+    option: [help-rule, shared-words]
+    criterion: other-words
+  - claim: clm-ic46f
+    effect: supports
+    option: embeddings
+    criterion: other-words
+  - claim: clm-9y9rj
+    effect: supports
+    option: via-questions
+    criterion: other-words
+  - claim: clm-3uppe
+    effect: supports
+    option: null
+    criterion: unprompted
+    note: a step the author has to choose to take can be skipped
+  - claim: clm-3uppe
+    effect: against
+    option: help-rule
+    criterion: unprompted
+  - claim: clm-k77cs
+    effect: supports
+    option: [shared-words, embeddings, via-questions, drip]
+    criterion: unprompted
+  - claim: clm-c555y
+    effect: against
+    option: drip
+    criterion: unprompted
+    note: old claims are shown only when a claim is created from a template
+  - claim: clm-4ueth
+    effect: against
+    option: [shared-words, embeddings]
+    criterion: unprompted
+    note: both show their list at the step this agent rushed through
+  - claim: clm-ntrzq
+    effect: against
+    option: drip
+    criterion: unprompted
+    note: one batch shows old claims once, while the author has nine new ones to write
+  - claim: clm-i4unh
+    effect: supports
+    option: null
+    criterion: few-hits
+  - claim: clm-g7ev8
+    effect: against
+    option: help-rule
+    criterion: few-hits
+    note: and the rule asks for several searches
+  - claim: clm-j2t43
+    effect: supports
+    option: [shared-words, embeddings, drip]
+    criterion: few-hits
+  - claim: clm-633a8
+    effect: against
+    option: [shared-words, embeddings, drip]
+    criterion: few-hits
+  - claim: clm-prxi6
+    effect: against
+    option: via-questions
+    criterion: few-hits
+    note: each question opened adds about 6 claims, most of them unrelated
+  - claim: clm-2w99i
+    effect: supports
+    option: null
+    criterion: decided
+  - claim: clm-8zk26
+    effect: supports
+    option: [help-rule, shared-words, embeddings]
+    criterion: decided
+    note: they look at every claim, so the state of a question does not matter
+  - claim: clm-24iju
+    effect: supports
+    option: via-questions
+    criterion: decided
+    note: the list holds decided questions too
+  - claim: clm-udh6u
+    effect: supports
+    option: drip
+    criterion: decided
+    note: it goes round every cited claim, whatever the state of its question
+  - claim: clm-qsre3
+    effect: against
+    option: embeddings
+    criterion: light
+  - claim: clm-k7eac
+    effect: supports
+    option: via-questions
+    criterion: finds-old
+  - claim: clm-9yrdb
+    effect: against
+    option: shared-words
+    criterion: finds-old
+  - claim: clm-b5yiv
+    effect: against
+    option: via-questions
+    criterion: few-hits
+chosen: via-questions
+decided_on: 2026-12-17
+probability: 70%
+revisit: 2027-06-17
+scope: >-
+  Covers finding the candidates at the moment a claim is written. Whether two claims do conflict
+  is left to the person or agent reading them. Leaves out claims that stop holding when no new
+  claim is written, such as after a change in the code, and going through the whole ledger to
+  clean it up. Finding items by topic is q-s99mw.
+notes: >-
+  On light, only embeddings has evidence. The other options print or rank text that sothen already
+  loads, so they need no network, service or download. On other-words, drip has none: it
+  does not look for related claims, so wording does not come into it.
+
+  The main risk is that authors ignore the list when it appears during other work, which no test
+  has covered. Before release, give a fresh agent with only the help text a task that adds a claim,
+  and see whether it opens the right question. No real case of a missed old claim is known yet, so
+  how often this happens is a guess.
+
+  embeddings was not tested. On the test sample it could find at most one old claim more than
+  via-questions did.

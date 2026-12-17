@@ -1,0 +1,3 @@
+title: Embedding models match sentences by meaning
+statement: A text embedding model can place two sentences about the same thing close together even when they share few words, but closeness does not tell whether they agree or conflict.
+basis: []

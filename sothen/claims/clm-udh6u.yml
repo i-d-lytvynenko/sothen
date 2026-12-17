@@ -1,0 +1,7 @@
+title: Claims picked by age are rarely about the new claim
+statement: If sothen picks which old claims to show by how long ago someone last confirmed them, the ones it shows usually have nothing to do with the claim being written.
+basis: []
+reasoning: >-
+  Say a ledger has 100 claims, a new one contradicts one of them, and sothen shows the 3 that were
+  confirmed longest ago. The contradicted claim is among those 3 only by luck, about 3 times in
+  100. It does come up in the end, once enough new claims have been written.

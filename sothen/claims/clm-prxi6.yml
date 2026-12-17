@@ -1,0 +1,6 @@
+title: A question in this ledger cites a median of 6 claims
+statement: In this ledger on 2026-12-16, a question cited between 1 and 15 claims, with a median of 6, over 16 questions.
+basis:
+  - test: Counted the different claims in evidence, holds_if and breaks_if of each question, leaving out q-9u8eq.
+    done_on: 2026-12-16
+recheck_by: 2027-01-16

@@ -1,0 +1,12 @@
+title: In one test, checking a new claim through the question list took reading about 9 old ones
+statement: >-
+  In a test on this ledger, an agent picked 1 to 3 questions to open for each of 16 new claims.
+  Reading every claim under the picked questions meant reading 9 old claims for a typical new
+  claim (the median), and 27 for the worst one.
+basis:
+  - test: >-
+      Counted the different claims under the questions picked in the test of clm-k7eac, for the 16 new claims that replace or contradict one.
+    done_on: 2026-12-17
+recheck_by: 3026-12-17
+reasoning: >-
+  A reader who stops at the first question reads less. It held the old claim in 14 of 16 cases.

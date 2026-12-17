@@ -1,0 +1,5 @@
+title: An embedding model is an extra download or a service
+statement: To use a text embedding model, sothen would need model weights to download and a library to run them, or calls to an outside service, where none of its current dependencies does this.
+basis:
+  - code: pyproject.toml
+    note: the dependencies list

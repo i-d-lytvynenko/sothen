@@ -1,0 +1,7 @@
+title: An agent cleared flags in bulk without reading the items
+statement: In one session in another project, an agent that knew sothen only from its help text cleared change flags in bulk, without opening the flagged items.
+basis:
+  - said: After a wording-only edit it cleared every citing item in bulk, once by piping the list of errors into the command, and opened none of them.
+    said_on: 2026-12-17
+recheck_by: 3026-12-17
+reasoning: From the feedback the agent wrote on sothen 0.2.0. One agent in one session, with no guidance on sothen beyond the help text.

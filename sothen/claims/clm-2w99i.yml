@@ -1,0 +1,6 @@
+title: Most cited claims are under a decided question
+statement: In this ledger on 2026-12-16, 99 of the 104 claims cited by a question were cited by a decided one.
+basis:
+  - test: Counted the claims in evidence, holds_if and breaks_if of 16 questions, leaving out q-9u8eq, and looked up the state of each question.
+    done_on: 2026-12-16
+recheck_by: 2027-01-16
