@@ -214,12 +214,13 @@ def check(
 ) -> None:
     """Validate the ledger. Writes nothing; exits 0 with no errors, 1 with any, 2 if it could not check."""
     config, snapshot = _open()
-    report = assess(snapshot, config, date.today()).report
+    assessment = assess(snapshot, config, date.today())
+    report = assessment.report
     summary = Summary(
         errors=report.count(Severity.ERROR),
         warnings=report.count(Severity.WARNING),
         info=report.count(Severity.INFO),
-        unpinned=sum(1 for i in report.issues if i.code is Code.UNPINNED),
+        unpinned=assessment.unpinned,
         unreviewed=sum(1 for i in report.issues if i.code is Code.UNREVIEWED),
         ignored=report.ignored,
         items=len(snapshot.items) + len(snapshot.broken),

@@ -60,7 +60,12 @@ def _cites(snapshot: Snapshot, item_id: str, target: str, today: date) -> list[D
     pinned = state.accepted.get(target) if state is not None else None
     if pinned is None:
         results.append(
-            DepResult(DepKind.CITES, DepStatus.UNPINNED, target, f"{target} was never cleared")
+            DepResult(
+                DepKind.CITES,
+                DepStatus.UNPINNED,
+                target,
+                f"the citation of {target} is not pinned yet",
+            )
         )
     elif pinned != snapshot.fingerprints[target]:
         results.append(
@@ -94,6 +99,10 @@ def evaluate(snapshot: Snapshot, item_id: str, today: date) -> list[DepResult]:
 
 def evaluate_all(snapshot: Snapshot, today: date) -> dict[str, list[DepResult]]:
     return {item_id: evaluate(snapshot, item_id, today) for item_id in snapshot.items}
+
+
+def unpinned_targets(results: list[DepResult]) -> list[str]:
+    return [r.target for r in results if r.status is DepStatus.UNPINNED and r.target is not None]
 
 
 def flagged(results: dict[str, list[DepResult]]) -> set[str]:

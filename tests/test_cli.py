@@ -86,6 +86,26 @@ def test_bulk_flow_reaches_a_clean_check(project: Path) -> None:
     assert summary["unpinned"] == 0 and summary["errors"] == 0
 
 
+def test_check_prints_one_line_for_all_unpinned_citations_of_an_item(project: Path) -> None:
+    for claim_id in ("clm-aaaaa", "clm-bbbbb", "clm-ccccc"):
+        write(project / "claims" / f"{claim_id}.yml", web_claim())
+    evidence = [
+        {"claim": claim_id, "option": "alpha", "criterion": "cost", "effect": "supports"}
+        for claim_id in ("clm-aaaaa", "clm-bbbbb")
+    ]
+    write(project / "questions" / "q-qqqqq.yml", choose_question(evidence))
+    write(project / "claims" / "clm-ddddd.yml", inferred_claim("clm-ccccc"))
+
+    lines = runner.invoke(app, ["check"]).output.splitlines()
+
+    question_lines = [line for line in lines if "q-qqqqq" in line and "clm-" in line]
+    claim_lines = [line for line in lines if "clm-ccccc" in line]
+    assert len(question_lines) == 1 and len(claim_lines) == 1
+    assert "the citations of clm-aaaaa, clm-bbbbb are not pinned yet" in question_lines[0]
+    assert "the citation of clm-ccccc is not pinned yet" in claim_lines[0]
+    assert "3 unpinned citations" in lines[-1]
+
+
 @pytest.mark.usefixtures("project")
 def test_json_output_keeps_its_keys() -> None:
     runner.invoke(app, ["new", "claim"])

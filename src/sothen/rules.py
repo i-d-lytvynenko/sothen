@@ -16,7 +16,7 @@ from sothen.analysis import (
     ruled_out,
 )
 from sothen.config import PERSONAL_RECHECK, Config
-from sothen.deps import DepKind, DepResult, DepStatus, evaluate_all, flagged
+from sothen.deps import DepKind, DepResult, DepStatus, evaluate_all, flagged, unpinned_targets
 from sothen.graph import Snapshot
 from sothen.issues import Code, Issue, Severity
 from sothen.model import (
@@ -51,7 +51,6 @@ _DEP_CODE: dict[tuple[DepKind, DepStatus], Code] = {
     (DepKind.CITES, DepStatus.INVALID): Code.CITES_INVALID,
     (DepKind.CITES, DepStatus.SUSPECT): Code.CITES_CHANGED,
     (DepKind.CITES, DepStatus.STALE): Code.CITES_STALE,
-    (DepKind.CITES, DepStatus.UNPINNED): Code.UNPINNED,
 }
 _SEVERITY_ORDER = {Severity.ERROR: 0, Severity.WARNING: 1, Severity.INFO: 2}
 
@@ -82,6 +81,15 @@ class Assessment:
     flagged: set[str]
     affected: dict[str, set[str]]
     report: Report
+
+    @property
+    def unpinned(self) -> int:
+        """Citations not yet pinned, without those whose issue is ignored."""
+        return sum(
+            len(unpinned_targets(self.deps[issue.item]))
+            for issue in self.report.issues
+            if issue.code is Code.UNPINNED and issue.item is not None
+        )
 
     def is_reviewed(self, item_id: str) -> bool:
         state = self.snapshot.states.get(item_id)
@@ -216,13 +224,25 @@ def _dependency_issues(snapshot: Snapshot, deps: dict[str, list[DepResult]]) -> 
                     hint = f"check that {item_id} still holds, then `sothen clear {item_id}`"
                 case Code.CITES_INVALID:
                     hint = "cite the replacement claim instead"
-                case Code.UNPINNED:
-                    hint = f"`sothen clear {item_id}` (or `sothen clear --unpinned`)"
                 case Code.STALE:
                     hint = "re-verify the basis and move recheck_by forward"
                 case _:
                     pass
             yield Issue(code, item_id, result.reason, hint)
+        # One issue per citing item, with the fix in the message: a new item often has many
+        # unpinned citations, and one command pins them all.
+        if targets := unpinned_targets(results):
+            cited = ", ".join(targets)
+            subject = (
+                f"the citation of {cited} is"
+                if len(targets) == 1
+                else f"the citations of {cited} are"
+            )
+            yield Issue(
+                Code.UNPINNED,
+                item_id,
+                f"{subject} not pinned yet; run `sothen clear --unpinned {item_id}`",
+            )
 
 
 def _state_issues(snapshot: Snapshot) -> Iterator[Issue]:

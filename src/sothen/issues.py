@@ -94,7 +94,7 @@ SPEC: dict[Code, CodeSpec] = {
     Code.CITES_INVALID: CodeSpec(_E, "a cited claim is superseded or refuted"),
     Code.CITES_CHANGED: CodeSpec(_E, "a cited item changed since the last `sothen clear`"),
     Code.CITES_STALE: CodeSpec(_W, "a cited claim is past its recheck_by"),
-    Code.UNPINNED: CodeSpec(_W, "a citation was never pinned by `sothen clear`"),
+    Code.UNPINNED: CodeSpec(_W, "a citation is not yet pinned by `sothen clear`"),
     Code.CYCLE: CodeSpec(_E, "claims cite each other in a loop"),
     Code.ORPHAN_STATE: CodeSpec(_E, "a state file has no item"),
     Code.STALE_ACCEPT: CodeSpec(_E, "the state file pins an item the item no longer cites"),
