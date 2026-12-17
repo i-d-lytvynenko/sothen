@@ -40,8 +40,8 @@ GUIDE = """A ledger of sources, claims and questions, kept as YAML files in soth
    lists the issue codes. `sothen show ID` explains one item.
 4. When `check` says a cited item changed, confirm the citing item still holds, edit it if not,
    then run `sothen clear ID`.
-5. When `check` lists the questions after you add a claim, open the few it could disturb. Supersede
-   or refute the old claims it overturns, then run `sothen clear ID` on each item you edited.
+5. When `check` lists the questions after you add a claim, open the few it could disturb, settle
+   any conflict (see Rules), then run `sothen clear ID` on each item you edited.
 6. Commit sothen/ with the rest of the work, state/ included.
 
 To find what the ledger already says on a topic, run `sothen show`, which lists every question
@@ -63,16 +63,16 @@ the viewer but does not cite it.
 - Do not write an ID by hand. `new` and `id` pick IDs at random and skip ones already taken;
   an ID typed by hand can overwrite an item or clash with one added on another branch.
 - Never delete an item. Set a claim's `status` to `superseded` (with `superseded_by`) or
-  `refuted`, or a question's `state` to `withdrawn`, and say why. Deleting loses the record of
-  what was believed and why it changed, and leaves the items that cite it pointing at nothing.
+  `refuted`, or a question's `state` to `withdrawn`, and say why, so the record stays.
 - Search sothen/claims/ before adding a claim, so as not to repeat one.
 - One fact per claim, with its unit and period. Citations, recheck dates and change flags apply
   to a whole claim, so two facts in one claim go stale together, and a number without its unit
   and period cannot be checked again.
 - A quote is copied word for word from the source, so a reader can check the statement against
   it without opening the source.
-- When two claims conflict, keep both; each names the other in `reasoning`, and a question
-  settles them. Dropping one hides that the sources disagree.
+- When a new claim contradicts an old one, refute the old one if its evidence never held, or
+  supersede it if it is outdated or the new evidence is clearly stronger. Otherwise keep both:
+  each names the other in `reasoning`, and the question that rests on the old one cites both.
 - The ledger holds only what is true or false. Items are cited, rechecked and flagged when they
   change, and a note or a task can be none of these. Handoff notes and to-do lists go
   elsewhere; a task that belongs to one question is an `open_checks` entry on it.
