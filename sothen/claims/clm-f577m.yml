@@ -1,0 +1,7 @@
+title: An explain question holds rival hypotheses with outcomes
+statement: >-
+  A sothen explain question already holds rival hypotheses, each with a prior and an outcome, and
+  cites claims as evidence for or against each one.
+basis:
+  - code: src/sothen/model.py
+    note: Mode, Outcome and the option fields prior, moves_if and outcome

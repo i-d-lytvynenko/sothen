@@ -1,0 +1,7 @@
+title: Editing a claim flags only the items that accepted it
+statement: >-
+  sothen flags a citation as changed only when the citing item has accepted the claim, which pins
+  its fingerprint, so editing a claim that no item has accepted yet flags nothing.
+basis:
+  - code: src/sothen/deps.py
+    note: _cites, where a citation with no pinned fingerprint is unpinned, not changed

@@ -1,0 +1,8 @@
+title: The cited-by list does not say why an item cites a claim
+statement: >-
+  When sothen shows a claim, it lists each item that cites it by ID and title only, so a reader
+  learns that a question cites the claim but not whether the question is weighing it against
+  another claim.
+basis:
+  - code: src/sothen/show.py
+    note: _label and the cited-by tree in show_lines

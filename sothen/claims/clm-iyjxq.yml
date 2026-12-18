@@ -1,0 +1,7 @@
+title: sothen keeps no past values of an item's fields
+statement: >-
+  sothen stores only the current item files and, in state/, the pinned fingerprints and review
+  stamps, so a field removed from an item can be found later only in git history.
+basis:
+  - code: src/sothen/model.py
+    note: ItemState, which holds reviewed and accepted only

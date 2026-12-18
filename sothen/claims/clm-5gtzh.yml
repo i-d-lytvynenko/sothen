@@ -1,0 +1,8 @@
+title: Every field and issue code is in the help text
+statement: >-
+  Each field a user writes in a sothen item and each issue code that check reports is listed in
+  the help text with what it means, since the tests fail on one without a description, so each
+  new field or check is one more entry a reader of the help meets.
+basis:
+  - code: tests/test_reference.py
+    note: test_every_field_says_what_it_holds and test_check_help_lists_every_issue_code

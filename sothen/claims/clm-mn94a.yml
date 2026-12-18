@@ -1,0 +1,8 @@
+title: sothen writes each new item from a template in code
+statement: >-
+  When sothen creates an item, it writes the file from a template built in code, per item type and
+  question mode, so a new kind of template is one more branch there; the explain question
+  template has one empty hypothesis and no evidence.
+basis:
+  - code: src/sothen/store.py
+    note: template()

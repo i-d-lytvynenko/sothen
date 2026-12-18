@@ -1,0 +1,14 @@
+title: In one timing, building the cited-by index took under 1 ms
+statement: >-
+  On this repo's own ledger of 145 items, sothen took about 110 to 120 ms to load every item file
+  and under 1 ms to build the index of which items cite each claim, so a second index of links
+  between claims, built the same way on each run, would add almost nothing to a command.
+basis:
+  - test: >-
+      Timed store.load and Snapshot.cited_by from src/sothen/graph.py with time.perf_counter, three
+      runs on the maintainer's machine: load took 112 to 117 ms and cited_by 0.75 to 0.95 ms each time.
+    done_on: 2026-12-18
+recheck_by: 2027-01-18
+reasoning: >-
+  Every sothen command already loads the whole ledger, so only the index pass is extra. Load time
+  grows with the number of items; the pass is one loop over the citations already parsed.

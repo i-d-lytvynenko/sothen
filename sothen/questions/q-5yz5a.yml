@@ -1,0 +1,228 @@
+title: How to record that two active claims conflict
+question: When a new claim contradicts an old one and neither is refuted or superseded, how should the ledger record the conflict?
+mode: choose
+state: decided
+options:
+  - id: conflict-question
+    text: >-
+      The author opens an explain question about the conflict, which sothen writes from the two
+      claim IDs (a new flag on sothen new question). Its title and question name both claims, it
+      has three hypotheses at equal priors (the first claim is wrong, the second is wrong, or both
+      hold under different conditions), and its evidence cites each claim for its own side. The
+      author edits the wording and priors where needed. Neither claim names the other. A rule in
+      the help text asks for this.
+  - id: disputes-field
+    text: >-
+      As conflict-question, and the written question also names the claims in conflict, two or
+      more, in a new disputes field. While the question is open, sothen marks each claim as
+      disputed, with the question's ID, wherever it lists the claim, and the ledger check warns on
+      every other item that cites a disputed claim, questions and claims alike. Once the question is decided, check warns while
+      the claims are still active: if they hold under different conditions, each is superseded by
+      a claim that names its conditions. Check skips an item that cites every claim in the
+      conflict, since it has weighed them; a conflict that cannot be settled ends with the question
+      decided as unresolved and each item that relies on one claim citing the others too. If a
+      disputed claim is superseded while the question is open, check warns on the question and
+      hints to name the replacement instead.
+  - id: contradicts
+    text: >-
+      Either claim names the other in a new contradicts field, which the fingerprint leaves out as
+      it leaves out title, so adding it flags nothing. sothen shows the link on both claims wherever
+      it lists them, and while both are active the ledger check warns on every item that cites
+      either one. The conflict is settled by refuting one claim, or by superseding each with a
+      claim that names its conditions. An explain question is opened only when the answer needs
+      weighing; no question is needed to record the conflict. Check skips an item that cites both
+      claims, since it has weighed them; a conflict that cannot be settled ends with each item that
+      relies on one claim citing the other too. If a linked claim is superseded while the other is
+      active, check warns on the claim that holds the link and hints to move it to the replacement.
+  - id: new-side
+    text: >-
+      Only the newer claim names the older one in reasoning, while no item has accepted the newer
+      claim yet, and the older claim is left as it is. Wherever sothen lists the older claim, it
+      shows the claims that name it in reasoning. No field is added; the rule in the help text
+      changes. When both claims are already accepted, the conflict goes in an explain question, as
+      in conflict-question.
+criteria:
+  - id: no-false-flags
+    kind: must
+    text: Recording the conflict flags none of the items that cite either claim.
+  - id: least-effort
+    kind: must
+    text: >-
+      Recording a conflict takes no more steps than naming it in a claim's reasoning, so the proper
+      way is also the easiest.
+  - id: both-sides
+    kind: consider
+    text: A reader of either claim sees that it is disputed, and where, without searching.
+  - id: citer-told
+    kind: consider
+    text: An item that rests on one of the claims, a question or a claim such as a finding, is told about the conflict.
+  - id: settled
+    kind: consider
+    text: Once the conflict is settled, a claim found wrong or too broad does not stay active.
+  - id: kept-record
+    kind: consider
+    text: A conflict that turns out to be none leaves a record that says so, so nobody raises it again.
+  - id: small-schema
+    kind: consider
+    text: Few new fields, modes or commands to learn.
+evidence:
+  - claim: clm-4ueth
+    effect: supports
+    option: null
+    criterion: no-false-flags
+    note: flags after a wording-only edit were cleared unread, so flags that mean nothing wear down the ones that do
+  - claim: clm-exc9s
+    effect: supports
+    option: [conflict-question, disputes-field]
+    criterion: no-false-flags
+    note: a fingerprint reads only the item's own file, so a new question citing a claim leaves it unchanged
+  - claim: clm-exc9s
+    effect: supports
+    option: contradicts
+    criterion: no-false-flags
+    note: title is already left out of the fingerprint, so a new field can be too
+  - claim: clm-mn94a
+    effect: supports
+    option: [conflict-question, disputes-field]
+    criterion: least-effort
+    note: one command writes the whole question, and the title already names the conflict
+  - claim: clm-28dwg
+    effect: supports
+    option: contradicts
+    criterion: least-effort
+    note: like a line in reasoning, the field is one line on a claim that already exists
+  - claim: clm-265cd
+    effect: supports
+    option: disputes-field
+    criterion: both-sides
+    note: sothen already works out each listed item's status, so it can add disputed to it
+  - claim: clm-265cd
+    effect: supports
+    option: contradicts
+    criterion: both-sides
+    note: sothen can show the link on the claim that does not hold the field
+  - claim: clm-2685j
+    effect: supports
+    option: contradicts
+    criterion: both-sides
+    note: the link on the other claim is worked out on each run at almost no cost
+  - claim: clm-3uppe
+    effect: against
+    option: conflict-question
+    criterion: citer-told
+    note: only a rule asks the author to tell the questions that rest on the old claim
+  - claim: clm-k77cs
+    effect: supports
+    option: [disputes-field, contradicts]
+    criterion: citer-told
+    note: the warning comes in the check the author already runs
+  - claim: clm-3uppe
+    effect: against
+    option: conflict-question
+    criterion: settled
+    note: only a rule asks the author to refute or supersede the claim found wrong
+  - claim: clm-k77cs
+    effect: supports
+    option: [disputes-field, contradicts]
+    criterion: settled
+    note: the warning stays until one claim is refuted or both are superseded
+  - claim: clm-f577m
+    effect: supports
+    option: conflict-question
+    criterion: small-schema
+    note: a conflict fits the explain mode as it is
+  - claim: clm-5gtzh
+    effect: against
+    option: disputes-field
+    criterion: small-schema
+    note: one field, a disputed mark and two warnings
+  - claim: clm-5gtzh
+    effect: against
+    option: contradicts
+    criterion: small-schema
+    note: one field and one warning
+  - claim: clm-wnpfm
+    effect: supports
+    option: new-side
+    criterion: no-false-flags
+    note: the newer claim's reasoning is written before any item accepts it
+  - claim: clm-28dwg
+    effect: supports
+    option: new-side
+    criterion: least-effort
+    note: one line on the newer claim and none on the older, unless both are already accepted, which takes a new question
+  - claim: clm-z2gsm
+    effect: supports
+    option: new-side
+    criterion: both-sides
+    note: sothen already finds the IDs in reasoning, so it can list on the older claim which claims name it
+  - claim: clm-2685j
+    effect: supports
+    option: new-side
+    criterion: both-sides
+    note: the list on the older claim is worked out on each run at almost no cost
+  - claim: clm-z2gsm
+    effect: against
+    option: new-side
+    criterion: citer-told
+    note: the link has no kind, so check cannot tell a conflict from a mention and warn the citers
+  - claim: clm-z2gsm
+    effect: against
+    option: new-side
+    criterion: settled
+    note: the link has no kind, so check cannot tell that a conflict is still open
+  - claim: clm-5gtzh
+    effect: supports
+    option: new-side
+    criterion: small-schema
+    note: no new field, mode or issue code
+  - claim: clm-jvg7f
+    effect: supports
+    option: conflict-question
+    criterion: both-sides
+    note: the cited-by list shows the title, and the written title names the conflict
+  - claim: clm-jvg7f
+    effect: against
+    option: contradicts
+    criterion: both-sides
+    note: a question that works out the conflict shows in the cited-by list like any other citer, so the link does not say where the conflict is weighed
+  - claim: clm-yqev8
+    effect: supports
+    option: disputes-field
+    criterion: both-sides
+    note: one disputes list names every claim in the conflict, so a reader of any of them sees all the others
+  - claim: clm-yqev8
+    effect: against
+    option: contradicts
+    criterion: both-sides
+    note: when three claims conflict, a reader of one sees only the links written to it
+  - claim: clm-gxn4h
+    effect: supports
+    option: [conflict-question, disputes-field]
+    criterion: kept-record
+    note: the question stays, with the outcome that the claims did not conflict
+  - claim: clm-iyjxq
+    effect: against
+    option: contradicts
+    criterion: kept-record
+    note: the field is removed when the alarm proves false, so the record is left only in git history
+  - claim: clm-v98ui
+    effect: against
+    option: new-side
+    criterion: kept-record
+    note: saying in the newer claim's reasoning that there was no conflict flags its citers once they have accepted it
+holds_if: [clm-v98ui]
+open_checks: []
+chosen: disputes-field
+probability: 80%
+decided_on: 2026-12-18
+revisit: 2027-01-18
+scope: >-
+  Covers how a conflict between two active claims is recorded and settled once someone has found
+  it. Finding it is q-9u8eq. Edits that keep a claim's meaning but still flag its citers, such as
+  rewording, are left out. The current rule, where each claim names the other in reasoning, is
+  not an option: it fails no-false-flags.
+notes: >-
+  Any option replaces the rule in the help text and the words "claims it conflicts with" in
+  the help for reasoning. The cells for disputes-field, contradicts and new-side, and the written
+  question in conflict-question, describe designs that are not built.

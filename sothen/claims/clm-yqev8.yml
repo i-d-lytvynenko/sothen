@@ -1,0 +1,6 @@
+title: A conflict list on a claim covers only that claim's pairs
+statement: >-
+  A list of conflicting claims kept on one claim says that this claim conflicts with each one
+  listed, not whether those conflict with each other, so three claims that all conflict need a
+  link for each of the three pairs, while a list kept on a question can name all three at once.
+basis: []

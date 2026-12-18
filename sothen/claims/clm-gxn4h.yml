@@ -1,0 +1,10 @@
+title: A question stays in the ledger after it ends
+statement: >-
+  The help text forbids deleting items, so a question ends as decided or withdrawn and stays in
+  the ledger with its options, outcomes and notes.
+basis:
+  - code: src/sothen/cli.py
+    note: the rule "Never delete an item" in the help text
+  - code: src/sothen/model.py
+    note: QuestionState
+reasoning: The rule is not enforced in code.

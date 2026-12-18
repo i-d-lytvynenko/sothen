@@ -1,0 +1,10 @@
+title: Naming a conflict in reasoning flags the claim's citers
+statement: >-
+  A claim's reasoning counts toward its fingerprint, so adding a line there that names a
+  conflicting claim flags every item that cites it, though the claim says the same as before.
+basis:
+  - code: src/sothen/fingerprint.py
+    note: MEANING_FIELDS for claims
+reasoning: >-
+  The rule in the help text asked for this edit when two claims conflict and both stay active,
+  and the new claim's half of the link costs nothing only because nothing cites it yet.

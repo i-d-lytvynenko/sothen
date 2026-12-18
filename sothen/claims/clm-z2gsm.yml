@@ -1,0 +1,11 @@
+title: An ID written in prose is a link with no kind
+statement: >-
+  sothen finds each item ID written in a claim's statement, reasoning and basis notes and links it
+  in the viewer, but keeps no kind with the link, so a claim named in reasoning as conflicting
+  looks the same as one named for any other reason.
+basis:
+  - code: src/sothen/rules.py
+    note: _text_fields, which lists the prose fields searched for IDs
+reasoning: >-
+  The item page lists what cites a claim but not the claims whose prose names it, so showing those
+  would be new code.

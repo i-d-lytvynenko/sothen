@@ -1,0 +1,8 @@
+title: A question is a new file with its own required fields
+statement: >-
+  Recording a conflict as a sothen explain question means writing a new item file with a title,
+  the question and a mode, and options that state the rival hypotheses, while naming the conflict
+  in reasoning is one line on a claim that already exists.
+basis:
+  - code: src/sothen/model.py
+    note: the required fields of Question, and Option in explain mode
