@@ -10,6 +10,12 @@ and `sothen new TYPE --help` before changing what users write in a ledger.
 This repo keeps its own ledger in `sothen/`; the package is in `src/sothen/`. Run
 `sothen --help` before editing the ledger.
 
+When people or agents use sothen in an odd way, such as a status note in a title or a field used
+for something it was not made for, take it as a sign that the proper way costs more: the help does
+not say how, it takes more steps, or no command does it. Fix that cause rather than adding a rule
+against the odd use, since each rule is one more thing to remember. When you design a feature,
+make its proper use the one with the fewest steps.
+
 ## Documentation
 
 Docs hold only what the code cannot tell a reader. There are three places, and each fact goes
