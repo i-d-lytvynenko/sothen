@@ -185,7 +185,8 @@ class OptionSupport:
 def option_support(
     snapshot: Snapshot, config: Config, bases: dict[str, DerivedBasis], question: Question
 ) -> list[OptionSupport]:
-    """Per option: evidence counted by basis, and the weak claims among its support."""
+    """Per option: evidence from active claims counted by basis, and the weak claims among
+    its support."""
     eliminated = ruled_out(snapshot, config, bases, question)
     result: list[OptionSupport] = []
     for option in question.options:
@@ -197,7 +198,7 @@ def option_support(
             if option.id not in evidence.option_ids:
                 continue
             derived = bases.get(evidence.claim)
-            if derived is None:
+            if derived is None or not _active(snapshot, evidence.claim):
                 continue
             counts[derived.effective] += 1
             if evidence.effect is Effect.SUPPORTS:

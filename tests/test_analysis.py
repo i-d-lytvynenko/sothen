@@ -187,6 +187,31 @@ def test_support_summary_counts_only_evidence_naming_the_option(ledger: LedgerDi
     assert (support["beta"].by_basis, support["beta"].supports) == ({}, 0)
 
 
+def test_support_summary_leaves_out_refuted_and_superseded_claims(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", web_claim(status="refuted"))
+    ledger.write("clm-bbbbb", web_claim(status="superseded", superseded_by=["clm-ccccc"]))
+    ledger.write("clm-ccccc", web_claim())
+    ledger.write(
+        "q-qqqqq",
+        choose_question(
+            [
+                {"claim": c, "option": "alpha", "criterion": "cost", "effect": "supports"}
+                for c in ("clm-aaaaa", "clm-bbbbb", "clm-ccccc")
+            ]
+        ),
+    )
+    assessment = ledger.assess()
+    question = assessment.snapshot.items["q-qqqqq"].data
+    assert isinstance(question, Question)
+
+    support = {
+        s.option: s
+        for s in option_support(assessment.snapshot, assessment.config, assessment.bases, question)
+    }
+
+    assert (support["alpha"].by_basis, support["alpha"].supports) == ({Basis.OFFICIAL: 1}, 1)
+
+
 def test_verify_next_ranks_weak_or_stale_claims_by_dependents(ledger: LedgerDir) -> None:
     ledger.write("clm-aaaaa", web_claim(source_type="secondary"))
     ledger.write("clm-bbbbb", web_claim(recheck_by="2026-01-01"))
