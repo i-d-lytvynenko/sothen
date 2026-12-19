@@ -18,7 +18,7 @@ from sothen.analysis import (
     possibly_affected,
     ruled_out,
 )
-from sothen.config import PERSONAL_RECHECK, Config
+from sothen.config import CONFIG_FILE, PERSONAL_RECHECK, Config
 from sothen.deps import DepKind, DepResult, DepStatus, evaluate_all, flagged, unpinned_targets
 from sothen.graph import Snapshot
 from sothen.issues import Code, Issue, Severity
@@ -162,6 +162,9 @@ def assess(snapshot: Snapshot, config: Config, today: date) -> Assessment:
     kept = [
         i for i in issues if not any(i.item == g.item and i.code is g.code for g in config.ignores)
     ]
+    ignored = len(issues) - len(kept)
+    # Added after the filter, so an entry cannot silence the warning about itself.
+    kept.extend(_unknown_ignores(snapshot, config))
     kept.sort(key=lambda i: (_SEVERITY_ORDER[i.severity], i.item or "", i.code.value, i.message))
     return Assessment(
         snapshot=snapshot,
@@ -172,7 +175,7 @@ def assess(snapshot: Snapshot, config: Config, today: date) -> Assessment:
         flagged=flagged_ids,
         affected=possibly_affected(snapshot, flagged_ids),
         disputes=disputes,
-        report=Report(kept, len(issues) - len(kept)),
+        report=Report(kept, ignored),
     )
 
 
@@ -351,6 +354,18 @@ def _dispute_issues(snapshot: Snapshot, item_id: str, question: Question) -> Ite
                 f"decided, but {', '.join(active)} are still active",
                 "refute the claims found wrong, or supersede each with a claim that names its"
                 " conditions; if the conflict cannot be settled, mark no hypothesis true",
+            )
+
+
+def _unknown_ignores(snapshot: Snapshot, config: Config) -> Iterator[Issue]:
+    for item_id in sorted({g.item for g in config.ignores}):
+        if item_id not in snapshot.items and item_id not in snapshot.broken:
+            yield Issue(
+                Code.UNKNOWN_IGNORE,
+                item_id,
+                f"an [[ignore]] entry names {item_id}, which does not exist",
+                "remove the entry",
+                Path(CONFIG_FILE),
             )
 
 

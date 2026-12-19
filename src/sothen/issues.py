@@ -49,6 +49,8 @@ class Code(StrEnum):
     NO_REPRODUCTION = "no-reproduction"
     MISSING_PATH = "missing-path"
     UNTRACKED_PATH = "untracked-path"
+    # settings
+    UNKNOWN_IGNORE = "unknown-ignore"
     # questions
     NO_OPTIONS = "no-options"
     NO_CRITERIA = "no-criteria"
@@ -141,6 +143,7 @@ SPEC: dict[Code, CodeSpec] = {
         "an active claim's reproduce, script or code path exists but git does not track it;"
         " not checked outside a git repo",
     ),
+    Code.UNKNOWN_IGNORE: CodeSpec(_W, "an `[[ignore]]` entry in sothen.toml names no item"),
     Code.NO_OPTIONS: CodeSpec(_E, "a question has no options"),
     Code.NO_CRITERIA: CodeSpec(_E, "a choose question has no criteria"),
     Code.DUPLICATE_OPTION: CodeSpec(_E, "two options share an id"),

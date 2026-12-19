@@ -207,6 +207,21 @@ def test_ignore_entries_drop_matching_issues(ledger: LedgerDir) -> None:
     assert report.ignored == 1
 
 
+def test_ignore_entry_for_a_missing_item_is_reported_and_cannot_silence_itself(
+    ledger: LedgerDir,
+) -> None:
+    ledger.configure(
+        '[[ignore]]\nitem = "clm-zzzzz"\ncode = "claim-unused"\n'
+        '[[ignore]]\nitem = "clm-zzzzz"\ncode = "unknown-ignore"\n'
+    )
+
+    [issue] = ledger.assess().report.issues
+
+    assert issue.code is Code.UNKNOWN_IGNORE and issue.item == "clm-zzzzz"
+    assert issue.hint == "remove the entry"
+    assert issue.file(ledger.root) == ledger.root / "sothen.toml"
+
+
 @pytest.mark.parametrize(
     ("item_id", "fields", "code"),
     [
