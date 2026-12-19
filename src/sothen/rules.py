@@ -241,7 +241,8 @@ def _text_id_issues(snapshot: Snapshot) -> Iterator[Issue]:
                         Code.UNKNOWN_ID_IN_TEXT,
                         item_id,
                         f"{where}: no item {found}",
-                        "fix the ID; text does not cite, so this only breaks the viewer link",
+                        "fix the ID if it is a typo, or remove it if the item was deleted; text does not"
+                        " cite, so this only breaks the viewer link",
                     )
 
 
@@ -253,7 +254,12 @@ def _check_ref(
             Code.UNKNOWN_REF, item_id, f"{where}: {target!r} is not a {expected.value} ID", None
         )
     elif target not in snapshot.items and target not in snapshot.broken:
-        yield Issue(Code.UNKNOWN_REF, item_id, f"{where}: no {expected.value} {target}", None)
+        yield Issue(
+            Code.UNKNOWN_REF,
+            item_id,
+            f"{where}: no {expected.value} {target}",
+            "fix the ID if it is a typo; if the item was deleted, remove the citation",
+        )
 
 
 def _cites_invalid_hint(snapshot: Snapshot, item_id: str, target: str | None) -> str:

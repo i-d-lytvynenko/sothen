@@ -91,6 +91,16 @@ def test_superseded_claim_needs_a_known_successor(ledger: LedgerDir) -> None:
     assert Code.UNKNOWN_REF in ledger.codes("clm-bbbbb")
 
 
+def test_missing_item_hints_cover_a_typo_and_a_deleted_item(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", inferred_claim("clm-zzzzz", reasoning="See clm-yyyyy."))
+
+    hints = {i.code: i.hint for i in ledger.assess().report.issues}
+
+    for code in (Code.UNKNOWN_REF, Code.UNKNOWN_ID_IN_TEXT):
+        hint = hints[code]
+        assert hint is not None and "typo" in hint and "deleted" in hint
+
+
 def test_expired_claim_is_stale_and_its_citers_are_warned(ledger: LedgerDir) -> None:
     ledger.write("clm-aaaaa", web_claim(recheck_by="2026-12-01"))
     ledger.write("q-qqqqq", choose_question([cite("clm-aaaaa")]))
