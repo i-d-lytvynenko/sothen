@@ -37,8 +37,9 @@ GUIDE = """A ledger of sources, claims and questions, kept as YAML files in soth
    files in bulk take IDs from `sothen id`.
 2. Fill in the templates. `sothen new claim --help` (or `source`, `question`) lists every
    field and what it holds.
-3. Run `sothen check` and fix every error; each issue prints a hint, and `sothen check --help`
-   lists the issue codes. `sothen show ID` explains one item.
+3. Run `sothen check` and fix every error. An issue prints a hint when its message does not
+   say the fix, and `sothen check --help` lists the issue codes. `sothen show ID` explains one
+   item.
 4. When `check` says a cited item changed, confirm the citing item still holds, edit it if not,
    then run `sothen clear ID`.
 5. When `check` lists the questions after you add a claim, open the few it could disturb, settle
