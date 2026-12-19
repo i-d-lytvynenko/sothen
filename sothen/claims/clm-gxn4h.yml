@@ -1,10 +1,13 @@
 title: A question stays in the ledger after it ends
 statement: >-
-  The help text forbids deleting items, so a question ends as decided or withdrawn and stays in
-  the ledger with its options, outcomes and notes.
+  The help text has a question that ends without an answer set to withdrawn rather than deleted,
+  so a question ends as decided or withdrawn and stays in the ledger with its options, outcomes
+  and notes.
 basis:
   - code: src/sothen/cli.py
-    note: the rule "Never delete an item" in the help text
+    note: the rule on deleting items in the help text
   - code: src/sothen/model.py
     note: QuestionState
-reasoning: The rule is not enforced in code.
+reasoning: >-
+  The rule is not enforced in code. It used to forbid deleting any item; it now lets a claim or
+  source that nothing needs be deleted, which leaves questions as they were.

@@ -200,5 +200,5 @@ personal = "1 year"
 # [[ignore]]
 # An expected issue on one item; codes are listed in `sothen check --help`.
 # item = "clm-xxxxx"
-# code = "claim-unused"
+# code = "long-statement"
 """

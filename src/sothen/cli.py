@@ -64,8 +64,9 @@ the viewer but does not cite it.
   `check` use it to show which items no person has read yet.
 - Do not write an ID by hand. `new` and `id` pick IDs at random and skip ones already taken;
   an ID typed by hand can overwrite an item or clash with one added on another branch.
-- Never delete an item. Set a claim's `status` to `superseded` (with `superseded_by`) or
-  `refuted`, or a question's `state` to `withdrawn`, and say why, so the record stays.
+- Delete a claim or source that nothing needs. When a claim turns out wrong or outdated, set its
+  `status` to `refuted`, or to `superseded` with `superseded_by`, and say why, so the record
+  stays. A question that ends without an answer gets `state: withdrawn`.
 - Search sothen/claims/ before adding a claim, so as not to repeat one.
 - One fact per claim, with its unit and period. Citations, recheck dates and change flags apply
   to a whole claim, so two facts in one claim go stale together, and a number without its unit

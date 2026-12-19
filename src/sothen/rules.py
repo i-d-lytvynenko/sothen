@@ -454,7 +454,12 @@ def _claim_issues(
             "keep the statement to one sentence; move explanation to `reasoning`",
         )
     if not claim.conclusion and not snapshot.cited_by.get(item_id):
-        yield Issue(Code.CLAIM_UNUSED, item_id, "no question or claim cites this claim", None)
+        yield Issue(
+            Code.CLAIM_UNUSED,
+            item_id,
+            "no question or claim cites this claim",
+            "cite it from the item that rests on it, or delete it if nothing does",
+        )
     yield from _reproduction_issues(config, untracked, item_id, claim)
 
 
@@ -572,7 +577,12 @@ def _source_issues(
             )
     yield from _unknown_channel(config, item_id, "", source.channel)
     if not snapshot.cited_by.get(item_id):
-        yield Issue(Code.SOURCE_UNUSED, item_id, "no claim cites this source", None)
+        yield Issue(
+            Code.SOURCE_UNUSED,
+            item_id,
+            "no claim cites this source",
+            "cite it from the claim that rests on it, or delete it if nothing does",
+        )
 
 
 def _duplicates(ids: list[str]) -> list[str]:

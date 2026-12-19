@@ -207,6 +207,27 @@ def test_ignore_entries_drop_matching_issues(ledger: LedgerDir) -> None:
     assert report.ignored == 1
 
 
+@pytest.mark.parametrize(
+    ("item_id", "fields", "code"),
+    [
+        ("clm-aaaaa", web_claim(), Code.CLAIM_UNUSED),
+        (
+            "src-sssss",
+            {"title": "t", "source_type": "official", "url": "https://x"},
+            Code.SOURCE_UNUSED,
+        ),
+    ],
+)
+def test_unused_item_hint_offers_to_delete_it(
+    ledger: LedgerDir, item_id: str, fields: dict[str, Any], code: Code
+) -> None:
+    ledger.write(item_id, fields)
+
+    [issue] = [i for i in ledger.assess().report.issues if i.code is code]
+
+    assert issue.hint is not None and "delete it if nothing does" in issue.hint
+
+
 def test_conclusion_is_not_warned_as_unused(ledger: LedgerDir) -> None:
     ledger.write("clm-aaaaa", web_claim())
     ledger.write("clm-bbbbb", inferred_claim("clm-aaaaa", conclusion=True))
