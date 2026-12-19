@@ -116,6 +116,7 @@ A claim is one fact with its basis: an assumption, a measurement or a finding. A
 | `sothen new claim [-n N] [--channel C]` | Create claim template files with fresh IDs; print paths |
 | `sothen new source [-n N]` | The same for sources |
 | `sothen new question [-n N] [--mode explain]` | The same for questions |
+| `sothen dispute CLAIM CLAIM...` | Write a question about claims that contradict each other; print its path |
 | `sothen id claim\|source\|question [-n N]` | Print fresh IDs for scripts that write files themselves |
 | `sothen check [--format text\|json\|github] [-v]` | Validate everything; exit 1 on any error; writes nothing |
 | `sothen show` | Every question on one line: state, flags, chosen option, title |

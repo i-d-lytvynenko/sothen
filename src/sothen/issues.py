@@ -28,6 +28,7 @@ class Code(StrEnum):
     CITES_INVALID = "cites-invalid"
     CITES_CHANGED = "cites-changed"
     CITES_STALE = "cites-stale"
+    CITES_DISPUTED = "cites-disputed"
     UNPINNED = "unpinned"
     CYCLE = "cycle"
     # state files
@@ -71,6 +72,8 @@ class Code(StrEnum):
     PRIORS_SUM = "priors-sum"
     REVISIT_DUE = "revisit-due"
     BREAKS_IF_WEAK = "breaks-if-weak"
+    DISPUTED_INACTIVE = "disputed-inactive"
+    DISPUTE_UNSETTLED = "dispute-unsettled"
     # review
     UNREVIEWED = "unreviewed"
 
@@ -94,6 +97,9 @@ SPEC: dict[Code, CodeSpec] = {
     Code.CITES_INVALID: CodeSpec(_E, "a cited claim is superseded or refuted"),
     Code.CITES_CHANGED: CodeSpec(_E, "a cited item changed since the last `sothen clear`"),
     Code.CITES_STALE: CodeSpec(_W, "a cited claim is past its recheck_by"),
+    Code.CITES_DISPUTED: CodeSpec(
+        _W, "an item cites a claim in a conflict that still stands, but not every claim in it"
+    ),
     Code.UNPINNED: CodeSpec(_W, "a citation is not yet pinned by `sothen clear`"),
     Code.CYCLE: CodeSpec(_E, "claims cite each other in a loop"),
     Code.ORPHAN_STATE: CodeSpec(_E, "a state file has no item"),
@@ -141,7 +147,7 @@ SPEC: dict[Code, CodeSpec] = {
         "evidence or an open check names a criterion not in criteria, or choose evidence has none",
     ),
     Code.MODE_FIELD: CodeSpec(
-        _E, "prior, moves_if or outcome in choose mode, or a hypothesis without text"
+        _E, "prior, moves_if, outcome or disputes in choose mode, or a hypothesis without text"
     ),
     Code.RULES_OUT_NEEDS_OPTION: CodeSpec(_E, "rules_out evidence has no option"),
     Code.RULES_OUT_NEEDS_MUST: CodeSpec(_E, "rules_out is on a consider criterion"),
@@ -173,6 +179,14 @@ SPEC: dict[Code, CodeSpec] = {
     ),
     Code.REVISIT_DUE: CodeSpec(_W, "a decided question is past its revisit date"),
     Code.BREAKS_IF_WEAK: CodeSpec(_W, "a breaks_if claim rests on a weak basis"),
+    Code.DISPUTED_INACTIVE: CodeSpec(
+        _W, "a claim in disputes is superseded or refuted while the question is open"
+    ),
+    Code.DISPUTE_UNSETTLED: CodeSpec(
+        _W,
+        "a decided question found a hypothesis true, but two or more claims in disputes are"
+        " still active",
+    ),
     Code.UNREVIEWED: CodeSpec(_I, "an item was never reviewed, or changed since its review"),
 }
 

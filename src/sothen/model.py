@@ -92,6 +92,14 @@ def _option_ref(value: object) -> str | list[str]:
     return ids
 
 
+def _disputed_ids(value: list[str]) -> list[str]:
+    if len(value) == 1:
+        raise ValueError("a conflict needs two or more claims")
+    if len(set(value)) < len(value):
+        raise ValueError("names a claim twice")
+    return value
+
+
 Str = Annotated[str, Strict()]
 Text = Annotated[str, Strict(), AfterValidator(_not_blank)]
 Date = Annotated[date, Strict(), BeforeValidator(_iso_date)]
@@ -400,8 +408,8 @@ class Claim(Model):
     basis: list[BasisEntry] = []
     """What the claim rests on: a list of basis entries, listed below."""
     reasoning: Str | None = None
-    """Prose: how the basis supports the statement, its limits, claims it conflicts with. On a
-    claim with no basis, the argument or examples for it. A premise the claim rests on is a claim
+    """Prose: how the basis supports the statement and its limits. On a claim with no basis, the
+    argument or examples for it. A premise the claim rests on is a claim
     of its own, cited in `basis`: an ID written here is a link and is not flagged when it changes."""
     conclusion: Annotated[bool, Strict()] = False
     """`true` for a claim that ends a line of reasoning, such as a finding, which nothing is meant
@@ -561,6 +569,13 @@ class Question(Model):
     breaks_if: list[Str] = []
     """Claim IDs that would overturn the choice. These are citations; `check` warns when one rests
     on a weak basis."""
+    disputes: Annotated[list[Str], AfterValidator(_disputed_ids)] = []
+    """`explain` only: the IDs of two or more claims in conflict, which `sothen dispute` writes.
+    While two or more of them are active and the question is not withdrawn, sothen marks them
+    disputed and `check` warns on each item that cites some of them but not all. Settle the
+    conflict by refuting the claims found wrong, or, if they hold under different conditions, by
+    superseding each with a claim that names its conditions. A conflict that cannot be settled ends
+    with no hypothesis `true` and each item that cites one of the claims citing the others too."""
     scope: Str | None = None
     """Prose: what the question covers and leaves out."""
     notes: Str | None = None

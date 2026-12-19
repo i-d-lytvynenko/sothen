@@ -20,11 +20,11 @@ from sothen.config import (
 from sothen.github import annotation
 from sothen.graph import Snapshot
 from sothen.issues import CheckOutput, Code, Issue, JsonIssue, Severity, Summary
-from sothen.model import ItemType, Mode
+from sothen.model import Claim, ClaimStatus, ItemType, Mode
 from sothen.reference import check_reference, field_reference
 from sothen.rules import assess
 from sothen.show import Focus, FocusError, disturbed_lines, overview_lines, show_lines
-from sothen.store import create_items, init_ledger, load, mint_ids
+from sothen.store import create_dispute, create_items, init_ledger, load, mint_ids
 
 # The guide for agents lives in the help text so it changes with the code; `--help` is what an
 # agent tries first on an unknown command.
@@ -71,8 +71,8 @@ the viewer but does not cite it.
 - A quote is copied word for word from the source, so a reader can check the statement against
   it without opening the source.
 - When a new claim contradicts an old one, refute the old one if its evidence never held, or
-  supersede it if it is outdated or the new evidence is clearly stronger. Otherwise keep both:
-  each names the other in `reasoning`, and the question that rests on the old one cites both.
+  supersede it if it is outdated or the new evidence is clearly stronger. Otherwise run
+  `sothen dispute OLD NEW`, which writes a question about the conflict, and settle it there.
 - The ledger holds only what is true or false. Items are cited, rechecked and flagged when they
   change, and a note or a task can be none of these. Handoff notes and to-do lists go
   elsewhere; a task that belongs to one question is an `open_checks` entry on it.
@@ -183,6 +183,33 @@ def new_question(
 ) -> None:
     """Create question templates."""
     _create(ItemType.QUESTION, count, mode=mode)
+
+
+@app.command()
+def dispute(
+    claim_ids: Annotated[
+        list[str], typer.Argument(help="Two or more active claims in conflict")
+    ],
+) -> None:
+    """Write an explain question about claims that contradict each other, and print its path.
+
+    The question names the claims in `disputes`, with one hypothesis that each is wrong and one
+    that they hold under different conditions, at equal priors, and cites each claim for its side.
+    Edit the wording and priors where needed. Until the conflict is settled, sothen marks the
+    claims disputed and `check` warns on each item that cites some of them but not all.
+    """
+    config, snapshot = _open()
+    if len(set(claim_ids)) < 2:
+        _fail("give two or more different claim IDs")
+    claims: list[tuple[str, Claim]] = []
+    for claim_id in dict.fromkeys(claim_ids):
+        claim = snapshot.claim(claim_id)
+        if claim is None:
+            _fail(f"no such claim: {claim_id}")
+        if claim.status is not ClaimStatus.ACTIVE:
+            _fail(f"{claim_id} is {claim.status.value}; only active claims can be in conflict")
+        claims.append((claim_id, claim))
+    typer.echo(_shown(create_dispute(config, claims)))
 
 
 @app.command("id")

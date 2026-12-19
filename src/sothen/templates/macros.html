@@ -5,6 +5,7 @@
 {% macro ref(page, id) -%}
 <a class="id" href="/item/{{ id }}">{{ id }}</a> {{ page.title(id) }}
 {%- if page.status(id) and page.status(id) != 'active' %} <span class="flag">{{ page.status(id) }}</span>{% endif %}
+{%- if page.disputed_in(id) %} <span class="flag stale" title="disputed in {{ page.disputed_in(id)|join(', ') }}">disputed</span>{% endif %}
 {%- if page.basis(id) %} <span class="chip{{ ' weak' if page.is_weak(id) }}">{{ page.basis(id) }}</span>{% endif %}
 {%- for f in page.flags(id) %} <span class="flag {{ f }}">{{ f }}</span>{% endfor %}
 {%- if page.affected_by(id) %} <span class="flag stale" title="upstream flagged: {{ page.affected_by(id)|join(', ') }}">possibly affected</span>{% endif %}

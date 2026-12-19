@@ -133,6 +133,9 @@ class Page:
         claim = self.snapshot.claim(item_id)
         return claim.status.value if claim is not None else ""
 
+    def disputed_in(self, item_id: str) -> list[str]:
+        return self.assessment.disputed_in(item_id)
+
     def flags(self, item_id: str) -> list[str]:
         """Dependency statuses that need attention, deduplicated."""
         found = [

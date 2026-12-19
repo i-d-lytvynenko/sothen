@@ -11,6 +11,7 @@ from sothen.analysis import (
     DerivedBasis,
     claim_cycles,
     derive_bases,
+    disputes_in_force,
     option_support,
     possibly_affected,
     ruled_out,
@@ -80,7 +81,13 @@ class Assessment:
     deps: dict[str, list[DepResult]]
     flagged: set[str]
     affected: dict[str, set[str]]
+    disputes: dict[str, list[str]]
+    """Questions whose conflict still stands, with its active claims."""
     report: Report
+
+    def disputed_in(self, claim_id: str) -> list[str]:
+        """The questions in which a claim is part of a conflict that still stands."""
+        return [q for q, claims in self.disputes.items() if claim_id in claims]
 
     @property
     def unpinned(self) -> int:
@@ -127,11 +134,13 @@ def assess(snapshot: Snapshot, config: Config, today: date) -> Assessment:
     bases = derive_bases(snapshot)
     deps = evaluate_all(snapshot, today)
     flagged_ids = flagged(deps)
+    disputes = disputes_in_force(snapshot)
     issues = list(snapshot.load_issues)
     issues.extend(_reference_issues(snapshot))
     issues.extend(_text_id_issues(snapshot))
     issues.extend(_dependency_issues(snapshot, deps))
     issues.extend(_state_issues(snapshot))
+    issues.extend(_cites_disputed(snapshot, disputes))
     issues.extend(
         Issue(Code.CYCLE, cycle[0], f"claims cite each other in a loop: {' -> '.join(cycle)}")
         for cycle in claim_cycles(snapshot)
@@ -159,6 +168,7 @@ def assess(snapshot: Snapshot, config: Config, today: date) -> Assessment:
         deps=deps,
         flagged=flagged_ids,
         affected=possibly_affected(snapshot, flagged_ids),
+        disputes=disputes,
         report=Report(kept, len(issues) - len(kept)),
     )
 
@@ -180,10 +190,15 @@ def _reference_issues(snapshot: Snapshot) -> Iterator[Issue]:
             yield from _check_ref(
                 snapshot, item_id, citation.target, citation.expected, citation.field
             )
-        claim = snapshot.claim(item_id)
-        if claim is not None:
-            for target in claim.superseded_by:
-                yield from _check_ref(snapshot, item_id, target, ItemType.CLAIM, "superseded_by")
+        match snapshot.items[item_id].data:
+            case Claim(superseded_by=named):
+                field_name = "superseded_by"
+            case Question(disputes=named):
+                field_name = "disputes"
+            case Source():
+                continue
+        for target in named:
+            yield from _check_ref(snapshot, item_id, target, ItemType.CLAIM, field_name)
 
 
 def _text_fields(item: LedgerItem) -> Iterator[tuple[str, str | None]]:
@@ -235,11 +250,14 @@ def _check_ref(
 
 def _dependency_issues(snapshot: Snapshot, deps: dict[str, list[DepResult]]) -> Iterator[Issue]:
     for item_id, results in deps.items():
-        if not _is_live(snapshot.items[item_id]):
+        item = snapshot.items[item_id]
+        if not _is_live(item):
             continue
+        # Refuting or superseding the claims in a conflict is how its question settles it.
+        settled = item.data.disputes if isinstance(item.data, Question) else []
         for result in results:
             code = _DEP_CODE.get((result.kind, result.status))
-            if code is None:
+            if code is None or (code is Code.CITES_INVALID and result.target in settled):
                 continue
             hint: str | None = None
             match code:
@@ -265,6 +283,60 @@ def _dependency_issues(snapshot: Snapshot, deps: dict[str, list[DepResult]]) -> 
                 Code.UNPINNED,
                 item_id,
                 f"{subject} not pinned yet; run `sothen clear --unpinned {item_id}`",
+            )
+
+
+def _cites_disputed(snapshot: Snapshot, disputes: dict[str, list[str]]) -> Iterator[Issue]:
+    """An item that cites every claim in a conflict has weighed them, so it is not warned."""
+    for item_id, item in snapshot.items.items():
+        if not _is_live(item):
+            continue
+        cited = set(snapshot.targets(item_id))
+        for question_id, claims in disputes.items():
+            some = [c for c in claims if c in cited]
+            missing = [c for c in claims if c not in cited]
+            if question_id == item_id or not some or not missing:
+                continue
+            yield Issue(
+                Code.CITES_DISPUTED,
+                item_id,
+                f"cites {', '.join(some)}, which {question_id} disputes,"
+                f" but not {', '.join(missing)}",
+                f"see {question_id}; until it settles the conflict, cite {', '.join(missing)}"
+                " too if this item still holds with both sides weighed",
+            )
+
+
+def _is_active_claim(snapshot: Snapshot, claim_id: str) -> bool:
+    claim = snapshot.claim(claim_id)
+    return claim is not None and claim.status is ClaimStatus.ACTIVE
+
+
+def _dispute_issues(snapshot: Snapshot, item_id: str, question: Question) -> Iterator[Issue]:
+    if question.state is QuestionState.OPEN:
+        for target in question.disputes:
+            claim = snapshot.claim(target)
+            if claim is None or claim.status is ClaimStatus.ACTIVE:
+                continue
+            if claim.status is ClaimStatus.SUPERSEDED:
+                hint = f"name {', '.join(claim.superseded_by) or 'its replacement'} in disputes and evidence instead"
+            else:
+                hint = "record the outcomes and decide the question, or name another claim"
+            yield Issue(
+                Code.DISPUTED_INACTIVE,
+                item_id,
+                f"disputes {target}, which is {claim.status.value}",
+                hint,
+            )
+    elif question.state is QuestionState.DECIDED:
+        active = [c for c in question.disputes if _is_active_claim(snapshot, c)]
+        if len(active) >= 2 and any(o.outcome is Outcome.TRUE for o in question.options):
+            yield Issue(
+                Code.DISPUTE_UNSETTLED,
+                item_id,
+                f"decided, but {', '.join(active)} are still active",
+                "refute the claims found wrong, or supersede each with a claim that names its"
+                " conditions; if the conflict cannot be settled, mark no hypothesis true",
             )
 
 
@@ -503,6 +575,14 @@ def _question_issues(
             yield Issue(Code.MODE_FIELD, item_id, f"hypothesis {option.id} needs text")
     if not choose:
         yield from _prior_issues(item_id, question)
+    elif question.disputes:
+        yield Issue(
+            Code.MODE_FIELD,
+            item_id,
+            "disputes belongs to explain mode",
+            "`sothen dispute` writes an explain question for a conflict",
+        )
+    yield from _dispute_issues(snapshot, item_id, question)
 
     for index, evidence in enumerate(question.evidence):
         where = f"evidence[{index}] ({evidence.claim})"

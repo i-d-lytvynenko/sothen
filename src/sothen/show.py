@@ -164,6 +164,7 @@ def _claim_line(assessment: Assessment, claim_id: str) -> str:
     if claim is None:
         return f"    {claim_id} (missing)"
     status = f" [{claim.status.value}]" if claim.status is not ClaimStatus.ACTIVE else ""
+    status += "".join(f" [disputed in {q}]" for q in assessment.disputed_in(claim_id))
     return f"    {claim_id} [{_basis(assessment, claim_id)}]{status} {_one_line(claim.statement)}"
 
 
@@ -310,12 +311,17 @@ def show_lines(
             ]
             if claim.superseded_by:
                 lines.append(f"  superseded by: {', '.join(claim.superseded_by)}")
+            for question_id in assessment.disputed_in(item_id):
+                others = [c for c in assessment.disputes[question_id] if c != item_id]
+                lines.append(f"  disputed in {question_id} by {', '.join(others)}")
             if claim.reproduce:
                 lines.append(f"  reproduce: {claim.reproduce}")
         case Question() as question:
             check_focus(question, focus)
             lines.append(f"  question: {question.question}")
             lines.append(f"  mode: {question.mode.value}   state: {question.state.value}")
+            if question.disputes:
+                lines.append(f"  disputes: {', '.join(question.disputes)}")
             if question.chosen:
                 lines.append(
                     f"  chosen: {question.chosen} ({question.probability or 'no probability'})"

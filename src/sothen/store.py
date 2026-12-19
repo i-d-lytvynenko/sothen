@@ -23,6 +23,7 @@ from sothen.model import (
     ID_LENGTH,
     MODEL_OF,
     PREFIX,
+    Claim,
     ItemState,
     ItemType,
     LedgerItem,
@@ -340,6 +341,52 @@ def create_items(
         _create_exclusive(path, text)
         paths.append(path)
     return paths
+
+
+def _listed(words: list[str]) -> str:
+    return ", ".join(words[:-1]) + f" and {words[-1]}"
+
+
+def dispute_text(claims: list[tuple[str, Claim]]) -> str:
+    """An explain question about a conflict: one hypothesis that each claim is wrong, one that
+    all hold under different conditions, at equal priors (q-5yz5a)."""
+    ids = [claim_id for claim_id, _ in claims]
+    both, other = ("both", "the other leaves") if len(claims) == 2 else ("all", "the others leave")
+    prior = f"{round(100 / (len(claims) + 1), 1):g}%"
+
+    def hypothesis(option_id: str, text: str) -> dict[str, object]:
+        return {"id": option_id, "text": text, "prior": prior, "moves_if": "", "outcome": "open"}
+
+    data: dict[str, object] = {
+        "title": "Conflict: " + " vs ".join(claim.title for _, claim in claims),
+        "question": f"Which of {_listed(ids)} holds, or do {both} hold under different conditions?",
+        "mode": Mode.EXPLAIN.value,
+        "state": "open",
+        "disputes": ids,
+        "options": [
+            *(hypothesis(f"{i}-wrong", f"{i} ({claim.title}) is wrong.") for i, claim in claims),
+            hypothesis(
+                "conditions", f"{both.capitalize()} hold, each under conditions {other} out."
+            ),
+        ],
+        "evidence": [
+            {
+                "claim": claim_id,
+                "option": [f"{other}-wrong" for other in ids if other != claim_id],
+                "effect": "supports",
+            }
+            for claim_id in ids
+        ],
+        "notes": None,
+    }
+    return yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=100)
+
+
+def create_dispute(config: Config, claims: list[tuple[str, Claim]]) -> Path:
+    [question_id] = mint_ids(config.root, ItemType.QUESTION, 1)
+    path = config.root / DIRECTORY[ItemType.QUESTION] / f"{question_id}.yml"
+    _create_exclusive(path, dispute_text(claims))
+    return path
 
 
 def init_ledger(directory: Path, config_text: str) -> Path:

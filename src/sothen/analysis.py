@@ -18,6 +18,7 @@ from sothen.model import (
     Effect,
     Mode,
     Question,
+    QuestionState,
     SaidBasis,
     Source,
     SourceBasis,
@@ -253,3 +254,17 @@ def possibly_affected(snapshot: Snapshot, flagged_ids: set[str]) -> dict[str, se
             if reached not in flagged_ids:
                 affected.setdefault(reached, set()).add(flagged_id)
     return affected
+
+
+def disputes_in_force(snapshot: Snapshot) -> dict[str, list[str]]:
+    """Questions whose conflict still stands, with the claims in it that are active. A conflict
+    stands until fewer than two of its claims are active, or its question is withdrawn."""
+    found: dict[str, list[str]] = {}
+    for item_id, item in sorted(snapshot.items.items()):
+        question = item.data
+        if not isinstance(question, Question) or question.state is QuestionState.WITHDRAWN:
+            continue
+        active = [c for c in question.disputes if _active(snapshot, c)]
+        if len(active) >= 2:
+            found[item_id] = active
+    return found

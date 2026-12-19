@@ -385,3 +385,26 @@ def test_explain_page_marks_each_outcome_beside_its_hypothesis(
     assert [name for name, row in rows.items() if "★" in row] == ["leak"]
     assert [name for name, row in rows.items() if 'class="struck"' in row] == ["drift"]
     assert [name for name, row in rows.items() if "unresolved" in row] == ["bug"]
+
+
+def test_a_disputed_claim_is_marked_on_the_pages_that_list_it(
+    server: tuple[int, str, LedgerDir],
+) -> None:
+    port, _, ledger = server
+    ledger.write("clm-bbbbb", web_claim("Broker X charges 5 EUR per transfer."))
+    ledger.write(
+        "q-ddddd",
+        {
+            "title": "Conflict",
+            "question": "Which holds?",
+            "mode": "explain",
+            "disputes": ["clm-aaaaa", "clm-bbbbb"],
+            "options": [{"id": "h", "text": "One is wrong."}],
+        },
+    )
+
+    _, claim = request(port, "GET", "/item/clm-aaaaa")
+    _, question = request(port, "GET", "/item/q-qqqqq")
+
+    assert "Disputed in" in claim and "q-ddddd" in claim
+    assert ">disputed</span>" in question
