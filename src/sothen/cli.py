@@ -187,9 +187,7 @@ def new_question(
 
 @app.command()
 def dispute(
-    claim_ids: Annotated[
-        list[str], typer.Argument(help="Two or more active claims in conflict")
-    ],
+    claim_ids: Annotated[list[str], typer.Argument(help="Two or more active claims in conflict")],
 ) -> None:
     """Write an explain question about claims that contradict each other, and print its path.
 
