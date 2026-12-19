@@ -250,6 +250,14 @@ def _check_ref(
         yield Issue(Code.UNKNOWN_REF, item_id, f"{where}: no {expected.value} {target}", None)
 
 
+def _cites_invalid_hint(snapshot: Snapshot, item_id: str, target: str | None) -> str:
+    claim = snapshot.claim(target or "")
+    if claim is not None and claim.status is ClaimStatus.REFUTED:
+        return f"remove the citation of {target}, then check that {item_id} still holds without it"
+    named = ", ".join(claim.superseded_by) if claim is not None else ""
+    return f"cite {named or 'the replacement claim'} instead"
+
+
 def _dependency_issues(snapshot: Snapshot, deps: dict[str, list[DepResult]]) -> Iterator[Issue]:
     for item_id, results in deps.items():
         item = snapshot.items[item_id]
@@ -266,7 +274,7 @@ def _dependency_issues(snapshot: Snapshot, deps: dict[str, list[DepResult]]) -> 
                 case Code.CITES_CHANGED:
                     hint = f"check that {item_id} still holds, then `sothen clear {item_id}`"
                 case Code.CITES_INVALID:
-                    hint = "cite the replacement claim instead"
+                    hint = _cites_invalid_hint(snapshot, item_id, result.target)
                 case Code.STALE:
                     hint = "re-verify the basis and move recheck_by forward"
                 case _:

@@ -66,7 +66,7 @@ reproduce: scripts/split_overlap.py
 ```
 $ sothen check
 ERROR   q-e3n9s   cites-invalid: clm-wrw3r is refuted
-                  -> cite the replacement claim instead
+                  -> remove the citation of clm-wrw3r, then check that q-e3n9s still holds without it
 4 items: 1 error, 0 warnings, 4 info; 0 unpinned citations, 4 unreviewed items
 ```
 

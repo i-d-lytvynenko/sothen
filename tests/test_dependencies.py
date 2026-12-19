@@ -68,7 +68,19 @@ def test_citing_a_refuted_claim_is_invalid(ledger: LedgerDir) -> None:
     ledger.write("q-qqqqq", choose_question([cite("clm-aaaaa")]))
     clear(ledger, "q-qqqqq")
 
-    assert Code.CITES_INVALID in ledger.codes("q-qqqqq")
+    [issue] = [i for i in ledger.assess().report.issues if i.code is Code.CITES_INVALID]
+    assert issue.item == "q-qqqqq"
+    assert issue.hint is not None and "remove the citation of clm-aaaaa" in issue.hint
+
+
+def test_citing_a_superseded_claim_names_its_replacement(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", web_claim(status="superseded", superseded_by=["clm-bbbbb"]))
+    ledger.write("clm-bbbbb", web_claim())
+    ledger.write("q-qqqqq", choose_question([cite("clm-aaaaa")]))
+    clear(ledger, "q-qqqqq")
+
+    [issue] = [i for i in ledger.assess().report.issues if i.code is Code.CITES_INVALID]
+    assert issue.hint == "cite clm-bbbbb instead"
 
 
 def test_superseded_claim_needs_a_known_successor(ledger: LedgerDir) -> None:
