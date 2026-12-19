@@ -109,7 +109,7 @@ evidence:
       so this criterion tells none of them apart
 open_checks: []
 chosen: delete-command
-probability: 70%
+probability: 90%
 decided_on: 2026-12-19
 revisit: 2027-02-19
 scope: >-
