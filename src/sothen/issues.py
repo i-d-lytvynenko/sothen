@@ -196,7 +196,7 @@ class Issue:
     code: Code
     item: str | None
     message: str
-    hint: str | None = None
+    hint: str | None
     # Set by the loader, relative to the ledger root, for issues about a file other than the
     # item's own: a stray file, a misnamed file or a state file.
     path: Path | None = None

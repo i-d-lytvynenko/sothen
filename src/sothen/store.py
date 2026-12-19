@@ -130,7 +130,7 @@ def _load_items(root: Path, item_type: ItemType, loaded: Loaded) -> None:
         relative = path.relative_to(root)
         if path.suffix != ".yml":
             loaded.issues.append(
-                Issue(Code.STRAY_FILE, None, f"{relative}: not a .yml file", path=relative)
+                Issue(Code.STRAY_FILE, None, f"{relative}: not a .yml file", None, path=relative)
             )
             continue
         item_id = path.stem
@@ -149,7 +149,9 @@ def _load_items(root: Path, item_type: ItemType, loaded: Loaded) -> None:
         if parse_error is not None or not isinstance(raw, dict):
             loaded.broken.add(item_id)
             loaded.issues.append(
-                Issue(Code.PARSE_ERROR, item_id, parse_error or "the file is not a YAML mapping")
+                Issue(
+                    Code.PARSE_ERROR, item_id, parse_error or "the file is not a YAML mapping", None
+                )
             )
             continue
         try:
@@ -169,7 +171,13 @@ def _load_states(root: Path, loaded: Loaded) -> None:
         relative = path.relative_to(root)
         if item_type_of(path.stem) is None:
             loaded.issues.append(
-                Issue(Code.BAD_ID, None, f"{relative}: file name is not an item ID", path=relative)
+                Issue(
+                    Code.BAD_ID,
+                    None,
+                    f"{relative}: file name is not an item ID",
+                    None,
+                    path=relative,
+                )
             )
             continue
         raw, parse_error = _read_yaml(path)
@@ -179,6 +187,7 @@ def _load_states(root: Path, loaded: Loaded) -> None:
                     Code.PARSE_ERROR,
                     path.stem,
                     f"{relative}: {parse_error or 'not a YAML mapping'}",
+                    None,
                     path=relative,
                 )
             )

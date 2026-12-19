@@ -142,7 +142,7 @@ def assess(snapshot: Snapshot, config: Config, today: date) -> Assessment:
     issues.extend(_state_issues(snapshot))
     issues.extend(_cites_disputed(snapshot, disputes))
     issues.extend(
-        Issue(Code.CYCLE, cycle[0], f"claims cite each other in a loop: {' -> '.join(cycle)}")
+        Issue(Code.CYCLE, cycle[0], f"claims cite each other in a loop: {' -> '.join(cycle)}", None)
         for cycle in claim_cycles(snapshot)
     )
     for item in snapshot.items.values():
@@ -243,9 +243,11 @@ def _check_ref(
     snapshot: Snapshot, item_id: str, target: str, expected: ItemType, where: str
 ) -> Iterator[Issue]:
     if item_type_of(target) is not expected:
-        yield Issue(Code.UNKNOWN_REF, item_id, f"{where}: {target!r} is not a {expected.value} ID")
+        yield Issue(
+            Code.UNKNOWN_REF, item_id, f"{where}: {target!r} is not a {expected.value} ID", None
+        )
     elif target not in snapshot.items and target not in snapshot.broken:
-        yield Issue(Code.UNKNOWN_REF, item_id, f"{where}: no {expected.value} {target}")
+        yield Issue(Code.UNKNOWN_REF, item_id, f"{where}: no {expected.value} {target}", None)
 
 
 def _dependency_issues(snapshot: Snapshot, deps: dict[str, list[DepResult]]) -> Iterator[Issue]:
@@ -283,6 +285,7 @@ def _dependency_issues(snapshot: Snapshot, deps: dict[str, list[DepResult]]) -> 
                 Code.UNPINNED,
                 item_id,
                 f"{subject} not pinned yet; run `sothen clear --unpinned {item_id}`",
+                None,
             )
 
 
@@ -369,6 +372,7 @@ def _required_fields(config: Config, item: LedgerItem) -> Iterator[Issue]:
                 Code.REQUIRED_FIELD,
                 item.id,
                 f"{name} is required by [required] in sothen.toml",
+                None,
             )
 
 
@@ -386,7 +390,7 @@ def _unknown_channel(
 
 def _missing_recheck(config: Config, item_id: str, claim: Claim, kind: Basis) -> Iterator[Issue]:
     if kind in (Basis.OFFICIAL, Basis.SECONDARY):
-        yield Issue(Code.NO_RECHECK, item_id, "web-sourced claim without recheck_by")
+        yield Issue(Code.NO_RECHECK, item_id, "web-sourced claim without recheck_by", None)
     elif kind is Basis.PERSONAL and (duration := config.personal_recheck) is not None:
         latest = max(
             e.said_on if isinstance(e, SaidBasis) else e.done_on
@@ -406,13 +410,17 @@ def _claim_issues(
 ) -> Iterator[Issue]:
     if claim.status is ClaimStatus.SUPERSEDED and not claim.superseded_by:
         yield Issue(
-            Code.SUPERSEDED_WITHOUT_SUCCESSOR, item_id, "superseded claim without superseded_by"
+            Code.SUPERSEDED_WITHOUT_SUCCESSOR,
+            item_id,
+            "superseded claim without superseded_by",
+            None,
         )
     if claim.status is not ClaimStatus.SUPERSEDED and claim.superseded_by:
         yield Issue(
             Code.SUCCESSOR_ON_ACTIVE,
             item_id,
             f"superseded_by is set but status is {claim.status.value}",
+            None,
         )
     for index, entry in enumerate(claim.basis):
         if isinstance(entry, UrlBasis):
@@ -430,7 +438,7 @@ def _claim_issues(
             "keep the statement to one sentence; move explanation to `reasoning`",
         )
     if not claim.conclusion and not snapshot.cited_by.get(item_id):
-        yield Issue(Code.CLAIM_UNUSED, item_id, "no question or claim cites this claim")
+        yield Issue(Code.CLAIM_UNUSED, item_id, "no question or claim cites this claim", None)
     yield from _reproduction_issues(config, item_id, claim)
 
 
@@ -483,16 +491,18 @@ def _source_issues(
                 Code.SOURCE_INCOMPLETE,
                 item_id,
                 f"{source.source_type.value} source without url or local_copy",
+                None,
             )
         if not source.publisher:
             yield Issue(
                 Code.SOURCE_INCOMPLETE,
                 item_id,
                 f"{source.source_type.value} source without publisher",
+                None,
             )
     yield from _unknown_channel(config, item_id, "", source.channel)
     if not snapshot.cited_by.get(item_id):
-        yield Issue(Code.SOURCE_UNUSED, item_id, "no claim cites this source")
+        yield Issue(Code.SOURCE_UNUSED, item_id, "no claim cites this source", None)
 
 
 def _duplicates(ids: list[str]) -> list[str]:
@@ -555,13 +565,13 @@ def _question_issues(
     choose = question.mode is Mode.CHOOSE
 
     if not option_ids:
-        yield Issue(Code.NO_OPTIONS, item_id, "options must be a non-empty list")
+        yield Issue(Code.NO_OPTIONS, item_id, "options must be a non-empty list", None)
     for duplicate in _duplicates(option_ids):
-        yield Issue(Code.DUPLICATE_OPTION, item_id, f"option {duplicate} appears twice")
+        yield Issue(Code.DUPLICATE_OPTION, item_id, f"option {duplicate} appears twice", None)
     for duplicate in _duplicates([c.id for c in question.criteria]):
-        yield Issue(Code.DUPLICATE_CRITERION, item_id, f"criterion {duplicate} appears twice")
+        yield Issue(Code.DUPLICATE_CRITERION, item_id, f"criterion {duplicate} appears twice", None)
     if choose and not question.criteria:
-        yield Issue(Code.NO_CRITERIA, item_id, "a choose question needs criteria")
+        yield Issue(Code.NO_CRITERIA, item_id, "a choose question needs criteria", None)
     for option in question.options:
         if choose:
             extra = [n for n in ("prior", "moves_if", "outcome") if getattr(option, n) is not None]
@@ -570,9 +580,10 @@ def _question_issues(
                     Code.MODE_FIELD,
                     item_id,
                     f"option {option.id}: {', '.join(extra)} belong to explain mode",
+                    None,
                 )
         elif not option.text:
-            yield Issue(Code.MODE_FIELD, item_id, f"hypothesis {option.id} needs text")
+            yield Issue(Code.MODE_FIELD, item_id, f"hypothesis {option.id} needs text", None)
     if not choose:
         yield from _prior_issues(item_id, question)
     elif question.disputes:
@@ -588,7 +599,9 @@ def _question_issues(
         where = f"evidence[{index}] ({evidence.claim})"
         for option_id in evidence.option_ids:
             if option_id not in option_ids:
-                yield Issue(Code.UNKNOWN_OPTION, item_id, f"{where}: unknown option {option_id}")
+                yield Issue(
+                    Code.UNKNOWN_OPTION, item_id, f"{where}: unknown option {option_id}", None
+                )
         if choose and evidence.criterion is None:
             yield Issue(
                 Code.UNKNOWN_CRITERION,
@@ -598,12 +611,17 @@ def _question_issues(
             )
         elif evidence.criterion is not None and evidence.criterion not in kinds:
             yield Issue(
-                Code.UNKNOWN_CRITERION, item_id, f"{where}: unknown criterion {evidence.criterion}"
+                Code.UNKNOWN_CRITERION,
+                item_id,
+                f"{where}: unknown criterion {evidence.criterion}",
+                None,
             )
         if evidence.effect is not Effect.RULES_OUT:
             continue
         if not evidence.option_ids:
-            yield Issue(Code.RULES_OUT_NEEDS_OPTION, item_id, f"{where}: rules_out needs an option")
+            yield Issue(
+                Code.RULES_OUT_NEEDS_OPTION, item_id, f"{where}: rules_out needs an option", None
+            )
             continue
         if choose and kinds.get(evidence.criterion or "") is not CriterionKind.MUST:
             yield Issue(
@@ -630,10 +648,15 @@ def _question_issues(
 
     for check in question.open_checks:
         if check.option is not None and check.option not in option_ids:
-            yield Issue(Code.UNKNOWN_OPTION, item_id, f"open check: unknown option {check.option}")
+            yield Issue(
+                Code.UNKNOWN_OPTION, item_id, f"open check: unknown option {check.option}", None
+            )
         if check.criterion is not None and check.criterion not in kinds:
             yield Issue(
-                Code.UNKNOWN_CRITERION, item_id, f"open check: unknown criterion {check.criterion}"
+                Code.UNKNOWN_CRITERION,
+                item_id,
+                f"open check: unknown criterion {check.criterion}",
+                None,
             )
 
     for target in question.breaks_if:
@@ -643,6 +666,7 @@ def _question_issues(
                 Code.BREAKS_IF_WEAK,
                 item_id,
                 f"breaks_if {target} rests on a {derived.effective.value} basis",
+                None,
             )
 
     if question.state is QuestionState.DECIDED:
@@ -659,7 +683,7 @@ def _question_issues(
                 "set state: decided, or clear these fields",
             )
         if question.state is QuestionState.OPEN and not question.evidence:
-            yield Issue(Code.NO_EVIDENCE, item_id, "no evidence yet")
+            yield Issue(Code.NO_EVIDENCE, item_id, "no evidence yet", None)
 
 
 def _decided_issues(
@@ -673,20 +697,26 @@ def _decided_issues(
 ) -> Iterator[Issue]:
     if question.chosen is not None and question.chosen not in option_ids:
         yield Issue(
-            Code.UNKNOWN_OPTION, item_id, f"chosen option {question.chosen} is not in options"
+            Code.UNKNOWN_OPTION, item_id, f"chosen option {question.chosen} is not in options", None
         )
     if question.revisit is not None and question.revisit < today:
-        yield Issue(Code.REVISIT_DUE, item_id, f"revisit date {question.revisit} has passed")
+        yield Issue(Code.REVISIT_DUE, item_id, f"revisit date {question.revisit} has passed", None)
     if question.mode is Mode.EXPLAIN:
         if all(o.outcome in (None, Outcome.OPEN) for o in question.options):
             yield Issue(
-                Code.EXPLAIN_UNRESOLVED, item_id, "decided, but every hypothesis outcome is open"
+                Code.EXPLAIN_UNRESOLVED,
+                item_id,
+                "decided, but every hypothesis outcome is open",
+                None,
             )
         return
     missing = [n for n in ("chosen", "decided_on") if getattr(question, n) is None]
     if missing:
         yield Issue(
-            Code.DECISION_INCOMPLETE, item_id, f"decided question without {', '.join(missing)}"
+            Code.DECISION_INCOMPLETE,
+            item_id,
+            f"decided question without {', '.join(missing)}",
+            None,
         )
     unforecast = [n for n in ("probability", "revisit") if getattr(question, n) is None]
     if unforecast:
@@ -694,6 +724,7 @@ def _decided_issues(
             Code.DECISION_WITHOUT_FORECAST,
             item_id,
             f"decided question without {', '.join(unforecast)}",
+            None,
         )
     if question.open_checks:
         left = len(question.open_checks)
@@ -711,6 +742,7 @@ def _decided_issues(
             Code.CHOSEN_RULED_OUT,
             item_id,
             f"chosen option {question.chosen} is ruled out by {', '.join(eliminated[question.chosen])}",
+            None,
         )
     support = next(
         s for s in option_support(snapshot, config, bases, question) if s.option == question.chosen
@@ -720,12 +752,14 @@ def _decided_issues(
             Code.CHOSEN_WEAK_SUPPORT,
             item_id,
             f"chosen option {question.chosen} has no supporting evidence",
+            None,
         )
     elif len(support.weak_support) == support.supports:
         yield Issue(
             Code.CHOSEN_WEAK_SUPPORT,
             item_id,
             f"all support for chosen option {question.chosen} is weak: {', '.join(support.weak_support)}",
+            None,
         )
     for criterion in question.criteria:
         if criterion.kind is not CriterionKind.MUST:
@@ -740,6 +774,7 @@ def _decided_issues(
                 Code.CHOSEN_MUST_UNSUPPORTED,
                 item_id,
                 f"no evidence supports chosen option {question.chosen} on must criterion {criterion.id}",
+                None,
             )
 
 
@@ -765,8 +800,8 @@ def _review_issues(snapshot: Snapshot) -> Iterator[Issue]:
     for item_id in snapshot.items:
         state = snapshot.states.get(item_id)
         if state is None or state.reviewed is None:
-            yield Issue(Code.UNREVIEWED, item_id, "never reviewed")
+            yield Issue(Code.UNREVIEWED, item_id, "never reviewed", None)
         elif state.reviewed.fingerprint != snapshot.fingerprints[item_id]:
             yield Issue(
-                Code.UNREVIEWED, item_id, f"changed since its review on {state.reviewed.date}"
+                Code.UNREVIEWED, item_id, f"changed since its review on {state.reviewed.date}", None
             )

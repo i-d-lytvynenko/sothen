@@ -16,6 +16,6 @@ def test_annotation_escapes_what_github_would_read_as_syntax(tmp_path: Path) -> 
 
 
 def test_annotation_without_a_file_names_no_file(tmp_path: Path) -> None:
-    line = annotation(Issue(Code.UNREVIEWED, "clm-aaaaa", "never reviewed"), None, tmp_path)
+    line = annotation(Issue(Code.UNREVIEWED, "clm-aaaaa", "never reviewed", None), None, tmp_path)
 
     assert line == "::notice title=sothen unreviewed::clm-aaaaa: never reviewed"
