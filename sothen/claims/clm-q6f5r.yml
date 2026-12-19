@@ -1,0 +1,11 @@
+title: Check warns on the ID of a deleted item left in text
+statement: >-
+  When another item's text still names a deleted item's ID, the ledger check warns
+  (unknown-id-in-text) and hints to fix the ID if it is a typo or remove it if the item was
+  deleted.
+basis:
+  - code: src/sothen/rules.py
+    note: Code.UNKNOWN_ID_IN_TEXT
+  - test: Deleted a claim whose ID another claim named in its statement; check gave this warning.
+    done_on: 2026-12-19
+reasoning: The hint used to say only to fix the ID, which pointed the wrong way after a delete.

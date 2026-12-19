@@ -1,0 +1,126 @@
+title: How to delete a claim or source that nothing needs
+question: How should an agent delete a claim or source that nothing needs, so that the ledger stays clean and nothing the record needs is lost?
+mode: choose
+state: decided
+options:
+  - id: rm-and-check
+    text: >-
+      Baseline, expected to fail least-effort. No new command: the agent deletes the file, runs the
+      ledger check and fixes what it reports. The help text alone keeps a claim that turned out
+      wrong from being deleted in place of refuting it.
+  - id: check-guided
+    text: >-
+      No new command; the ledger check guides the delete. An unknown-ref on an item that git's last
+      commit holds hints to remove the citation or restore the file. A new error reports a refuted
+      or superseded claim that git's last commit holds and the working tree does not, with the hint
+      to restore it. The agent deletes the file, runs check and follows the hints.
+  - id: delete-command
+    text: >-
+      A new command, sothen delete ID..., for claims and sources. It deletes each item's file, its
+      state file and the ignore entries that name it, and prints the items a person had reviewed.
+      It refuses, and deletes nothing, while an item outside the call cites one of them, names it
+      in superseded_by or disputes, or writes its ID in text, and lists those items so the agent
+      can edit them first; items in one call may name each other. It also refuses a refuted or
+      superseded claim. The help names the command in place of the rule on what may be deleted.
+criteria:
+  - id: no-broken-refs
+    kind: must
+    text: >-
+      After the delete, the ledger check is as clean as before: no citation, superseded_by, state
+      file or ignore entry is left naming an item that is gone.
+  - id: least-effort
+    kind: must
+    text: >-
+      The proper way takes fewer steps than deleting the file and then fixing what the ledger check
+      reports, so the proper way is also the easiest.
+  - id: record-stays
+    kind: must
+    text: A claim that turned out wrong or outdated cannot be deleted in place of refuting or superseding it.
+  - id: shorter-help
+    kind: consider
+    text: The help text holds fewer rules an agent must remember.
+  - id: person-sees
+    kind: consider
+    text: A person can see what was deleted and why.
+evidence:
+  - claim: clm-v8a45
+    effect: supports
+    option: [rm-and-check, check-guided]
+    criterion: no-broken-refs
+    note: check names each citation left behind, so the agent can remove it
+  - claim: clm-q6f5r
+    effect: supports
+    option: [rm-and-check, check-guided]
+    criterion: no-broken-refs
+    note: check names each ID left in text
+  - claim: clm-v8a45
+    effect: supports
+    option: delete-command
+    criterion: no-broken-refs
+    note: the command refuses while such citations exist, so none is left behind
+  - claim: clm-xrbir
+    effect: against
+    option: [rm-and-check, check-guided]
+    criterion: least-effort
+    note: the state file is one more step after the delete, and the check must run again after it
+  - claim: clm-xrbir
+    effect: supports
+    option: delete-command
+    criterion: least-effort
+    note: the command deletes the state file and ignore entries, leaving only the citations to edit by hand
+  - claim: clm-yirbr
+    effect: against
+    option: rm-and-check
+    criterion: record-stays
+    note: nothing reports the lost record
+  - claim: clm-d3qhr
+    effect: supports
+    option: check-guided
+    criterion: record-stays
+    note: >-
+      check can compare the working tree with the last commit; this catches the delete only
+      before it is committed
+  - claim: clm-d3qhr
+    effect: against
+    option: check-guided
+    criterion: record-stays
+    note: once the delete is committed, or in a project outside git, the record is lost with no report
+  - claim: clm-yirbr
+    effect: supports
+    option: delete-command
+    criterion: record-stays
+    note: the command refuses the refuted or superseded claim that a plain delete removed silently
+  - claim: clm-w55xa
+    effect: against
+    option: rm-and-check
+    criterion: shorter-help
+    note: the rule stays in the help as it is
+  - claim: clm-w55xa
+    effect: supports
+    option: [check-guided, delete-command]
+    criterion: shorter-help
+    note: what may be deleted is enforced by the tool, so the help keeps only the part on refuting or superseding
+  - claim: clm-n7ux9
+    effect: supports
+    option: [rm-and-check, check-guided, delete-command]
+    criterion: person-sees
+    note: >-
+      git shows what was deleted, and the commit message says why, the same way for every option,
+      so this criterion tells none of them apart
+open_checks: []
+chosen: delete-command
+probability: 70%
+decided_on: 2026-12-19
+revisit: 2027-02-19
+scope: >-
+  Claims and sources. Questions are left out, since one that ends without an answer is withdrawn.
+  The options must handle these cases: another item cites the item; a superseded_by field names
+  it, so a supersede chain would break; another item names its ID in text; it has a state file, or
+  a person has reviewed it; an ignore entry in sothen.toml names it; it is refuted or superseded,
+  so it is part of the record; several items are deleted at once.
+notes: >-
+  No option can tell that an active claim turned out wrong, so an agent can still delete one in
+  place of refuting it; refusing claims that others cite narrows this, since a wrong claim is
+  usually cited. A layer left out of delete-command: removing the citations itself rather than
+  refusing. It would save the hand edits, but items that rested on the claim would lose it with no
+  flag, where refuting the claim flags them (cites-invalid).

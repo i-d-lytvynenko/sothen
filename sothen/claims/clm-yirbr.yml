@@ -1,0 +1,13 @@
+title: Deleting a superseded claim left check silent
+statement: >-
+  In a test ledger, deleting a superseded claim that no item named, with its state file, left the
+  ledger check with no errors and no warnings.
+basis:
+  - test: >-
+      Two claims, the first superseded by the second; deleted the first claim's file and state
+      file; check reported 0 errors and 0 warnings.
+    done_on: 2026-12-19
+reasoning: >-
+  Nothing in the ledger names a superseded claim except, at times, a question's text, so once its
+  file is gone the check has nothing to compare against.
+recheck_by: 2027-01-19

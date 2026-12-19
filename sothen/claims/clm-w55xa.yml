@@ -1,0 +1,7 @@
+title: The help says which claims may be deleted
+statement: >-
+  The help text tells agents that a claim or source nothing needs may be deleted, and that a claim
+  that turned out wrong or outdated is refuted or superseded instead.
+basis:
+  - code: src/sothen/cli.py
+    note: the rule on deleting items

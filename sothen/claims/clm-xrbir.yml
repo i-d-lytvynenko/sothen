@@ -1,0 +1,9 @@
+title: Check reports the state file a deleted item leaves
+statement: >-
+  When an item with a state file is deleted, the ledger check reports the state file as an error
+  (orphan-state) and hints to delete it.
+basis:
+  - code: src/sothen/rules.py
+    note: Code.ORPHAN_STATE
+  - test: Deleted a reviewed claim from a test ledger; check reported orphan-state with that hint.
+    done_on: 2026-12-19

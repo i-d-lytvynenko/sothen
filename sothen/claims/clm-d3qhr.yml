@@ -1,0 +1,7 @@
+title: Check already calls git
+statement: >-
+  The ledger check already runs git ls-files to warn on paths that claims name but git does not
+  track, and skips that warning when git is missing or the project is not in a repository.
+basis:
+  - code: src/sothen/rules.py
+    note: _untracked_paths

@@ -1,0 +1,15 @@
+title: Check reports citations of a deleted item
+statement: >-
+  When a claim or source is deleted, the ledger check reports an error (unknown-ref) on each item
+  that still cites it or names it in superseded_by, and hints to fix the ID if it is a typo or
+  remove the citation if the item was deleted.
+basis:
+  - code: src/sothen/rules.py
+    note: _check_ref
+  - test: >-
+      Deleted a cited claim that a superseded claim named in superseded_by from a test ledger;
+      check reported unknown-ref on both items.
+    done_on: 2026-12-19
+reasoning: >-
+  Without git, check cannot tell a typo from a deleted item, so the hint names both. It had no
+  hint before; the test predates the hint.
