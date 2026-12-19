@@ -48,6 +48,7 @@ class Code(StrEnum):
     REPEATED_URL = "repeated-url"
     NO_REPRODUCTION = "no-reproduction"
     MISSING_PATH = "missing-path"
+    UNTRACKED_PATH = "untracked-path"
     # questions
     NO_OPTIONS = "no-options"
     NO_CRITERIA = "no-criteria"
@@ -134,6 +135,11 @@ SPEC: dict[Code, CodeSpec] = {
         _E,
         "an active claim's reproduce, script or code path does not exist under the project root,"
         " or a reproduce or script path is not a file",
+    ),
+    Code.UNTRACKED_PATH: CodeSpec(
+        _W,
+        "an active claim's reproduce, script or code path exists but git does not track it;"
+        " not checked outside a git repo",
     ),
     Code.NO_OPTIONS: CodeSpec(_E, "a question has no options"),
     Code.NO_CRITERIA: CodeSpec(_E, "a choose question has no criteria"),

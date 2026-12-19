@@ -2,6 +2,8 @@
 
 import os
 import re
+import shutil
+import subprocess
 from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import date
@@ -145,11 +147,12 @@ def assess(snapshot: Snapshot, config: Config, today: date) -> Assessment:
         Issue(Code.CYCLE, cycle[0], f"claims cite each other in a loop: {' -> '.join(cycle)}", None)
         for cycle in claim_cycles(snapshot)
     )
+    untracked = _untracked_paths(snapshot, config)
     for item in snapshot.items.values():
         issues.extend(_required_fields(config, item))
         match item.data:
             case Claim() as claim:
-                issues.extend(_claim_issues(snapshot, config, bases, item.id, claim))
+                issues.extend(_claim_issues(snapshot, config, bases, untracked, item.id, claim))
             case Source() as source:
                 issues.extend(_source_issues(snapshot, config, item.id, source))
             case Question() as question:
@@ -414,7 +417,12 @@ def _missing_recheck(config: Config, item_id: str, claim: Claim, kind: Basis) ->
 
 
 def _claim_issues(
-    snapshot: Snapshot, config: Config, bases: dict[str, DerivedBasis], item_id: str, claim: Claim
+    snapshot: Snapshot,
+    config: Config,
+    bases: dict[str, DerivedBasis],
+    untracked: set[str],
+    item_id: str,
+    claim: Claim,
 ) -> Iterator[Issue]:
     if claim.status is ClaimStatus.SUPERSEDED and not claim.superseded_by:
         yield Issue(
@@ -447,10 +455,20 @@ def _claim_issues(
         )
     if not claim.conclusion and not snapshot.cited_by.get(item_id):
         yield Issue(Code.CLAIM_UNUSED, item_id, "no question or claim cites this claim", None)
-    yield from _reproduction_issues(config, item_id, claim)
+    yield from _reproduction_issues(config, untracked, item_id, claim)
 
 
-def _reproduction_issues(config: Config, item_id: str, claim: Claim) -> Iterator[Issue]:
+def _named_paths(claim: Claim) -> list[tuple[str, str]]:
+    """(field name, path) for each project path the claim names."""
+    named = [("reproduce", claim.reproduce)] if claim.reproduce is not None else []
+    named += [("script", e.script) for e in claim.basis if isinstance(e, ScriptBasis)]
+    named += [("code", e.code) for e in claim.basis if isinstance(e, CodeBasis)]
+    return named
+
+
+def _reproduction_issues(
+    config: Config, untracked: set[str], item_id: str, claim: Claim
+) -> Iterator[Issue]:
     """Only active claims: a dead claim's scripts may be deleted with it."""
     scripts = [e.script for e in claim.basis if isinstance(e, ScriptBasis)]
     observed = any(isinstance(e, RunBasis | DatasetBasis) for e in claim.basis)
@@ -462,10 +480,7 @@ def _reproduction_issues(config: Config, item_id: str, claim: Claim) -> Iterator
             "set `reproduce`, or add a `script` basis entry",
         )
     project = config.root.parent
-    named = [("reproduce", claim.reproduce)] if claim.reproduce is not None else []
-    named += [("script", path) for path in scripts]
-    named += [("code", e.code) for e in claim.basis if isinstance(e, CodeBasis)]
-    for field_name, path in named:
+    for field_name, path in _named_paths(claim):
         problem = _path_problem(project, path, must_be_file=field_name != "code")
         if problem is not None:
             yield Issue(
@@ -474,6 +489,53 @@ def _reproduction_issues(config: Config, item_id: str, claim: Claim) -> Iterator
                 f"{field_name} path {path!r} {problem}",
                 "paths are relative to the folder that holds sothen/",
             )
+        elif path in untracked:
+            yield Issue(
+                Code.UNTRACKED_PATH,
+                item_id,
+                f"{field_name} path {path!r} is not tracked by git",
+                "commit it with the project, so a clone has it",
+            )
+
+
+def _untracked_paths(snapshot: Snapshot, config: Config) -> set[str]:
+    """Paths named by active claims that exist but that git does not track. A folder counts as
+    tracked when git tracks a file in it. Empty when git is missing or the project is not in a
+    repo, since then there is nothing to commit to."""
+    project = config.root.parent
+    paths = {
+        path
+        for item in snapshot.items.values()
+        if isinstance(item.data, Claim) and item.data.status is ClaimStatus.ACTIVE
+        for field_name, path in _named_paths(item.data)
+        if _path_problem(project, path, must_be_file=field_name != "code") is None
+    }
+    git = shutil.which("git")
+    if not paths or git is None:
+        return set()
+    normal = {path: os.path.normpath(path) for path in paths}
+    try:
+        # Files in the index count, so `git add` clears the warning before the commit.
+        result = subprocess.run(
+            [git, "--literal-pathspecs", "-C", str(project), "ls-files", "-z", "--"]
+            + sorted(set(normal.values())),
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return set()
+    if result.returncode != 0:
+        return set()
+    tracked = [name for name in result.stdout.split("\0") if name]
+
+    def is_tracked(path: str) -> bool:
+        if path == ".":
+            return bool(tracked)
+        return any(name == path or name.startswith(path + "/") for name in tracked)
+
+    return {path for path, norm in normal.items() if not is_tracked(norm)}
 
 
 def _path_problem(project: Path, path: str, must_be_file: bool) -> str | None:

@@ -1,9 +1,10 @@
+import subprocess
 from typing import Any
 
 import pytest
 
 from sothen.issues import Code
-from tests.helpers import LedgerDir, choose_question, inferred_claim, web_claim
+from tests.helpers import LedgerDir, choose_question, git_repo, inferred_claim, web_claim
 
 
 def support(
@@ -432,6 +433,45 @@ def test_reproduce_and_script_must_be_files_but_code_may_be_a_folder(ledger: Led
         "reproduce path 'src' is not a file",
         "script path 'src' is not a file",
     ]
+
+
+def untracked_path_messages(ledger: LedgerDir) -> list[str]:
+    return [i.message for i in ledger.assess().report.issues if i.code is Code.UNTRACKED_PATH]
+
+
+def test_paths_git_does_not_track_warn_until_added(ledger: LedgerDir) -> None:
+    project = ledger.root.parent
+    git_repo(project)
+    (project / "src").mkdir()
+    (project / "src" / "model.py").write_text("")
+    (project / "train.sh").write_text("")
+    basis = [{"run": "r1"}, {"script": "train.sh"}, {"code": "src"}]
+    ledger.write("clm-aaaaa", run_claim(basis=basis))
+
+    assert untracked_path_messages(ledger) == [
+        "code path 'src' is not tracked by git",
+        "script path 'train.sh' is not tracked by git",
+    ]
+
+    subprocess.run(["git", "-C", str(project), "add", "train.sh", "src"], check=True)
+    assert untracked_path_messages(ledger) == []
+
+
+def test_untracked_paths_are_not_checked_outside_a_git_repo(ledger: LedgerDir) -> None:
+    (ledger.root.parent / "train.sh").write_text("")
+    ledger.write("clm-aaaaa", run_claim(basis=[{"run": "r1"}, {"script": "train.sh"}]))
+
+    assert untracked_path_messages(ledger) == []
+
+
+def test_untracked_paths_of_dead_claims_are_not_checked(ledger: LedgerDir) -> None:
+    project = ledger.root.parent
+    git_repo(project)
+    (project / "train.sh").write_text("")
+    basis = [{"run": "r1"}, {"script": "train.sh"}]
+    ledger.write("clm-aaaaa", run_claim(status="refuted", basis=basis))
+
+    assert untracked_path_messages(ledger) == []
 
 
 def test_blank_reproduce_is_a_schema_error(ledger: LedgerDir) -> None:
