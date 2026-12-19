@@ -2,7 +2,7 @@ import pytest
 import yaml
 
 from sothen.issues import Code
-from tests.helpers import LedgerDir, web_claim
+from tests.helpers import LedgerDir, choose_question, web_claim
 
 
 def schema_messages(ledger: LedgerDir, item_id: str) -> list[tuple[str, str | None]]:
@@ -69,7 +69,32 @@ def test_misspelled_field_is_reported_at_its_path(ledger: LedgerDir) -> None:
     [(message, hint)] = schema_messages(ledger, "clm-aaaaa")
 
     assert message.startswith("basis[0].qoute:")
-    assert hint is not None and "spelling" in hint
+    assert hint is not None and hint.startswith("unknown field: a url entry takes url, ")
+    assert "quote" in hint
+
+
+def test_unknown_field_hint_lists_the_fields_of_its_entry(ledger: LedgerDir) -> None:
+    claim = web_claim(colour="red")
+    claim["basis"].append({"said": "I hold a passport", "said_on": "2026-12-01", "by": "me"})
+    ledger.write("clm-aaaaa", claim)
+    ledger.write(
+        "q-qqqqq",
+        choose_question([{"claim": "clm-aaaaa", "option": "alpha", "weight": 2}]),
+    )
+
+    hints = {
+        i.message.split(":")[0]: i.hint
+        for i in ledger.assess().report.issues
+        if i.code is Code.SCHEMA
+    }
+
+    assert hints["colour"] is not None and hints["colour"].startswith(
+        "unknown field: this file takes title, statement, "
+    )
+    assert hints["basis[1].by"] == "unknown field: a said entry takes said, said_on"
+    evidence = hints["evidence[0].weight"]
+    assert evidence is not None
+    assert evidence.startswith("unknown field: each entry in evidence takes claim, ")
 
 
 def test_conclusion_must_be_a_boolean(ledger: LedgerDir) -> None:

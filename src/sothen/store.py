@@ -8,16 +8,18 @@ import tempfile
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
-from typing import Any
+from types import NoneType
+from typing import Annotated, Any, get_args, get_origin
 
 import yaml
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 from pydantic_core import ErrorDetails
 
 from sothen.config import CONFIG_FILE, STATE_DIR, Config
 from sothen.issues import Code, Issue
 from sothen.model import (
     BASIS_KEYS,
+    BASIS_TYPES,
     DIRECTORY,
     ID_ALPHABET,
     ID_LENGTH,
@@ -84,7 +86,58 @@ def _error_path(loc: tuple[int | str, ...]) -> str:
     return "".join(parts)
 
 
-def _error_hint(error: ErrorDetails) -> str | None:
+def _strip(annotation: object) -> object:
+    """The type inside Annotated and `X | None`."""
+    while True:
+        if get_origin(annotation) is Annotated:
+            annotation = get_args(annotation)[0]
+        elif NoneType in get_args(annotation):
+            # `X | None`: a UnionType, or a typing.Union when X is Annotated
+            args = [a for a in get_args(annotation) if a is not NoneType]
+            if len(args) != 1:
+                return annotation
+            annotation = args[0]
+        else:
+            return annotation
+
+
+def _model_at(model: type[BaseModel], loc: tuple[int | str, ...]) -> type[BaseModel] | None:
+    """The model of the entry at `loc` inside `model`, or None if the path leaves the models."""
+    current: object = model
+    for part in loc:
+        current = _strip(current)
+        if isinstance(part, int):
+            if get_origin(current) is not list:
+                return None
+            current = get_args(current)[0]
+        elif isinstance(current, type) and issubclass(current, BaseModel):
+            field_info = current.model_fields.get(part)
+            if field_info is None:
+                return None
+            current = field_info.annotation
+        else:
+            # pydantic puts the union tag of a basis entry in the path
+            current = dict(zip(BASIS_KEYS, BASIS_TYPES, strict=True)).get(part)
+            if current is None:
+                return None
+    current = _strip(current)
+    return current if isinstance(current, type) and issubclass(current, BaseModel) else None
+
+
+def _unknown_field_hint(model: type[BaseModel], loc: tuple[int | str, ...]) -> str | None:
+    owner = _model_at(model, loc[:-1])
+    if owner is None:
+        return None
+    fields = ", ".join(owner.model_fields)
+    names = [n for n in loc[:-1] if isinstance(n, str)]
+    if not names:
+        return f"unknown field: this file takes {fields}"
+    if names[-1] in BASIS_KEYS:
+        return f"unknown field: a {names[-1]} entry takes {fields}"
+    return f"unknown field: each entry in {names[-1]} takes {fields}"
+
+
+def _error_hint(model: type[BaseModel], error: ErrorDetails) -> str | None:
     value = error.get("input")
     match error["type"]:
         case "string_type" if value is not None:
@@ -92,14 +145,16 @@ def _error_hint(error: ErrorDetails) -> str | None:
         case "date_type" | "date_from_datetime_inexact" | "date_from_datetime_parsing":
             return "write a date as YYYY-MM-DD"
         case "extra_forbidden":
-            return "unknown field: check the spelling"
+            return _unknown_field_hint(model, error["loc"])
         case "enum" if isinstance(value, bool):
             return "quote the value"
         case _:
             return None
 
 
-def schema_issues(item_id: str, error: ValidationError, path: Path | None = None) -> list[Issue]:
+def schema_issues(
+    item_id: str, model: type[BaseModel], error: ValidationError, path: Path | None = None
+) -> list[Issue]:
     issues: list[Issue] = []
     for detail in error.errors():
         where = _error_path(detail["loc"])
@@ -112,7 +167,7 @@ def schema_issues(item_id: str, error: ValidationError, path: Path | None = None
                 Code.SCHEMA,
                 item_id,
                 f"{where or 'file'}: {detail['msg'].removeprefix('Value error, ')}{got}",
-                _error_hint(detail),
+                _error_hint(model, detail),
                 path,
             )
         )
@@ -158,7 +213,7 @@ def _load_items(root: Path, item_type: ItemType, loaded: Loaded) -> None:
             data = model.model_validate(raw)
         except ValidationError as error:
             loaded.broken.add(item_id)
-            loaded.issues.extend(schema_issues(item_id, error))
+            loaded.issues.extend(schema_issues(item_id, model, error))
             continue
         loaded.items[item_id] = LedgerItem(item_id, item_type, relative, data)
 
@@ -195,7 +250,7 @@ def _load_states(root: Path, loaded: Loaded) -> None:
         try:
             loaded.states[path.stem] = ItemState.model_validate(raw or {})
         except ValidationError as error:
-            loaded.issues.extend(schema_issues(path.stem, error, relative))
+            loaded.issues.extend(schema_issues(path.stem, ItemState, error, relative))
 
 
 def load(root: Path) -> Loaded:
