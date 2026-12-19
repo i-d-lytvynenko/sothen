@@ -3,6 +3,7 @@
 import os
 from datetime import date
 from enum import StrEnum
+from importlib.metadata import version
 from pathlib import Path
 from typing import Annotated, NoReturn
 
@@ -94,6 +95,24 @@ the viewer but does not cite it.
 """
 
 app = typer.Typer(no_args_is_help=True, help=GUIDE, rich_markup_mode="markdown")
+
+
+def _print_version(value: bool) -> None:
+    if value:
+        typer.echo(f"sothen {version('sothen')}")
+        raise typer.Exit()
+
+
+@app.callback()
+def _options(
+    _show_version: Annotated[
+        bool,
+        typer.Option(
+            "--version", callback=_print_version, is_eager=True, help="Print the version and exit."
+        ),
+    ] = False,
+) -> None:
+    pass
 
 
 def _fail(message: str, code: int = 2) -> NoReturn:

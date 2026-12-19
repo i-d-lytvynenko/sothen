@@ -1,4 +1,5 @@
 import json
+from importlib.metadata import version
 from pathlib import Path
 
 import pytest
@@ -442,6 +443,13 @@ def test_help_carries_the_guide_for_agents() -> None:
 
     assert "sothen clear" in result.output
     assert "Agents do not run it" in result.output
+
+
+def test_version_prints_the_installed_version() -> None:
+    result = runner.invoke(app, ["--version"])
+
+    assert result.exit_code == 0
+    assert result.output == f"sothen {version('sothen')}\n"
 
 
 def test_init_tells_how_to_point_agents_at_the_guide(
