@@ -46,6 +46,18 @@ def test_choose_evidence_without_criterion_points_to_holds_if(ledger: LedgerDir)
     assert issue.hint is not None and "holds_if" in issue.hint
 
 
+def test_decided_question_with_an_open_check_says_to_do_or_remove_it(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", web_claim())
+    ledger.write(
+        "q-qqqqq", decided([support("clm-aaaaa")], open_checks=[{"text": "Ask the broker."}])
+    )
+
+    [issue] = [i for i in ledger.assess().report.issues if i.code is Code.DECIDED_OPEN_CHECKS]
+
+    assert issue.message == "decided with 1 open check left"
+    assert issue.hint is not None and "remove" in issue.hint
+
+
 def test_evidence_must_cite_a_claim(ledger: LedgerDir) -> None:
     ledger.write(
         "src-sssss", {"title": "t", "source_type": "official", "url": "https://x", "publisher": "p"}

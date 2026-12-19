@@ -696,10 +696,12 @@ def _decided_issues(
             f"decided question without {', '.join(unforecast)}",
         )
     if question.open_checks:
+        left = len(question.open_checks)
         yield Issue(
             Code.DECIDED_OPEN_CHECKS,
             item_id,
-            f"decided with {len(question.open_checks)} open checks left",
+            f"decided with {left} open check{'s' if left > 1 else ''} left",
+            "do each open check and remove it, or remove the ones that no longer matter",
         )
     if question.chosen is None or question.chosen not in option_ids:
         return
