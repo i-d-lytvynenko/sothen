@@ -429,6 +429,21 @@ def test_review_and_clear_reject_unknown_items() -> None:
     assert runner.invoke(app, ["clear"]).exit_code == 2
 
 
+def test_clear_lists_a_few_cleared_items_and_counts_many(project: Path) -> None:
+    write(project / "claims" / "clm-aaaaa.yml", web_claim())
+    citers = [f"clm-b{c * 4}" for c in "bcdefg"]
+    for citer in citers:
+        write(project / "claims" / f"{citer}.yml", inferred_claim("clm-aaaaa"))
+
+    one = runner.invoke(app, ["clear", citers[0]]).output
+    many = runner.invoke(app, ["clear", "--unpinned"]).output
+
+    assert one.strip() == f"cleared 1 item: {citers[0]}"
+    assert many.strip() == "cleared 5 items: " + ", ".join(citers[1:])
+    write(project / "claims" / "clm-aaaaa.yml", web_claim(statement="Changed."))
+    assert runner.invoke(app, ["clear", *citers]).output.strip() == "cleared 6 items"
+
+
 def test_review_then_check_counts_no_unreviewed_items(project: Path) -> None:
     write(project / "claims" / "clm-aaaaa.yml", web_claim())
 

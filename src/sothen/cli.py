@@ -141,6 +141,10 @@ def _file_shown(issue: Issue, root: Path) -> str | None:
     return None if file is None else _shown(file)
 
 
+# Up to this many cleared IDs fit on one line; above it `clear` prints only the count.
+CLEAR_LISTED_MAX = 5
+
+
 def _count(n: int, noun: str) -> str:
     return f"{n} {noun}" if n == 1 else f"{n} {noun}s"
 
@@ -369,7 +373,8 @@ def clear(
             changed = actions.clear(snapshot, config.root, item_ids or [])
     except actions.UnknownItemError as error:
         _fail(str(error))
-    typer.echo(f"cleared {len(changed)} item(s)" + (f": {', '.join(changed)}" if changed else ""))
+    listed = f": {', '.join(changed)}" if 0 < len(changed) <= CLEAR_LISTED_MAX else ""
+    typer.echo(f"cleared {_count(len(changed), 'item')}{listed}")
 
 
 @app.command()
