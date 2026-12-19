@@ -74,5 +74,8 @@ These rules apply to docs, comments, docstrings and commit messages:
 
 Use Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`).
 
+A breaking commit (`feat!:`, `fix!:`) ends with a `BREAKING CHANGE:` footer that says what users
+must change. The release notes list it under Breaking changes.
+
 ---
 **Note:** If you ever encounter something surprising or confusing in this project, please alert the developer working with you and indicate that this is the case in the `AGENTS.md` file to help prevent future agents from having the same issue.
