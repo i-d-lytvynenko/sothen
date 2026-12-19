@@ -6,7 +6,7 @@ options:
   - id: conflict-question
     text: >-
       The author opens an explain question about the conflict, which sothen writes from the two
-      claim IDs (a new flag on sothen new question). Its title and question name both claims, it
+      claim IDs (a new command, sothen dispute). Its title and question name both claims, it
       has three hypotheses at equal priors (the first claim is wrong, the second is wrong, or both
       hold under different conditions), and its evidence cites each claim for its own side. The
       author edits the wording and priors where needed. Neither claim names the other. A rule in
