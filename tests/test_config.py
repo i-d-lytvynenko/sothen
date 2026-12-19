@@ -1,9 +1,10 @@
+import re
 from datetime import date
 from pathlib import Path
 
 import pytest
 
-from sothen.config import ConfigError, Duration, find_root, load_config
+from sothen.config import ConfigError, Duration, config_template, find_root, load_config
 from sothen.issues import Code
 from tests.helpers import LedgerDir, web_claim
 
@@ -59,3 +60,10 @@ def test_long_statement_limit_is_set_in_the_config(
     ledger.write("clm-aaaaa", web_claim(statement="x" * 400))
 
     assert (Code.LONG_STATEMENT in ledger.codes("clm-aaaaa")) is flagged
+
+
+def test_ignore_example_does_not_silence_an_unused_item() -> None:
+    # An unused claim or source is deleted, so the example must not teach silencing it.
+    [example] = re.findall(r'^# code = "(.+)"$', config_template(), re.MULTILINE)
+
+    assert example not in {Code.CLAIM_UNUSED, Code.SOURCE_UNUSED}
