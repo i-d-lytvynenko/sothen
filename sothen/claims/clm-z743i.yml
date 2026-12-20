@@ -1,0 +1,11 @@
+title: The file init writes for agents in sothen/ is under 500 characters
+statement: >-
+  The sothen/AGENTS.md that sothen init writes says to run sothen show before a task and sothen
+  --help before an edit, and holds an empty section for the project's own rules, in fewer than
+  500 characters.
+status: active
+basis:
+  - code: src/sothen/store.py
+    note: AGENTS_TEXT
+  - code: tests/test_cli.py
+    note: test_init_gives_agents_a_file_for_the_projects_rules fails at 500 characters or more

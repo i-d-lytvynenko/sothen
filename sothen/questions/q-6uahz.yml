@@ -3,14 +3,17 @@ question: What should make an agent check the ledger before it starts a task tha
 mode: choose
 state: open
 options:
-  - id: nothing
-    text: Change nothing. The project's agent instructions name the ledger, and sothen --help covers writing to it.
-  - id: instruction
-    text: A line in the project's agent instructions, such as AGENTS.md, says to check the ledger before starting a task.
+  - id: pointer
+    text: >-
+      Baseline. The line sothen init suggests for the project's agent instructions, such as
+      AGENTS.md, says to read sothen/AGENTS.md before starting a task, and that file says to run
+      sothen show to see whether a past decision covers the task.
   - id: skill
-    text: A skill whose description tells the agent when to check the ledger.
+    text: On top of the baseline, a skill whose description tells the agent when to check the ledger.
   - id: hook
-    text: A hook puts a short overview of the ledger in the agent's context when a session starts.
+    text: >-
+      On top of the baseline, a hook puts a short overview of the ledger in the agent's context
+      when a session starts.
 criteria:
   - id: looks
     kind: must
@@ -24,13 +27,21 @@ criteria:
 evidence:
   - claim: clm-6spc8
     effect: against
-    option: nothing
+    option: pointer
     criterion: looks
+    note: >-
+      weak: that project's instructions named the ledger without saying when to check it, where
+      the baseline says before every task
   - claim: clm-3uppe
     effect: against
-    option: instruction
+    option: pointer
     criterion: looks
-    note: the agent has to follow the line
+    note: the agent has to follow the line, though it asks no judgment of when the ledger applies
+  - claim: clm-z743i
+    effect: supports
+    option: pointer
+    criterion: context
+    note: the agent reads this short file once per task, plus one line in the project's instructions
   - claim: clm-b3yeh
     effect: against
     option: skill
@@ -57,9 +68,24 @@ evidence:
     effect: against
     option: hook
     criterion: any-agent
+  - claim: clm-b3yeh
+    effect: against
+    option: skill
+    criterion: any-agent
+    note: skills work this way in Claude Code; other tools were not checked
 open_checks:
   - text: >-
       Give fresh agents tasks that an existing decision covers, without naming the ledger in the
-      prompt, and count how often they find the decision under each option.
+      prompt, and count how often they find the decision under the baseline alone and with each
+      addition.
     criterion: looks
+  - text: >-
+      Find which agent tools read the project's AGENTS.md at the start of a session. Claude Code
+      reads CLAUDE.md, so it needs one that imports AGENTS.md.
+    option: pointer
+    criterion: any-agent
 scope: Covers what makes an agent look. How it then finds the right item is q-s99mw.
+notes: >-
+  The rule cannot live in sothen/AGENTS.md alone: agents that load nested files read it once they
+  work in sothen/, which is too late for a task that never touches the ledger. The line in the
+  project's own instructions is what sends them there.
