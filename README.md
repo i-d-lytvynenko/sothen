@@ -112,7 +112,7 @@ A claim is one fact with its basis: an assumption, a measurement or a finding. A
 
 | Command | Does |
 |---|---|
-| `sothen init` | Create `sothen/` in the current directory |
+| `sothen init` | Create `sothen/` in the current directory, with an `AGENTS.md` for the project's own rules |
 | `sothen new claim [-n N] [--channel C]` | Create claim template files with fresh IDs; print paths |
 | `sothen new source [-n N]` | The same for sources |
 | `sothen new question [-n N] [--mode explain]` | The same for questions |
@@ -129,7 +129,7 @@ A claim is one fact with its basis: an assumption, a measurement or a finding. A
 
 Commands find the ledger by walking up from the working directory to a `sothen/sothen.toml`.
 
-`sothen new TYPE --help` lists every field of that item type and what it holds. `sothen check --help` lists the issue codes with their severities, the exit codes and the JSON keys. `sothen --help` holds the workflow and rules for agents; point a project's `AGENTS.md` at it.
+`sothen new TYPE --help` lists every field of that item type and what it holds. `sothen check --help` lists the issue codes with their severities, the exit codes and the JSON keys. `sothen --help` holds the workflow and rules for agents. Point a project's `AGENTS.md` at `sothen/AGENTS.md`, which sends agents there and holds the project's own rules.
 
 ## Development
 

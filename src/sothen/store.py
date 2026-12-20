@@ -453,9 +453,28 @@ def create_dispute(config: Config, claims: list[tuple[str, Claim]]) -> Path:
     return path
 
 
+AGENTS_FILE = "AGENTS.md"
+# Only what does not change with sothen's version, since nothing rewrites the file: the rules that
+# do change live in `sothen --help`.
+AGENTS_TEXT = """# Rules for this ledger
+
+Run `sothen --help` before editing this folder. It holds the workflow and the rules for every
+ledger.
+
+## Project rules
+
+Rules of this project that `sothen check` cannot enforce go here. Rules it can enforce, such as
+required fields or allowed channels, go in sothen.toml.
+"""
+# Claude Code reads CLAUDE.md, not AGENTS.md; this keeps the rules in one file.
+CLAUDE_TEXT = "@AGENTS.md\n"
+
+
 def init_ledger(directory: Path, config_text: str) -> Path:
     directory.mkdir(parents=True)
     for name in [*DIRECTORY.values(), STATE_DIR]:
         (directory / name).mkdir()
     (directory / CONFIG_FILE).write_text(config_text, encoding="utf-8")
+    (directory / AGENTS_FILE).write_text(AGENTS_TEXT, encoding="utf-8")
+    (directory / "CLAUDE.md").write_text(CLAUDE_TEXT, encoding="utf-8")
     return directory

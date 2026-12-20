@@ -472,7 +472,13 @@ def test_init_tells_how_to_point_agents_at_the_guide(
 ) -> None:
     monkeypatch.chdir(tmp_path)
 
-    assert "sothen --help" in runner.invoke(app, ["init"]).output
+    assert "read sothen/AGENTS.md" in runner.invoke(app, ["init"]).output
+
+
+def test_init_gives_agents_a_file_for_the_projects_rules(project: Path) -> None:
+    assert "sothen --help" in (project / "AGENTS.md").read_text(encoding="utf-8")
+    assert (project / "CLAUDE.md").read_text(encoding="utf-8") == "@AGENTS.md\n"
+    assert runner.invoke(app, ["check"]).exit_code == 0
 
 
 def test_show_names_the_reproduction(project: Path) -> None:

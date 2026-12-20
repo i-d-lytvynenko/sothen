@@ -25,7 +25,7 @@ from sothen.model import Claim, ClaimStatus, ItemType, Mode
 from sothen.reference import check_reference, field_reference
 from sothen.rules import assess
 from sothen.show import Focus, FocusError, disturbed_lines, overview_lines, show_lines
-from sothen.store import create_dispute, create_items, init_ledger, load, mint_ids
+from sothen.store import AGENTS_FILE, create_dispute, create_items, init_ledger, load, mint_ids
 
 # The guide for agents lives in the help text so it changes with the code; `--help` is what an
 # agent tries first on an unknown command.
@@ -79,7 +79,7 @@ the viewer but does not cite it.
 - The ledger holds only what is true or false. Items are cited, rechecked and flagged when they
   change, and a note or a task can be none of these. Handoff notes and to-do lists go
   elsewhere; a task that belongs to one question is an `open_checks` entry on it.
-- Project conventions, if any, are in sothen/README.md. Read it before writing items.
+- This project's own rules, if any, are in sothen/AGENTS.md. Read it before writing items.
 
 **Code projects**
 
@@ -165,7 +165,9 @@ def init() -> None:
         _fail(f"{_shown(directory)} already exists")
     init_ledger(directory, config_template())
     typer.echo(f"created {_shown(directory)}")
-    typer.echo("tell agents in AGENTS.md: run `sothen --help` before editing sothen/")
+    agents = _shown(directory / AGENTS_FILE)
+    typer.echo(f"tell agents in AGENTS.md: read {agents} before editing {LEDGER_DIR}/")
+    typer.echo(f"write this project's own rules for the ledger in {agents}")
 
 
 new_app = typer.Typer(
