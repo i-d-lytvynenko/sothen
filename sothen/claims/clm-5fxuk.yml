@@ -1,0 +1,15 @@
+title: Debian's yq package is the Python jq wrapper, not the Go yq
+statement: >-
+  Debian 13's package named yq, version 3.4.3, is the Python wrapper that hands YAML to jq, not
+  the Go tool of the same name, so the two take different commands.
+basis:
+  - url: https://packages.debian.org/trixie/yq
+    publisher: Debian
+    source_type: official
+    quote: "yq transcodes YAML documents to JSON and passes them to jq."
+    accessed: 2026-12-20
+recheck_by: 2027-06-20
+reasoning: >-
+  The page names kislyuk/yq as the home page and depends on jq and python3-yaml. A help line
+  that says "use yq" can reach either tool, and a Go yq command fails or does something else
+  under the Python one.

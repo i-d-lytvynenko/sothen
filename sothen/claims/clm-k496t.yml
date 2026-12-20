@@ -1,0 +1,15 @@
+title: GitHub's Ubuntu 24.04 runner image ships the Go yq and no nushell
+statement: >-
+  GitHub's Ubuntu 24.04 runner image, version 20261129.29.1, lists yq 4.54.3 (the Go tool) among
+  its installed tools and lists no nushell.
+basis:
+  - url: https://raw.githubusercontent.com/actions/runner-images/main/images/ubuntu/Ubuntu2404-Readme.md
+    publisher: GitHub
+    source_type: official
+    quote: "yq 4.54.3"
+    accessed: 2026-12-20
+recheck_by: 2027-06-20
+reasoning: >-
+  The quote is the yq line under Tools; version 4 is the Go tool's numbering. The page has no line
+  for nushell or nu. Agents in GitHub Actions or the cloud images built on it would have yq, but
+  not nushell, without an install step.

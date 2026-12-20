@@ -1,0 +1,15 @@
+title: In one test, PyYAML rewrote the layout of 162 of 163 item files
+statement: >-
+  In one test, loading and saving each of this ledger's 163 item files with PyYAML, as sothen
+  writes YAML today (safe_dump, width 100), left 1 file byte-identical and changed the layout of
+  the other 162.
+basis:
+  - test: >-
+      Ran safe_load then safe_dump with sort_keys off, allow_unicode and width 100 on every file in
+      claims, questions and sources, and compared the text with the file.
+    done_on: 2026-12-20
+recheck_by: 2027-06-20
+reasoning: >-
+  sothen writes new items from text templates and only the dispute question through safe_dump
+  (src/sothen/store.py), so it has no writer that keeps an existing file's layout. A command that
+  edits items would need one.

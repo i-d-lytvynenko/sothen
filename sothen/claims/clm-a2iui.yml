@@ -1,0 +1,13 @@
+title: In one test, nushell wrote an evidence entry with an unknown criterion
+statement: >-
+  In one test, nushell 0.103.0 added an evidence entry naming a criterion the question does not
+  have without any error, and only a later check reported it.
+basis:
+  - test: >-
+      On a copy of this ledger, appended to q-5yz5a's evidence an entry with criterion short, which
+      q-5yz5a lacks, using nu -c, then ran check, which reported unknown-criterion.
+    done_on: 2026-12-20
+recheck_by: 2027-06-20
+reasoning: >-
+  nushell knows nothing of the ledger's fields, so any mistake in a value reaches the file. The
+  same holds for yq and for text-replace scripts by their nature; only nushell was tested.

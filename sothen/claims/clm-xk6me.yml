@@ -1,0 +1,17 @@
+title: In one test, yq did five common edits in one line each, with nested quotes
+statement: >-
+  In one test, yq 4.53.3 run from bash did five common edits to ledger items in one command each,
+  of 86 to 211 characters, with no loops, but yq strings take only double quotes, so a value
+  with an apostrophe needs either bash's '"'"' escape or each yq quote escaped as \".
+basis:
+  - test: >-
+      On a copy of this ledger, did the same five edits as clm-w957u with yq -i, then read the
+      values back and ran check.
+    done_on: 2026-12-20
+recheck_by: 2027-06-20
+reasoning: >-
+  Every edit set the values it should, and check flagged only what the edits changed. yq finds
+  an evidence entry by its claim inside the path with select, so changing, adding and removing
+  entries each took one expression. Passing the value in an environment variable read with
+  strenv avoided both escapes at 8 more characters. yq has no single-quoted or raw strings. yq adds time only in hours, so the
+  revisit date 8 weeks out was written as 1344h.

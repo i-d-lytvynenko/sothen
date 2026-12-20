@@ -1,0 +1,15 @@
+title: In one test, yq kept the layout of 111 of 171 item files
+statement: >-
+  In one test, loading and saving each of this ledger's 171 item files with yq 4.53.3 left 111
+  byte-identical; each of the other 60 has a folded or literal text block, which yq kept as a
+  block but joined into one long line.
+basis:
+  - test: >-
+      Ran yq -i '.' on every file in claims and questions of a copy of this ledger and compared
+      with git diff, which counted 148 lines added and 424 removed.
+    done_on: 2026-12-20
+recheck_by: 2027-06-20
+reasoning: >-
+  yq kept list indents, quotes and nulls, so only wrapped blocks change. An edit to one field of a
+  file with a wrapped block rewrites every block in it: in the five edits of clm-xk6me, diffs ran
+  from 13 to 68 lines.

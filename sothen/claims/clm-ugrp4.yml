@@ -1,0 +1,16 @@
+title: In one test, a text-replace script caught a bad match but not a bad value
+statement: >-
+  In one test, a text-replace script that asserts one match refused, before writing, old text it
+  found 0 or 11 times, but wrote an invalid value, a misspelt field and broken YAML with exit 0,
+  and only a later check reported them.
+basis:
+  - test: >-
+      On a copy of this ledger, ran a Python script that replaces one text with another after
+      asserting the old text occurs once, with old text that was missing, old text that occurred
+      11 times, state done on a question, statment for statement on a claim, and a title with a
+      second colon, then ran check after each.
+    done_on: 2026-12-20
+recheck_by: 2027-06-20
+reasoning: >-
+  The assert guards where the edit lands, not what it writes, so it plays the part a wrong index
+  plays for yq: caught before the write here, where yq filled the list with nulls (clm-jzvvt).

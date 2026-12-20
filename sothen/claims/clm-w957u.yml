@@ -1,0 +1,20 @@
+title: In one test, nushell did five common edits in one line each
+statement: >-
+  In one test, nushell 0.103.0 run from bash did five common edits to ledger items in one command
+  each, of 134 to 273 characters; a raw string inside bash's double quotes took an apostrophe
+  with no escape, and changing one evidence note needed a loop.
+basis:
+  - test: >-
+      On a copy of this ledger, reworded clm-3jm68's statement, changed the note on clm-4ueth's
+      evidence entry in q-5yz5a, added and removed an evidence entry there, and set the five
+      fields that settle q-fpsyj, each with nu -c from bash, then read the values back and ran
+      check.
+    done_on: 2026-12-20
+recheck_by: 2027-06-20
+reasoning: >-
+  Every edit set the values it should, and check flagged only what the edits changed. Finding
+  an evidence entry by its claim takes each with an if inside update, since nushell paths take
+  indexes, not filters. Removing by claim used where, which removed every entry for that claim.
+  A raw string, r#'...'#, takes apostrophes and double quotes as they are; inside bash's double
+  quotes only a double quote, a dollar sign, a backtick or a backslash in the value still needs
+  an escape for bash. Run from nushell itself, there is no bash layer. The settle edit worked out the revisit date with date arithmetic, which nushell has built in.

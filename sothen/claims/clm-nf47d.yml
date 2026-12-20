@@ -1,0 +1,16 @@
+title: In one test, text-replace scripts took 11 to 12 lines per edit with exact diffs
+statement: >-
+  In one test, rewording a claim's statement and changing one evidence note with text-replace
+  scripts took 11 and 12 lines of Python (269 and 499 characters), and each
+  diff held only the change.
+basis:
+  - test: >-
+      On a copy of this ledger, reworded clm-3jm68's statement and changed the note on clm-4ueth's
+      evidence entry in q-5yz5a with Python scripts that assert each match is unique, then read
+      git diff.
+    done_on: 2026-12-20
+recheck_by: 2027-06-20
+reasoning: >-
+  The statement script must copy the whole old text block to match it, so its length grows with
+  the text. The note script finds the entry by its claim and effect lines, which breaks if those
+  lines are not unique.

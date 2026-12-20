@@ -1,0 +1,15 @@
+title: Debian has no nushell package
+statement: >-
+  A search of Debian's packages in every suite for nushell found only a Rust library for
+  completion scripts, not the shell itself.
+basis:
+  - url: https://packages.debian.org/search?keywords=nushell
+    publisher: Debian
+    source_type: official
+    quote: "Generator library used with clap for Nushell completion scripts - Rust source code"
+    accessed: 2026-12-20
+recheck_by: 2027-06-20
+reasoning: >-
+  The quote is the description of the one package found, librust-clap-complete-nushell-dev.
+  On Debian and the systems built on it, nushell comes from its own release or another package
+  manager.

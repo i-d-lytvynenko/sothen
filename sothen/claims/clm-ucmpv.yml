@@ -1,0 +1,16 @@
+title: In one test, ruamel.yaml kept the layout of 152 of 163 item files
+statement: >-
+  In one test, loading and saving each of this ledger's 163 item files with ruamel.yaml's
+  round-trip mode, with a wide line limit, left 152 files byte-identical, and the other 11 differed
+  only in writing null as an empty value.
+basis:
+  - test: >-
+      Ran ruamel.yaml with preserve_quotes, width 4096 and indent mapping 2, sequence 4, offset 2
+      on every file in claims, questions and sources. With width 100, 25 files stayed the same,
+      because it wraps long one-line values.
+    done_on: 2026-12-20
+recheck_by: 2027-06-20
+reasoning: >-
+  The ledger mixes long one-line values with wrapped folded blocks, so the writer must not rewrap
+  lines it did not change. The null difference needs a small representer. ruamel.yaml is not a
+  dependency of sothen today.

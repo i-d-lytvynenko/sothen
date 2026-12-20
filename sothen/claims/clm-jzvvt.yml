@@ -1,0 +1,14 @@
+title: In one test, yq wrote three kinds of mistake without error
+statement: >-
+  In one test, yq 4.53.3 wrote a misspelt field, a value outside a field's choices, and a list
+  index past the end without error, exiting 0, and only a later check reported them; it refused a
+  malformed expression before writing.
+basis:
+  - test: >-
+      On a copy of this ledger, set statment on a claim, state done on a question, and
+      evidence[99].note on a question with 29 entries, then ran check after each.
+    done_on: 2026-12-20
+recheck_by: 2027-06-20
+reasoning: >-
+  The index past the end filled the list with 70 null entries, so check printed one schema error
+  for each. The misspelt field got check's hint listing the fields the file takes.

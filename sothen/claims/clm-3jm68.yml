@@ -1,0 +1,17 @@
+title: In one test, saving a claim with nushell kept its meaning and lost its layout
+statement: >-
+  In one test with nushell 0.103.0, saving a claim kept its meaning, as check showed, but
+  rewrote its layout: each wrapped text block became one line of 180 to 200 characters, so
+  changing one field gave a diff of 4 lines added and 11 removed.
+basis:
+  - test: >-
+      On a copy of the ledger in a fresh git repo, saved clm-2685j with open and save, then with
+      update basis.0.done_on, and compared git diff and check output with a baseline run.
+    done_on: 2026-12-20
+recheck_by: 2027-06-20
+reasoning: >-
+  Saving with no value changed left check's output the same, and changing one nested field
+  flagged the question citing the claim and nothing else. The basis list also lost its indent.
+  Meaning survives because sothen fingerprints parsed values, not text. The layout loss comes from
+  nushell writing its own YAML style; one claim was tested, so a file with other field kinds may
+  show other changes.

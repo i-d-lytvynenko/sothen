@@ -1,0 +1,214 @@
+title: How to change a field in an existing item
+question: How should people and agents change a field in an existing ledger item?
+mode: choose
+state: open
+options:
+  - id: scripts
+    text: >-
+      Baseline, expected to fail: what agents do today, a script that replaces text in the file
+      and asserts that each match is unique.
+  - id: yq
+    text: >-
+      Edit with yq (the Go version), which changes a field in place by path, such as
+      .basis[2].note; the help names it and says check runs after.
+  - id: nu
+    text: >-
+      Edit with nushell, which opens the file, changes a field by path and saves it; the help
+      names it and says check runs after.
+  - id: set
+    text: >-
+      A sothen command that takes an item ID, a field path and a value, checks the value against
+      the item's fields before writing, and writes the file in the ledger's layout.
+criteria:
+  - id: one-step
+    kind: must
+    text: >-
+      Each of these tasks is one command, with no file to open or index to look up first: reword
+      a claim's statement, change the note on one list entry, add or remove an evidence entry,
+      and set the five fields that settle a question.
+  - id: overhead
+    kind: consider
+    text: >-
+      The same tasks cost little beyond the item ID, the field and the value: few extra
+      characters, no escapes in ordinary prose, and nothing to look up first.
+  - id: deps
+    kind: consider
+    text: Needs no tool beyond what installing sothen brings and standard Linux tools.
+  - id: diff
+    kind: consider
+    text: The diff shows only the change, and the file keeps the ledger's layout.
+  - id: early-errors
+    kind: consider
+    text: >-
+      A wrong field name, a wrong list index or an invalid value is caught before the file is
+      written, with a hint.
+  - id: known
+    kind: consider
+    text: >-
+      People and agents get it right on the first try, from the help or from what they already
+      know.
+  - id: upkeep
+    kind: consider
+    text: What sothen has to build and maintain, such as a path syntax and list operations.
+evidence:
+  - claim: "clm-3jm68"
+    effect: against
+    option: nu
+    criterion: diff
+    note: Changing one field rewrote the layout of the whole file.
+  - claim: "clm-nf47d"
+    effect: against
+    option: scripts
+    criterion: one-step
+    note: Each edit took a script of 11 or 12 lines.
+  - claim: "clm-nf47d"
+    effect: supports
+    option: scripts
+    criterion: diff
+    note: Each diff held only the change.
+  - claim: "clm-w957u"
+    effect: supports
+    option: nu
+    criterion: one-step
+    note: Each of the five edits was one command.
+  - claim: "clm-w957u"
+    effect: against
+    option: nu
+    criterion: overhead
+    note: >-
+      The longest commands tested, with the file path written twice and a loop to change one
+      note, though a raw string takes an apostrophe with no escape.
+  - claim: "clm-a2iui"
+    effect: against
+    option: nu
+    criterion: early-errors
+    note: An unknown criterion was written without error and found only by check.
+  - claim: "clm-k496t"
+    effect: supports
+    option: yq
+    criterion: deps
+    note: GitHub's Ubuntu runner image already has the Go yq.
+  - claim: "clm-k496t"
+    effect: against
+    option: nu
+    criterion: deps
+    note: GitHub's Ubuntu runner image has no nushell.
+  - claim: "clm-cbaxs"
+    effect: against
+    option: nu
+    criterion: deps
+    note: Debian users install nushell from outside the distribution.
+  - claim: "clm-5fxuk"
+    effect: against
+    option: yq
+    criterion: known
+    note: Installing yq on Debian gives a tool that takes other commands than the help would show.
+  - claim: "clm-v5bf3"
+    effect: against
+    option: set
+    criterion: upkeep
+    note: sothen's current YAML writer cannot keep a file's layout, so set needs a new one.
+  - claim: "clm-ucmpv"
+    effect: supports
+    option: set
+    criterion: diff
+    note: A writer built on ruamel.yaml kept nearly every file's layout.
+  - claim: "clm-xk6me"
+    effect: supports
+    option: yq
+    criterion: one-step
+    note: Each of the five edits was one command, with select finding an entry inside the path.
+  - claim: "clm-xk6me"
+    effect: against
+    option: yq
+    criterion: overhead
+    note: >-
+      Shorter than nushell and with no loops, but yq strings take only double quotes, so an
+      apostrophe needs an escape for bash or for yq.
+  - claim: "clm-fk6q2"
+    effect: against
+    option: yq
+    criterion: diff
+    note: An edit rewrites every wrapped block in the file into one line.
+  - claim: "clm-jzvvt"
+    effect: against
+    option: yq
+    criterion: early-errors
+    note: Three kinds of mistake were written and found only by check.
+  - claim: "clm-nf47d"
+    effect: against
+    option: scripts
+    criterion: overhead
+    note: Each edit took 269 to 499 characters, and the old text had to be copied whole to match it.
+  - claim: "clm-ugrp4"
+    effect: against
+    option: scripts
+    criterion: early-errors
+    note: >-
+      The assert stops an edit that lands in the wrong place, but an invalid value, a misspelt
+      field or broken YAML is written and found only by check.
+  - claim: "clm-s7ck9"
+    effect: supports
+    option: set
+    criterion: one-step
+    note: Each edit is one sothen command by design.
+  - claim: "clm-s7ck9"
+    effect: supports
+    option: set
+    criterion: deps
+    note: It ships with sothen.
+  - claim: "clm-s7ck9"
+    effect: supports
+    option: set
+    criterion: early-errors
+    note: It checks the value against the item's fields before writing.
+open_checks:
+  - text: >-
+      Sketch the commands set would take for the tasks in the one-step criterion, and compare
+      their length and escapes with yq and nushell.
+    option: set
+    criterion: overhead
+  - text: >-
+      If yq or nushell loses only on layout, weigh a sothen command that rewrites item files in
+      the ledger's layout, run after any tool.
+    criterion: diff
+  - text: >-
+      Find whether yq and nushell come with Fedora, Arch, macOS through Homebrew, and the cloud
+      images Claude Code and Codex run in.
+    criterion: deps
+  - text: >-
+      Try a wrong index with nushell, the one mistake not yet tried with it.
+    option: nu
+    criterion: early-errors
+  - text: >-
+      Give fresh agents the tasks with each option named in the help, and count first-try
+      successes.
+    criterion: known
+  - text: >-
+      Sketch the path syntax and list operations set would need, and count what it adds to the
+      code and the help.
+    option: set
+    criterion: upkeep
+chosen: null
+probability: null
+decided_on: null
+revisit: null
+notes: >-
+  Empty cells. scripts on deps: a text-replace script needs only Python, which sothen already runs
+  on. scripts on known: agents in past sessions wrote these scripts without being told to, but no
+  record of those sessions is in this repo. scripts, yq and nu on upkeep: sothen builds nothing
+  for them beyond a line in the help. set and nu on known: no source says how well agents know
+  nushell, and a new command is known only through the help; the open check on known tests every
+  option. scripts on one-step is against rather than rules_out because clm-nf47d rests
+  on a test, which cannot rule out an option.
+scope: >-
+  Covers changing, adding and removing fields and list entries in items that already exist, one
+  item at a time or the same edit in several items. Tasks to test the options on: reword a
+  claim's multi-line statement; change the note on one list entry, which means finding its index;
+  add an evidence entry; remove one; set the five fields that settle a question; rewrap option
+  text with no change in meaning; swap an ID in every item that cites it; values with
+  apostrophes, colons, quotes or text that reads as a number or yes/no; and mistakes such as a
+  wrong field name, a wrong index or an invalid value. Leaves out creating items, and commands
+  that carry ledger logic, such as superseding a claim or settling a question with a revisit
+  date worked out from a span; those may build on what this question picks. Reformatting alone
+  flags nothing, since sothen notices changes in meaning (q-uzscn).
