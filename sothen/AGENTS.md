@@ -19,6 +19,7 @@ required fields or allowed channels, go in sothen.toml.
 - In item text, say what a person does ("when a claim is created"), not a command in the middle
   of a sentence; put a command in parentheses if it is needed.
 - A person's statement goes in as a `said` entry in your words, not a quote of their message.
+- Item text names no file that git does not track, since a reader of the ledger cannot open it.
 - A claim about this repo's code that could stop holding without a flag cites a test that fails
   when it does, as a `code` basis entry.
 - When building a design question, list the situations first: start, during, each way it ends,
@@ -29,4 +30,6 @@ required fields or allowed channels, go in sothen.toml.
   shares is fixed before they are compared. An option whose only change is asking people or
   agents to read or search more, such as "grep every claim before adding one", is a workaround,
   and so is one that gives a field a new meaning, such as a status note in a title. Every cell
-  of the matrix has evidence, an open check, or a stated reason for being empty.
+  of the matrix has evidence or an open check. For an empty cell, first look for a claim to cite
+  for that option and criterion; write in the notes why the cell is empty only when no such claim
+  can be made.
