@@ -1,0 +1,32 @@
+# Rules for this ledger
+
+Before a task, run `sothen show` to see whether a past decision covers it. Run `sothen --help`
+before editing this folder; it holds the workflow and the rules for every ledger.
+
+## Project rules
+
+Rules of this project that `sothen check` cannot enforce go here. Rules it can enforce, such as
+required fields or allowed channels, go in sothen.toml.
+
+- A decision about sothen that is costly to reverse and had real alternatives goes in as a
+  question, with its options, criteria and the claims they rest on. `sothen --help` says how to
+  change one.
+- Before changing sothen's design, read the questions the change touches (`sothen view` shows
+  them as pages).
+- Write each claim for someone who was not there: name the thing it is about, and say what each
+  number counts. Title a one-time test or event in the past tense ("In one test, ..."), so it
+  does not read as a general rule.
+- In item text, say what a person does ("when a claim is created"), not a command in the middle
+  of a sentence; put a command in parentheses if it is needed.
+- A person's statement goes in as a `said` entry in your words, not a quote of their message.
+- A claim about this repo's code that could stop holding without a flag cites a test that fails
+  when it does, as a `code` basis entry.
+- When building a design question, list the situations first: start, during, each way it ends,
+  and what happens when there are several of each related item, such as several claims in one
+  conflict or several questions citing one claim. Each option does something the current
+  behaviour does not, apart from one baseline marked as expected to fail. An option that can be
+  combined with another is part of the options, not a rival to them, and a gap every option
+  shares is fixed before they are compared. An option whose only change is asking people or
+  agents to read or search more, such as "grep every claim before adding one", is a workaround,
+  and so is one that gives a field a new meaning, such as a status note in a title. Every cell
+  of the matrix has evidence, an open check, or a stated reason for being empty.

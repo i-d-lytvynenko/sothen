@@ -4,11 +4,9 @@ This document outlines the essential commands and code style guidelines for agen
 
 ## Design
 
-Read the questions in `sothen/questions/` (`sothen view` shows them) before changing the design,
-and `sothen new TYPE --help` before changing what users write in a ledger.
-
-This repo keeps its own ledger in `sothen/`; the package is in `src/sothen/`. Run
-`sothen --help` before editing the ledger.
+This repo keeps its design decisions in its own ledger in `sothen/`; the package is in
+`src/sothen/`. Read `sothen/AGENTS.md` before starting a task, and `sothen new TYPE --help`
+before changing what users write in a ledger.
 
 When people or agents use sothen in an odd way, such as a status note in a title or a field used
 for something it was not made for, take it as a sign that the proper way costs more: the help does
@@ -27,9 +25,8 @@ in one of them:
   the issue codes in `src/sothen/issues.py`; tests fail on a field or code without one.
   `sothen.toml` is explained by the comments `sothen init` writes (`config_template`). The
   workflow and rules for agents are in `sothen --help` (`src/sothen/cli.py`).
-- The ledger in `sothen/`: a decision that is costly to reverse and had real alternatives goes
-  in as a question, with its options, criteria and the claims they rest on. `sothen --help` says
-  how to change one.
+- The ledger in `sothen/`: decisions that are costly to reverse. `sothen/AGENTS.md` says what
+  goes in.
 
 Do not write docs that restate the code: module lists, implementation notes, plans, progress notes or summaries of a session. Link to the source file
 instead. If a fact needs a new doc file to live in, ask first.
