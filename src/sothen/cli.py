@@ -166,7 +166,7 @@ def init() -> None:
     init_ledger(directory, config_template())
     typer.echo(f"created {_shown(directory)}")
     agents = _shown(directory / AGENTS_FILE)
-    typer.echo(f"tell agents in AGENTS.md: read {agents} before editing {LEDGER_DIR}/")
+    typer.echo(f"tell agents in AGENTS.md: read {agents} before starting a task")
     typer.echo(f"write this project's own rules for the ledger in {agents}")
 
 

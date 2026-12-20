@@ -129,7 +129,7 @@ A claim is one fact with its basis: an assumption, a measurement or a finding. A
 
 Commands find the ledger by walking up from the working directory to a `sothen/sothen.toml`.
 
-`sothen new TYPE --help` lists every field of that item type and what it holds. `sothen check --help` lists the issue codes with their severities, the exit codes and the JSON keys. `sothen --help` holds the workflow and rules for agents. Point a project's `AGENTS.md` at `sothen/AGENTS.md`, which sends agents there and holds the project's own rules.
+`sothen new TYPE --help` lists every field of that item type and what it holds. `sothen check --help` lists the issue codes with their severities, the exit codes and the JSON keys. `sothen --help` holds the workflow and rules for agents. Point a project's `AGENTS.md` at `sothen/AGENTS.md`, which sends agents to `sothen show` before a task and to `sothen --help` before an edit, and holds the project's own rules.
 
 ## Development
 

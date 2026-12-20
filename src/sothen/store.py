@@ -458,8 +458,8 @@ AGENTS_FILE = "AGENTS.md"
 # do change live in `sothen --help`.
 AGENTS_TEXT = """# Rules for this ledger
 
-Run `sothen --help` before editing this folder. It holds the workflow and the rules for every
-ledger.
+Before a task, run `sothen show` to see whether a past decision covers it. Run `sothen --help`
+before editing this folder; it holds the workflow and the rules for every ledger.
 
 ## Project rules
 

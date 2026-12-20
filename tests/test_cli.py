@@ -476,7 +476,10 @@ def test_init_tells_how_to_point_agents_at_the_guide(
 
 
 def test_init_gives_agents_a_file_for_the_projects_rules(project: Path) -> None:
-    assert "sothen --help" in (project / "AGENTS.md").read_text(encoding="utf-8")
+    rules = (project / "AGENTS.md").read_text(encoding="utf-8")
+    assert "sothen show" in rules and "sothen --help" in rules
+    # clm-z743i rests on this: agents read the file before every task.
+    assert len(rules) < 500
     assert (project / "CLAUDE.md").read_text(encoding="utf-8") == "@AGENTS.md\n"
     assert runner.invoke(app, ["check"]).exit_code == 0
 
