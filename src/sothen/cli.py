@@ -64,9 +64,9 @@ the viewer but does not cite it.
   `check` use it to show which items no person has read yet.
 - Do not write an ID by hand. `new` and `id` pick IDs at random and skip ones already taken;
   an ID typed by hand can overwrite an item or clash with one added on another branch.
-- Delete a claim or source that nothing needs. When a claim turns out wrong or outdated, set its
-  `status` to `refuted`, or to `superseded` with `superseded_by`, and say why, so the record
-  stays. A question that ends without an answer gets `state: withdrawn`.
+- Delete a claim or source that nothing needs with `sothen delete ID`. When a claim turns out
+  wrong or outdated, set its `status` to `refuted`, or to `superseded` with `superseded_by`, and
+  say why, so the record stays. A question that ends without an answer gets `state: withdrawn`.
 - Search sothen/claims/ before adding a claim, so as not to repeat one.
 - One fact per claim, with its unit and period. Citations, recheck dates and change flags apply
   to a whole claim, so two facts in one claim go stale together, and a number without its unit
@@ -390,6 +390,34 @@ def review(item_ids: Annotated[list[str], typer.Argument(help="Items to mark rev
     except actions.UnknownItemError as error:
         _fail(str(error))
     typer.echo(f"reviewed {', '.join(item_ids)}")
+
+
+@app.command()
+def delete(
+    item_ids: Annotated[list[str], typer.Argument(help="Claims and sources to delete")],
+) -> None:
+    """Delete claims and sources that nothing needs, with their state files, the pins other items
+    hold on them and the [[ignore]] entries in sothen.toml that name them.
+
+    Deletes nothing while another item cites one of them, names it in superseded_by or disputes,
+    or writes its ID in text; it lists those items to edit first. Items deleted in one call may
+    name each other. Refuted and superseded claims stay as the record, and questions are
+    withdrawn rather than deleted.
+    """
+    config, snapshot = _open()
+    try:
+        deleted = actions.delete(snapshot, config, item_ids)
+    except actions.DeleteRefusedError as error:
+        _fail("nothing deleted\n" + "\n".join(f"  {r}" for r in error.reasons), 1)
+    except ConfigError as error:
+        _fail(f"nothing deleted: {error}")
+    typer.echo(f"deleted {', '.join(dict.fromkeys(item_ids))}")
+    if deleted.ignores:
+        entries = "entry" if deleted.ignores == 1 else "entries"
+        typer.echo(f"removed {deleted.ignores} [[ignore]] {entries} from sothen.toml")
+    for item_id, stamp in deleted.reviewed.items():
+        by = f" by {stamp.by}" if stamp.by else ""
+        typer.echo(f"{item_id} had been reviewed{by} on {stamp.date.isoformat()}")
 
 
 @app.command()

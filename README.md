@@ -124,6 +124,7 @@ A claim is one fact with its basis: an assumption, a measurement or a finding. A
 | `sothen clear ID...` | Accept the current state of everything the items cite |
 | `sothen clear --unpinned [ID...]` | Pin only citations never pinned before (all items without IDs) |
 | `sothen review ID...` | Sign off on items as they are now |
+| `sothen delete ID...` | Delete claims or sources that nothing needs, with their state and `[[ignore]]` entries; refuses while another item names one |
 | `sothen view [--port N] [--open]` | Serve pages on 127.0.0.1; port derived from the ledger path |
 
 Commands find the ledger by walking up from the working directory to a `sothen/sothen.toml`.

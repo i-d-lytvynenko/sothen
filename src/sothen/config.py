@@ -202,3 +202,50 @@ personal = "1 year"
 # item = "clm-xxxxx"
 # code = "long-statement"
 """
+
+
+_TABLE_HEADER = re.compile(r"\s*\[")
+_IGNORE_HEADER = re.compile(r"\s*\[\[\s*ignore\s*\]\]\s*(#.*)?")
+
+
+def _entry_end(lines: list[str], start: int) -> int:
+    """The line after the `[[ignore]]` table that starts at `start`: it runs to the next table
+    header or blank line, so a comment above the next table stays with that table."""
+    end = start + 1
+    while end < len(lines) and lines[end].strip() and not _TABLE_HEADER.match(lines[end]):
+        end += 1
+    return end
+
+
+def without_ignores(text: str, item_ids: set[str]) -> str:
+    """`sothen.toml` text with the `[[ignore]]` tables that name these items cut out, the rest
+    left as written. Raises ConfigError when the entries are not plain tables it can cut."""
+    lines = text.splitlines(keepends=True)
+    kept: list[str] = []
+    index = 0
+    while index < len(lines):
+        if not _IGNORE_HEADER.fullmatch(lines[index].rstrip("\r\n")):
+            kept.append(lines[index])
+            index += 1
+            continue
+        end = _entry_end(lines, index)
+        try:
+            entry = tomllib.loads("".join(lines[index + 1 : end]))
+        except tomllib.TOMLDecodeError:
+            entry = {}
+        if entry.get("item") not in item_ids:
+            kept.extend(lines[index:end])
+        elif end < len(lines) and not lines[end].strip() and (not kept or not kept[-1].strip()):
+            end += 1  # no double blank line where the table was
+        index = end
+    result = "".join(kept)
+    before, after = tomllib.loads(text), tomllib.loads(result)
+    before["ignore"] = [e for e in before.get("ignore", []) if e.get("item") not in item_ids]
+    if not before["ignore"]:
+        del before["ignore"]
+    if before != after:
+        raise ConfigError(
+            f"could not remove the [[ignore]] entries for {', '.join(sorted(item_ids))} from"
+            f" {CONFIG_FILE}; remove them by hand"
+        )
+    return result

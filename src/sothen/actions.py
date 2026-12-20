@@ -1,13 +1,25 @@
-"""`clear` and `review`: the only commands that write after creation, and only to `state/`."""
+"""The commands that write after creation: `clear` and `review` write only to `state/`;
+`delete` removes items with all that names them in `state/` and `sothen.toml` (q-cjwr7)."""
 
 import shutil
 import subprocess
+from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
-from sothen.graph import Snapshot
-from sothen.model import ItemState, ReviewStamp
-from sothen.store import write_state
+from sothen.config import CONFIG_FILE, Config, without_ignores
+from sothen.graph import Snapshot, text_fields
+from sothen.model import (
+    DIRECTORY,
+    ID_IN_TEXT,
+    Claim,
+    ClaimStatus,
+    ItemState,
+    Question,
+    ReviewStamp,
+    item_type_of,
+)
+from sothen.store import state_path, write_state
 
 
 class UnknownItemError(Exception):
@@ -79,3 +91,105 @@ def review(
         state = snapshot.states.get(item_id, ItemState())
         stamp = ReviewStamp(fingerprint=snapshot.fingerprints[item_id], date=today, by=by)
         write_state(root, item_id, state.model_copy(update={"reviewed": stamp}))
+
+
+class DeleteRefusedError(Exception):
+    def __init__(self, reasons: list[str]) -> None:
+        super().__init__("; ".join(reasons))
+        self.reasons = reasons
+
+
+@dataclass(frozen=True)
+class Deleted:
+    reviewed: dict[str, ReviewStamp]
+    """The deleted items a person had signed off on."""
+    ignores: int
+    """`[[ignore]]` entries removed from sothen.toml."""
+
+
+def _names(snapshot: Snapshot, item_id: str, target: str) -> list[str]:
+    """The fields of `item_id` that cite or name `target`."""
+    item = snapshot.items[item_id]
+    found = [c.field for c in snapshot.cites[item_id] if c.target == target]
+    match item.data:
+        case Claim(superseded_by=named) if target in named:
+            found.append("superseded_by")
+        case Question(disputes=named) if target in named:
+            found.append("disputes")
+        case _:
+            pass
+    found.extend(
+        where for where, text in text_fields(item) if target in ID_IN_TEXT.findall(text or "")
+    )
+    return list(dict.fromkeys(found))
+
+
+def _refusal(snapshot: Snapshot, root: Path, target: str, deleting: set[str]) -> str | None:
+    item = snapshot.items.get(target)
+    if item is None:
+        if target in snapshot.broken:
+            return f"{target} failed to load; fix its file first"
+        return f"no such item: {target}"
+    if isinstance(item.data, Question):
+        return f"{target} is a question; one that ends without an answer gets state: withdrawn"
+    if isinstance(item.data, Claim) and item.data.status is not ClaimStatus.ACTIVE:
+        return f"{target} is {item.data.status.value} and stays as the record"
+    naming = [
+        f"{other} ({', '.join(fields)})"
+        for other in sorted(snapshot.items)
+        if other not in deleting and (fields := _names(snapshot, other, target))
+    ]
+    # A file that failed to load may still name the target; its text is all there is to go on.
+    naming.extend(
+        f"{other} (its file, which failed to load)"
+        for other in sorted(snapshot.broken)
+        if target in _broken_text(root, other)
+    )
+    if naming:
+        return f"{target} is named by {', '.join(naming)}"
+    return None
+
+
+def _broken_text(root: Path, item_id: str) -> str:
+    item_type = item_type_of(item_id)
+    if item_type is None:
+        return ""
+    try:
+        return (root / DIRECTORY[item_type] / f"{item_id}.yml").read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return ""
+
+
+def delete(snapshot: Snapshot, config: Config, item_ids: list[str]) -> Deleted:
+    """Delete claims and sources with their state files, the pins other state files hold on
+    them and the `[[ignore]]` entries that name them. Deletes nothing if any is refused: a
+    question, a refuted or superseded claim, or an item that an item outside the call names."""
+    deleting = set(item_ids)
+    reasons = [
+        reason
+        for target in dict.fromkeys(item_ids)
+        if (reason := _refusal(snapshot, config.root, target, deleting)) is not None
+    ]
+    if reasons:
+        raise DeleteRefusedError(reasons)
+    config_path = config.root / CONFIG_FILE
+    ignores = sum(1 for g in config.ignores if g.item in deleting)
+    if ignores:
+        # Raises ConfigError before anything is written.
+        text = without_ignores(config_path.read_text(encoding="utf-8"), deleting)
+        config_path.write_text(text, encoding="utf-8")
+    # The pins are left from citations that were removed so the item could be deleted; they
+    # name nothing now, so dropping them accepts no change, where `clear` on those items would
+    # also accept any change to what they still cite.
+    for item_id, state in snapshot.states.items():
+        if item_id in deleting or not deleting & state.accepted.keys():
+            continue
+        accepted = {t: f for t, f in state.accepted.items() if t not in deleting}
+        write_state(config.root, item_id, state.model_copy(update={"accepted": accepted}))
+    reviewed: dict[str, ReviewStamp] = {}
+    for item_id in deleting:
+        if (stamp := snapshot.states.get(item_id, ItemState()).reviewed) is not None:
+            reviewed[item_id] = stamp
+        state_path(config.root, item_id).unlink(missing_ok=True)
+        (config.root / snapshot.items[item_id].path).unlink()
+    return Deleted(dict(sorted(reviewed.items())), ignores)

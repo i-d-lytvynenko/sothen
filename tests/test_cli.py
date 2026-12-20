@@ -532,3 +532,105 @@ def test_check_summary_counts_in_singular_and_plural() -> None:
     summary = runner.invoke(app, ["check"]).output.splitlines()[-1]
 
     assert summary.startswith("1 item: 5 errors, 0 warnings,")
+
+
+def _check_codes() -> set[str]:
+    output = json.loads(runner.invoke(app, ["check", "--format", "json"]).output)
+    return {issue["code"] for issue in output["issues"]}
+
+
+def test_delete_removes_the_item_its_state_and_its_ignore_entries(project: Path) -> None:
+    write(project / "claims" / "clm-aaaaa.yml", web_claim())
+    write(project / "claims" / "clm-bbbbb.yml", web_claim())
+    config = project / "sothen.toml"
+    config.write_text(
+        config.read_text(encoding="utf-8")
+        + '\n[[ignore]]\nitem = "clm-aaaaa"\ncode = "claim-unused"\n'
+        + '\n# kept\n[[ignore]]\nitem = "clm-bbbbb"\ncode = "claim-unused"\n',
+        encoding="utf-8",
+    )
+    git_repo(project.parent)
+    runner.invoke(app, ["review", "clm-aaaaa"])
+
+    result = runner.invoke(app, ["delete", "clm-aaaaa"])
+
+    assert result.exit_code == 0, result.output
+    assert "removed 1 [[ignore]] entry" in result.output
+    assert f"clm-aaaaa had been reviewed by {REVIEWER} on" in result.output
+    assert sorted(p.name for p in project.rglob("*.yml")) == ["clm-bbbbb.yml"]
+    assert '# kept\n[[ignore]]\nitem = "clm-bbbbb"' in config.read_text(encoding="utf-8")
+    assert "# [[ignore]]" in config.read_text(encoding="utf-8")
+    assert runner.invoke(app, ["check"]).exit_code == 0
+
+
+def test_delete_refuses_while_another_item_names_the_item(project: Path) -> None:
+    write(project / "claims" / "clm-aaaaa.yml", web_claim())
+    write(project / "claims" / "clm-bbbbb.yml", inferred_claim("clm-aaaaa"))
+    write(project / "claims" / "clm-ccccc.yml", web_claim(reasoning="See clm-aaaaa."))
+    write(
+        project / "claims" / "clm-ddddd.yml",
+        web_claim(status="superseded", superseded_by=["clm-aaaaa"]),
+    )
+    before = {p: p.read_bytes() for p in project.rglob("*") if p.is_file()}
+
+    result = runner.invoke(app, ["delete", "clm-aaaaa"])
+
+    assert result.exit_code == 1
+    assert "nothing deleted" in result.output
+    for named in ("clm-bbbbb (basis[0])", "clm-ccccc (reasoning)", "clm-ddddd (superseded_by)"):
+        assert named in result.output
+    assert {p: p.read_bytes() for p in project.rglob("*") if p.is_file()} == before
+
+
+def test_delete_takes_items_that_name_each_other_in_one_call(project: Path) -> None:
+    write(project / "claims" / "clm-aaaaa.yml", web_claim())
+    write(project / "claims" / "clm-bbbbb.yml", inferred_claim("clm-aaaaa"))
+
+    assert runner.invoke(app, ["delete", "clm-aaaaa", "clm-bbbbb"]).exit_code == 0
+
+    assert list(project.rglob("*.yml")) == []
+
+
+def test_delete_keeps_the_record_and_questions(project: Path) -> None:
+    write(project / "claims" / "clm-aaaaa.yml", web_claim(status="refuted"))
+    write(project / "questions" / "q-bbbbb.yml", choose_question())
+
+    result = runner.invoke(app, ["delete", "clm-aaaaa", "q-bbbbb"])
+
+    assert result.exit_code == 1
+    assert "clm-aaaaa is refuted" in result.output
+    assert "q-bbbbb is a question" in result.output
+    assert len(list(project.rglob("*.yml"))) == 2
+
+
+def test_after_a_citation_is_removed_delete_leaves_the_citer_clean_but_still_flagged_on_changes(
+    project: Path,
+) -> None:
+    write(project / "claims" / "clm-aaaaa.yml", web_claim())
+    write(project / "claims" / "clm-bbbbb.yml", web_claim())
+    write(project / "claims" / "clm-ccccc.yml", inferred_claim("clm-aaaaa", "clm-bbbbb"))
+    runner.invoke(app, ["clear", "clm-ccccc"])
+    write(project / "claims" / "clm-ccccc.yml", inferred_claim("clm-bbbbb"))
+    write(project / "claims" / "clm-bbbbb.yml", web_claim(statement="Changed."))
+
+    assert runner.invoke(app, ["delete", "clm-aaaaa"]).exit_code == 0
+
+    codes = _check_codes()
+    assert "stale-accept" not in codes
+    assert "cites-changed" in codes
+
+
+def test_delete_leaves_an_ignore_entry_it_cannot_cut_and_deletes_nothing(project: Path) -> None:
+    write(project / "claims" / "clm-aaaaa.yml", web_claim())
+    config = project / "sothen.toml"
+    config.write_text(
+        'ignore = [{item = "clm-aaaaa", code = "claim-unused"}]\n'
+        + config.read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+
+    result = runner.invoke(app, ["delete", "clm-aaaaa"])
+
+    assert result.exit_code == 2
+    assert "remove them by hand" in result.output
+    assert (project / "claims" / "clm-aaaaa.yml").exists()

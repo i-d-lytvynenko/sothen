@@ -1,7 +1,7 @@
 """An immutable view of all items and the citation edges between them."""
 
 from collections import deque
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from functools import cached_property
 
@@ -14,6 +14,7 @@ from sothen.model import (
     ItemType,
     LedgerItem,
     Question,
+    Source,
     SourceBasis,
 )
 from sothen.store import Loaded
@@ -51,6 +52,31 @@ def citations(item: LedgerItem) -> list[Citation]:
         for name, ids in (("holds_if", data.holds_if), ("breaks_if", data.breaks_if)):
             found.extend(Citation(target, ItemType.CLAIM, name) for target in ids)
     return found
+
+
+def text_fields(item: LedgerItem) -> Iterator[tuple[str, str | None]]:
+    """Authored text the viewer links IDs in. Quotes are left out: they are the source's words."""
+    match item.data:
+        case Claim() as claim:
+            yield "statement", claim.statement
+            yield "reasoning", claim.reasoning
+            for index, entry in enumerate(claim.basis):
+                for name in ("said", "test", "note"):
+                    yield f"basis[{index}].{name}", getattr(entry, name, None)
+        case Source() as source:
+            yield "notes", source.notes
+        case Question() as question:
+            yield "scope", question.scope
+            yield "notes", question.notes
+            for option in question.options:
+                for name in ("text", "prior", "moves_if"):
+                    yield f"option {option.id}: {name}", getattr(option, name)
+            for criterion in question.criteria:
+                yield f"criterion {criterion.id}: text", criterion.text
+            for index, evidence in enumerate(question.evidence):
+                yield f"evidence[{index}].note", evidence.note
+            for index, check in enumerate(question.open_checks):
+                yield f"open_checks[{index}]", check.text
 
 
 @dataclass
