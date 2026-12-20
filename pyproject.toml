@@ -49,6 +49,7 @@ line-length = 100
 ignore = ["TRY004"]
 
 [tool.pyright]
+include = ["src", "tests"]
 reportCallInDefaultInitializer = "hint"
 reportUnknownMemberType = "hint"
 reportUnknownArgumentType = "hint"
