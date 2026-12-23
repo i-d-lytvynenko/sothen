@@ -260,7 +260,7 @@ class JsonIssue(BaseModel):
 
 
 class Summary(BaseModel):
-    """The `summary` object: counts over the whole ledger."""
+    """The `summary` object."""
 
     model_config = ConfigDict(frozen=True, use_attribute_docstrings=True)
 
@@ -281,7 +281,7 @@ class Summary(BaseModel):
 
 
 class CheckOutput(BaseModel):
-    """What `check --format json` prints."""
+    """The top-level object."""
 
     model_config = ConfigDict(frozen=True, use_attribute_docstrings=True)
 

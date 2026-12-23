@@ -35,11 +35,9 @@ GUIDE = """A ledger of sources, claims and questions, kept as YAML files in soth
 
 1. `sothen new claim|source|question` writes template files with fresh IDs. Scripts that write
    files in bulk take IDs from `sothen id`.
-2. Fill in the templates. `sothen new claim --help` (or `source`, `question`) lists every
-   field and what it holds.
-3. Run `sothen check` and fix every error. An issue prints a hint when its message does not
-   say the fix, and `sothen check --help` lists the issue codes. `sothen show ID` explains one
-   item.
+2. Fill in the templates. `sothen new TYPE --help` lists the fields of that item type.
+3. Run `sothen check` and fix every error. `sothen check --help` lists the issue codes, and
+   `sothen show ID` explains one item.
 4. When `check` says a cited item changed, confirm the citing item still holds, edit it if not,
    then run `sothen clear ID`.
 5. When `check` lists the questions after you add a claim, open the few it could disturb, settle
@@ -47,42 +45,37 @@ GUIDE = """A ledger of sources, claims and questions, kept as YAML files in soth
 6. Commit sothen/ with the rest of the work, state/ included.
 
 To find what the ledger already says on a topic, run `sothen show`, which lists every question
-on one line, then `sothen show ID`. A claim that no question cites is not listed; search
-sothen/claims/ for those.
+on one line, then `sothen show ID`. A claim that no question cites is not listed, so search
+sothen/claims/ before adding a claim, so as not to repeat one.
 
 **Files**
 
 sothen/ holds sothen.toml (settings, explained by its comments), sources/, claims/ and
-questions/ with one YAML file per item, and state/, which only `clear` and `review` write. The
-file name is the item's ID. Quote text that YAML would read as a number, date or yes/no, and
-text that contains ` #`, which starts a comment. An ID written in text links to that item in
-the viewer but does not cite it.
+questions/ with one YAML file per item, and state/, which only `clear`, `review` and `delete`
+write. The file name is the item's ID. Quote text that YAML would read as a number, date or
+yes/no, and text that contains ` #`, which starts a comment. An ID written in text links to that
+item in the viewer but does not cite it.
 
 Change a field of an existing item with `sothen set ID FIELD=VALUE`, which checks the result
 before it writes and keeps the file's layout; `sothen set --help` shows how to pick, add and
-remove list entries. Run `sothen check` after, as after any edit.
+remove list entries.
 
 **Rules**
 
-- `sothen review` records that a person read the item. Agents do not run it: the viewer and
-  `check` use it to show which items no person has read yet.
+- `sothen review` records that a person read the item. Agents do not run it.
 - Do not write an ID by hand. `new` and `id` pick IDs at random and skip ones already taken;
   an ID typed by hand can overwrite an item or clash with one added on another branch.
 - Delete a claim or source that nothing needs with `sothen delete ID`. When a claim turns out
   wrong or outdated, set its `status` to `refuted`, or to `superseded` with `superseded_by`, and
   say why, so the record stays. A question that ends without an answer gets `state: withdrawn`.
-- Search sothen/claims/ before adding a claim, so as not to repeat one.
 - One fact per claim, with its unit and period. Citations, recheck dates and change flags apply
   to a whole claim, so two facts in one claim go stale together, and a number without its unit
   and period cannot be checked again.
-- A quote is copied word for word from the source, so a reader can check the statement against
-  it without opening the source.
 - When a new claim contradicts an old one, refute the old one if its evidence never held, or
   supersede it if it is outdated or the new evidence is clearly stronger. Otherwise run
   `sothen dispute OLD NEW`, which writes a question about the conflict, and settle it there.
-- The ledger holds only what is true or false. Items are cited, rechecked and flagged when they
-  change, and a note or a task can be none of these. Handoff notes and to-do lists go
-  elsewhere; a task that belongs to one question is an `open_checks` entry on it.
+- The ledger holds only what is true or false. Handoff notes and to-do lists go elsewhere; a
+  task that belongs to one question is an `open_checks` entry on it.
 - This project's own rules, if any, are in sothen/AGENTS.md. Read it before writing items.
 
 **Code projects**
@@ -91,9 +84,8 @@ remove list entries. Run `sothen check` after, as after any edit.
   setting, an input file, how results are measured, a library where a belief rests on its
   version. Write the design choices and assumptions a finding rests on as claims too, not as
   text in `reasoning`. Point a part at its files with `code` basis entries.
-- A finding cites each part directly. Editing a part flags the claims that cite it, and refuting
-  it fails them, but flags reach direct citers only: a claim that bundles several parts hides
-  their changes from the findings on it.
+- A finding cites each part directly. Flags reach direct citers only, so a claim that bundles
+  several parts hides their changes from the findings on it.
 - When a part changes, edit its claim and say why in `reasoning`. When it turns out it never
   held, as after a bug, set its `status` to `refuted`.
 - A claim about data that keeps changing, such as a table appended daily, names a fixed period
@@ -210,7 +202,7 @@ def new_source(count: Count = 1) -> None:
 
 @new_app.command("question", epilog=field_reference(ItemType.QUESTION))
 def new_question(
-    count: Count = 1, mode: Annotated[Mode, typer.Option(help="choose or explain")] = Mode.CHOOSE
+    count: Count = 1, mode: Annotated[Mode, typer.Option(help="The question's mode")] = Mode.CHOOSE
 ) -> None:
     """Create question templates."""
     _create(ItemType.QUESTION, count, mode=mode)
@@ -224,8 +216,14 @@ def dispute(
 
     The question names the claims in `disputes`, with one hypothesis that each is wrong and one
     that they hold under different conditions, at equal priors, and cites each claim for its side.
-    Edit the wording and priors where needed. Until the conflict is settled, sothen marks the
-    claims disputed and `check` warns on each item that cites some of them but not all.
+    Edit the wording and priors where needed.
+
+    While two or more of the claims are active and the question is not withdrawn, sothen marks
+    them disputed and `check` warns on each item that cites some of them but not all. Settle the
+    conflict by refuting the claims found wrong, or, if they hold under different conditions, by
+    superseding each with a claim that names its conditions. A conflict that cannot be settled
+    ends with no hypothesis `true` and each item that cites one of the claims citing the others
+    too.
     """
     config, snapshot = _open()
     if len(set(claim_ids)) < 2:
@@ -243,7 +241,7 @@ def dispute(
 
 @app.command("id")
 def id_(
-    item_type: Annotated[ItemType, typer.Argument(help="Which prefix")],
+    item_type: Annotated[ItemType, typer.Argument(help="Item type")],
     count: Annotated[int, typer.Option("-n", "--count", min=1)] = 1,
 ) -> None:
     """Print fresh IDs, for scripts that write item files themselves."""
@@ -270,7 +268,7 @@ def check(
         bool, typer.Option("--verbose", "-v", help="Also print info issues")
     ] = False,
 ) -> None:
-    """Validate the ledger. Writes nothing; exits 0 with no errors, 1 with any, 2 if it could not check."""
+    """Validate the ledger. Writes nothing."""
     config, snapshot = _open()
     assessment = assess(snapshot, config, date.today())
     report = assessment.report
@@ -370,8 +368,8 @@ evidence entry's `option` takes one ID or several the same way.
 `--add LIST` appends an entry whose fields are the FIELD=VALUE arguments. `--remove` deletes a
 list entry picked by its fields, or a field. Removes run first.
 
-Nothing is written if a path or value is wrong, or if an item would have a `check` error it did
-not have before, other than the change flags that `sothen clear` settles. With several IDs, the same edit goes to each item, all or none.
+Nothing is written if a path or value is wrong, or if the edit adds a `check` error other than
+change flags. With several IDs, the same edit goes to each item, all or none.
 
 Examples:
 
@@ -430,7 +428,7 @@ def clear(
         typer.Option("--unpinned", help="Pin only never-pinned citations (all items if no IDs)"),
     ] = False,
 ) -> None:
-    """Accept that what the items cite changed: pin current fingerprints in state/.
+    """Accept that what the items cite changed.
 
     Clear an item only after confirming it still holds with what it cites as they are now.
     """
@@ -466,14 +464,12 @@ def review(item_ids: Annotated[list[str], typer.Argument(help="Items to mark rev
 def delete(
     item_ids: Annotated[list[str], typer.Argument(help="Claims and sources to delete")],
 ) -> None:
-    """Delete claims and sources that nothing needs, with their state files, the pins other items
-    hold on them and the [[ignore]] entries in sothen.toml that name them.
+    """Delete claims and sources that nothing needs, and what names them in state/ and
+    sothen.toml.
 
-    Deletes nothing while another item cites one of them, names it in superseded_by or disputes,
-    or writes its ID in text; it lists those items to edit first. Items deleted in one call may
-    name each other. Refuted and superseded claims stay as the record, and questions are
-    withdrawn rather than deleted. A file that `sothen new` wrote and nobody filled in can be
-    deleted whatever its type.
+    Deletes nothing while another item names one of them; it lists those items to edit first.
+    Items deleted in one call may name each other. A file that `sothen new` wrote and nobody filled in can be deleted whatever
+    its type.
     """
     config, snapshot = _open()
     try:

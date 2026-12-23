@@ -315,8 +315,7 @@ class ScriptBasis(Model):
 
     KEY: ClassVar[str] = "script"
     script: Text
-    """Path of the script, relative to the project root (the folder that holds sothen/). Commit
-    the script with the project, so the claim can be rerun later."""
+    """Path of the script. Commit it with the project, so the claim can be rerun later."""
     note: Str | None = None
     """What the output shows."""
 
@@ -327,8 +326,8 @@ class CodeBasis(Model):
 
     KEY: ClassVar[str] = "code"
     code: Text
-    """Path of the file or folder, relative to the project root (the folder that holds sothen/).
-    `check` fails if it does not exist. sothen does not read or hash it."""
+    """Path of the file or folder. `check` fails if it does not exist. sothen does not read or
+    hash it."""
     note: Str | None = None
     """Where in it to look, such as a function or class name; this is not checked."""
 
@@ -389,8 +388,8 @@ LONG_STATEMENT = 300
 
 class Claim(Model):
     """One sentence currently believed, with what it rests on. Its basis is derived from the
-    `basis` entries: the strongest entry counts, a claim with no entries is `asserted`, and claims
-    that cite each other in a loop count as `asserted`."""
+    `basis` entries: the strongest entry counts, and a claim with no entries is `asserted`. Paths
+    are relative to the project root, the folder that holds sothen/."""
 
     title: Text
     """Short name shown next to the ID. Editing it flags nothing."""
@@ -415,10 +414,10 @@ class Claim(Model):
     """`true` for a claim that ends a line of reasoning, such as a finding, which nothing is meant
     to cite: `check` does not warn that it is unused. Editing it flags nothing."""
     reproduce: Text | None = None
-    """Path of one file, relative to the project root (the folder that holds sothen/), that
-    reproduces the claim's evidence. A module or a command with arguments goes in a short wrapper
-    script. sothen shows it and never runs it. Needed, unless a `script` entry is given, on a
-    claim with a `run` or `dataset` entry. Editing it flags nothing."""
+    """Path of one file that reproduces the claim's evidence. A module or a command with
+    arguments goes in a short wrapper script. sothen shows it and never runs it. Needed, unless a
+    `script` entry is given, on a claim with a `run` or `dataset` entry. Editing it flags
+    nothing."""
 
 
 # ---- questions ----
@@ -543,7 +542,7 @@ class Question(Model):
     question: Text
     """The question in one sentence."""
     mode: Mode
-    """`choose` or `explain`, as above."""
+    """See the modes above."""
     state: QuestionState = QuestionState.OPEN
     """A decided `choose` question needs `chosen` and `decided_on`, and warns without
     `probability` and `revisit`. A decided `explain` question needs an outcome other than
@@ -571,11 +570,7 @@ class Question(Model):
     on a weak basis."""
     disputes: Annotated[list[Str], AfterValidator(_disputed_ids)] = []
     """`explain` only: the IDs of two or more claims in conflict, which `sothen dispute` writes.
-    While two or more of them are active and the question is not withdrawn, sothen marks them
-    disputed and `check` warns on each item that cites some of them but not all. Settle the
-    conflict by refuting the claims found wrong, or, if they hold under different conditions, by
-    superseding each with a claim that names its conditions. A conflict that cannot be settled ends
-    with no hypothesis `true` and each item that cites one of the claims citing the others too."""
+    `sothen dispute --help` says how a conflict is marked and settled."""
     scope: Str | None = None
     """Prose: what the question covers and leaves out."""
     notes: Str | None = None
