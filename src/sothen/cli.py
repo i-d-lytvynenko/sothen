@@ -472,7 +472,8 @@ def delete(
     Deletes nothing while another item cites one of them, names it in superseded_by or disputes,
     or writes its ID in text; it lists those items to edit first. Items deleted in one call may
     name each other. Refuted and superseded claims stay as the record, and questions are
-    withdrawn rather than deleted.
+    withdrawn rather than deleted. A file that `sothen new` wrote and nobody filled in can be
+    deleted whatever its type.
     """
     config, snapshot = _open()
     try:

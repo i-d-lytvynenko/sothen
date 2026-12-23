@@ -11,16 +11,14 @@ from pathlib import Path
 from sothen.config import CONFIG_FILE, Config, without_ignores
 from sothen.graph import Snapshot, text_fields
 from sothen.model import (
-    DIRECTORY,
     ID_IN_TEXT,
     Claim,
     ClaimStatus,
     ItemState,
     Question,
     ReviewStamp,
-    item_type_of,
 )
-from sothen.store import state_path, write_state
+from sothen.store import is_blank_template, item_path, state_path, write_state
 
 
 class UnknownItemError(Exception):
@@ -125,15 +123,17 @@ def _names(snapshot: Snapshot, item_id: str, target: str) -> list[str]:
     return list(dict.fromkeys(found))
 
 
-def _refusal(snapshot: Snapshot, root: Path, target: str, deleting: set[str]) -> str | None:
+def _refusal(snapshot: Snapshot, config: Config, target: str, deleting: set[str]) -> str | None:
     item = snapshot.items.get(target)
     if item is None:
-        if target in snapshot.broken:
+        if target not in snapshot.broken:
+            return f"no such item: {target}"
+        # A template nobody filled in fails to load, and holds nothing to keep.
+        if not is_blank_template(config, target):
             return f"{target} failed to load; fix its file first"
-        return f"no such item: {target}"
-    if isinstance(item.data, Question):
+    elif isinstance(item.data, Question):
         return f"{target} is a question; one that ends without an answer gets state: withdrawn"
-    if isinstance(item.data, Claim) and item.data.status is not ClaimStatus.ACTIVE:
+    elif isinstance(item.data, Claim) and item.data.status is not ClaimStatus.ACTIVE:
         return f"{target} is {item.data.status.value} and stays as the record"
     naming = [
         f"{other} ({', '.join(fields)})"
@@ -144,7 +144,7 @@ def _refusal(snapshot: Snapshot, root: Path, target: str, deleting: set[str]) ->
     naming.extend(
         f"{other} (its file, which failed to load)"
         for other in sorted(snapshot.broken)
-        if target in _broken_text(root, other)
+        if target in _broken_text(config.root, other)
     )
     if naming:
         return f"{target} is named by {', '.join(naming)}"
@@ -152,24 +152,25 @@ def _refusal(snapshot: Snapshot, root: Path, target: str, deleting: set[str]) ->
 
 
 def _broken_text(root: Path, item_id: str) -> str:
-    item_type = item_type_of(item_id)
-    if item_type is None:
+    path = item_path(root, item_id)
+    if path is None:
         return ""
     try:
-        return (root / DIRECTORY[item_type] / f"{item_id}.yml").read_text(encoding="utf-8")
+        return path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError):
         return ""
 
 
 def delete(snapshot: Snapshot, config: Config, item_ids: list[str]) -> Deleted:
     """Delete claims and sources with their state files, the pins other state files hold on
-    them and the `[[ignore]]` entries that name them. Deletes nothing if any is refused: a
-    question, a refuted or superseded claim, or an item that an item outside the call names."""
+    them and the `[[ignore]]` entries that name them, and unfilled templates of any type. Deletes
+    nothing if any is refused: a question, a refuted or superseded claim, a file that failed to
+    load and is not a template, or an item that an item outside the call names."""
     deleting = set(item_ids)
     reasons = [
         reason
         for target in dict.fromkeys(item_ids)
-        if (reason := _refusal(snapshot, config.root, target, deleting)) is not None
+        if (reason := _refusal(snapshot, config, target, deleting)) is not None
     ]
     if reasons:
         raise DeleteRefusedError(reasons)
@@ -192,5 +193,7 @@ def delete(snapshot: Snapshot, config: Config, item_ids: list[str]) -> Deleted:
         if (stamp := snapshot.states.get(item_id, ItemState()).reviewed) is not None:
             reviewed[item_id] = stamp
         state_path(config.root, item_id).unlink(missing_ok=True)
-        (config.root / snapshot.items[item_id].path).unlink()
+        path = item_path(config.root, item_id)
+        assert path is not None  # refused otherwise
+        path.unlink()
     return Deleted(dict(sorted(reviewed.items())), ignores)

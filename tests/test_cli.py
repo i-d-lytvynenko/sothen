@@ -629,6 +629,42 @@ def test_after_a_citation_is_removed_delete_leaves_the_citer_clean_but_still_fla
     assert "cites-changed" in codes
 
 
+def test_delete_takes_unfilled_templates_of_every_type_made_on_any_day(project: Path) -> None:
+    made = [
+        runner.invoke(app, ["new", *args]).output.strip()
+        for args in (
+            ["claim", "--channel", "linkedin"],
+            ["source"],
+            ["question"],
+            ["question", "--mode", "explain"],
+        )
+    ]
+    claim = project.parent / made[0]
+    claim.write_text(
+        claim.read_text(encoding="utf-8").replace("accessed: 2", "accessed: 1"), encoding="utf-8"
+    )
+    item_ids = [Path(path).stem for path in made]
+
+    result = runner.invoke(app, ["delete", *item_ids])
+
+    assert result.exit_code == 0, result.output
+    assert list(project.rglob("*.yml")) == []
+
+
+def test_delete_refuses_a_template_with_a_field_filled_in(project: Path) -> None:
+    path = project.parent / runner.invoke(app, ["new", "claim"]).output.strip()
+    path.write_text(
+        path.read_text(encoding="utf-8").replace('statement: ""', "statement: Half done."),
+        encoding="utf-8",
+    )
+
+    result = runner.invoke(app, ["delete", path.stem])
+
+    assert result.exit_code == 1
+    assert f"{path.stem} failed to load" in result.output
+    assert path.exists()
+
+
 def test_delete_leaves_an_ignore_entry_it_cannot_cut_and_deletes_nothing(project: Path) -> None:
     write(project / "claims" / "clm-aaaaa.yml", web_claim())
     config = project / "sothen.toml"

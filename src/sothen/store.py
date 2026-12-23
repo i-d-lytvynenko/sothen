@@ -412,6 +412,47 @@ def create_items(
     return paths
 
 
+def item_path(root: Path, item_id: str) -> Path | None:
+    item_type = item_type_of(item_id)
+    return None if item_type is None else root / DIRECTORY[item_type] / f"{item_id}.yml"
+
+
+# Set from the day `new` ran and the recheck settings of that day.
+_TEMPLATE_DATES = frozenset({"accessed", "recheck_by"})
+
+
+def _matches_template(value: object, blank: object) -> bool:
+    if isinstance(value, dict) and isinstance(blank, dict):
+        return value.keys() == blank.keys() and all(
+            key in _TEMPLATE_DATES or _matches_template(value[key], blank[key]) for key in value
+        )
+    if isinstance(value, list) and isinstance(blank, list):
+        return len(value) == len(blank) and all(map(_matches_template, value, blank))
+    return value == blank
+
+
+def is_blank_template(config: Config, item_id: str) -> bool:
+    """Whether the item's file still holds what `sothen new` wrote, dates aside."""
+    item_type = item_type_of(item_id)
+    path = item_path(config.root, item_id)
+    if item_type is None or path is None:
+        return False
+    raw, error = _read_yaml(path)
+    if error is not None or not isinstance(raw, dict):
+        return False
+    try:
+        mode = Mode(raw.get("mode", Mode.CHOOSE))
+    except ValueError:
+        return False
+    basis = raw.get("basis")
+    first = basis[0] if isinstance(basis, list) and basis else None
+    channel = first.get("channel") if isinstance(first, dict) else None
+    text = template(
+        config, item_type, date.today(), mode, channel if isinstance(channel, str) else None
+    )
+    return _matches_template(raw, read_text(text))
+
+
 def _listed(words: list[str]) -> str:
     return ", ".join(words[:-1]) + f" and {words[-1]}"
 
