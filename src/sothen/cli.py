@@ -9,7 +9,7 @@ from typing import Annotated, NoReturn
 
 import typer
 
-from sothen import actions
+from sothen import actions, edit
 from sothen.config import (
     LEDGER_DIR,
     Config,
@@ -21,7 +21,7 @@ from sothen.config import (
 from sothen.github import annotation
 from sothen.graph import Snapshot
 from sothen.issues import CheckOutput, Code, Issue, JsonIssue, Severity, Summary
-from sothen.model import Claim, ClaimStatus, ItemType, Mode
+from sothen.model import Claim, ClaimStatus, ItemType, Mode, item_type_of
 from sothen.reference import check_reference, field_reference
 from sothen.rules import assess
 from sothen.show import Focus, FocusError, disturbed_lines, overview_lines, show_lines
@@ -57,6 +57,10 @@ questions/ with one YAML file per item, and state/, which only `clear` and `revi
 file name is the item's ID. Quote text that YAML would read as a number, date or yes/no, and
 text that contains ` #`, which starts a comment. An ID written in text links to that item in
 the viewer but does not cite it.
+
+Change a field of an existing item with `sothen set ID FIELD=VALUE`, which checks the result
+before it writes and keeps the file's layout; `sothen set --help` shows how to pick, add and
+remove list entries. Run `sothen check` after, as after any edit.
 
 **Rules**
 
@@ -352,6 +356,70 @@ def show(
     except FocusError as error:
         _fail(str(error))
     typer.echo("\n".join(lines))
+
+
+SET_HELP = """Change fields of existing items, keeping the rest of each file as it was.
+
+Each FIELD=VALUE sets a field; VALUE is text, as the shell passes it, and sothen writes the
+quotes YAML needs. A list entry is picked by its fields, never by its position:
+`evidence[claim=clm-x,option=y].note=...` changes the note of the one evidence entry with that
+claim and option. Several entries matching is an error that names the fields to add. A list of
+IDs, such as `holds_if` or `superseded_by`, is set whole: `superseded_by=clm-a,clm-b`. An
+evidence entry's `option` takes one ID or several the same way.
+
+`--add LIST` appends an entry whose fields are the FIELD=VALUE arguments. `--remove` deletes a
+list entry picked by its fields, or a field. Removes run first.
+
+Nothing is written if a path or value is wrong, or if an item would have a `check` error it did
+not have before, other than the change flags that `sothen clear` settles. With several IDs, the same edit goes to each item, all or none.
+
+Examples:
+
+    sothen set clm-x statement='The new statement.'
+    sothen set q-x 'evidence[claim=clm-x,option=y,criterion=cost].note=Why it bears on y.'
+    sothen set q-x --add evidence claim=clm-x effect=supports option=y criterion=cost
+    sothen set q-x --remove 'evidence[claim=clm-x,option=y,criterion=cost]'
+    sothen set q-x state=decided chosen=y probability=80% decided_on=2027-01-05 revisit=2027-07-05
+    sothen set clm-x status=superseded superseded_by=clm-y
+"""
+
+
+@app.command("set", help=SET_HELP)
+def set_(
+    args: Annotated[
+        list[str],
+        typer.Argument(help="Item IDs, then FIELD=VALUE arguments", metavar="ID|FIELD=VALUE"),
+    ],
+    add: Annotated[
+        str | None, typer.Option("--add", help="List to append an entry to", metavar="LIST")
+    ] = None,
+    remove: Annotated[
+        list[str] | None,
+        typer.Option("--remove", help="Entry or field to delete; repeatable", metavar="PATH"),
+    ] = None,
+) -> None:
+    config = _config()
+    item_ids = [a for a in args if "=" not in a]
+    assignments = [a for a in args if "=" in a]
+    try:
+        if not item_ids:
+            raise edit.EditError("give one or more item IDs")
+        for item_id in item_ids:
+            if item_type_of(item_id) is None:
+                raise edit.EditError(f"not an item ID or FIELD=VALUE: {item_id}")
+        edits = edit.parse_edits(assignments, add, remove or [])
+        paths = edit.set_fields(config, item_ids, edits, date.today())
+    except edit.EditError as error:
+        _fail(f"nothing written: {error}", 1)
+    except edit.InvalidResultError as error:
+        lines: list[str] = []
+        for issue in error.issues:
+            lines.append(f"  {issue.item} {issue.code.value}: {issue.message}")
+            if issue.hint:
+                lines.append(f"    -> {issue.hint}")
+        _fail("nothing written\n" + "\n".join(lines), 1)
+    for path in paths:
+        typer.echo(f"wrote {_shown(path)}")
 
 
 @app.command()

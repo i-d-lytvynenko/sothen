@@ -1,5 +1,5 @@
-"""File I/O. Authored item files are only ever created here, never rewritten (q-a6r5x);
-everything written later goes to `state/<id>.yml`."""
+"""File I/O. Item files are created here; only `sothen set` rewrites them (q-fpsyj), and what
+the tool records about items goes to `state/<id>.yml` (q-a6r5x)."""
 
 import hashlib
 import os
@@ -65,9 +65,14 @@ class Loaded:
     broken: set[str] = field(default_factory=set[str])
 
 
+def read_text(text: str) -> object:
+    """YAML as sothen reads it: PyYAML, with duplicate keys an error."""
+    return yaml.load(text, Loader=_Loader)
+
+
 def _read_yaml(path: Path) -> tuple[object, str | None]:
     try:
-        return yaml.load(path.read_text(encoding="utf-8"), Loader=_Loader), None
+        return read_text(path.read_text(encoding="utf-8")), None
     except (OSError, UnicodeDecodeError, yaml.YAMLError) as error:
         return None, " ".join(str(error).split())
 
@@ -86,7 +91,7 @@ def _error_path(loc: tuple[int | str, ...]) -> str:
     return "".join(parts)
 
 
-def _strip(annotation: object) -> object:
+def strip_type(annotation: object) -> object:
     """The type inside Annotated and `X | None`."""
     while True:
         if get_origin(annotation) is Annotated:
@@ -105,7 +110,7 @@ def _model_at(model: type[BaseModel], loc: tuple[int | str, ...]) -> type[BaseMo
     """The model of the entry at `loc` inside `model`, or None if the path leaves the models."""
     current: object = model
     for part in loc:
-        current = _strip(current)
+        current = strip_type(current)
         if isinstance(part, int):
             if get_origin(current) is not list:
                 return None
@@ -120,7 +125,7 @@ def _model_at(model: type[BaseModel], loc: tuple[int | str, ...]) -> type[BaseMo
             current = dict(zip(BASIS_KEYS, BASIS_TYPES, strict=True)).get(part)
             if current is None:
                 return None
-    current = _strip(current)
+    current = strip_type(current)
     return current if isinstance(current, type) and issubclass(current, BaseModel) else None
 
 
@@ -280,7 +285,7 @@ def version(root: Path) -> str:
 # ---- writing ----
 
 
-def _atomic_write(path: Path, text: str) -> None:
+def atomic_write(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(
         "w", encoding="utf-8", dir=path.parent, prefix=".tmp-", suffix=".yml", delete=False
@@ -314,7 +319,7 @@ def write_state(root: Path, item_id: str, state: ItemState) -> None:
         path.unlink(missing_ok=True)
         return
     data = state.model_dump(exclude_none=True, exclude_defaults=True)
-    _atomic_write(path, yaml.safe_dump(data, sort_keys=True, allow_unicode=True))
+    atomic_write(path, yaml.safe_dump(data, sort_keys=True, allow_unicode=True))
 
 
 def mint_ids(root: Path, item_type: ItemType, count: int) -> list[str]:

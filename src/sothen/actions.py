@@ -1,5 +1,6 @@
-"""The commands that write after creation: `clear` and `review` write only to `state/`;
-`delete` removes items with all that names them in `state/` and `sothen.toml` (q-cjwr7)."""
+"""Commands that write after creation: `clear` and `review` write only to `state/`; `delete`
+removes items with all that names them in `state/` and `sothen.toml` (q-cjwr7). `set` is in
+edit.py."""
 
 import shutil
 import subprocess
