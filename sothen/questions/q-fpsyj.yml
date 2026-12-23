@@ -1,7 +1,7 @@
 title: How to change a field in an existing item
 question: How should people and agents change a field in an existing ledger item?
 mode: choose
-state: open
+state: decided
 options:
   - id: scripts
     text: >-
@@ -17,8 +17,11 @@ options:
       names it and says check runs after.
   - id: set
     text: >-
-      A sothen command that takes an item ID, a field path and a value, checks the value against
-      the item's fields before writing, and writes the file in the ledger's layout.
+      A sothen command that takes an item ID, a field path and a value, checks the value against the
+      item's fields before writing, and writes the file in the ledger's layout. A path picks a list
+      entry by its fields, never by its index, such as
+      evidence[claim=clm-x,option=nu,criterion=diff].note, and --add and --remove add and remove
+      entries.
 criteria:
   - id: one-step
     kind: must
@@ -162,53 +165,51 @@ evidence:
     option: set
     criterion: early-errors
     note: It checks the value against the item's fields before writing.
-open_checks:
-  - text: >-
-      Sketch the commands set would take for the tasks in the one-step criterion, and compare
-      their length and escapes with yq and nushell.
+  - claim: "clm-badgt"
+    effect: against
+    option: scripts
+    criterion: early-errors
+    note: Both YAML errors of a real decision were written by these edits and found only by check.
+  - claim: "clm-5bask"
+    effect: supports
+    option: scripts
+    criterion: known
+    note: An agent edited this way without being told to and with nothing in the help naming it.
+  - claim: "clm-iiib8"
+    effect: against
+    option: yq
+    criterion: diff
+    note: No flag or config file keeps wrapped blocks wrapped.
+  - claim: "clm-4j8ht"
+    effect: against
+    option: nu
+    criterion: diff
+    note: No flag sets the layout of the YAML it writes.
+  - claim: "clm-rc4b2"
+    effect: against
     option: set
     criterion: overhead
-  - text: >-
-      If yq or nushell loses only on layout, weigh a sothen command that rewrites item files in
-      the ledger's layout, run after any tool.
-    criterion: diff
-  - text: >-
-      Find whether yq and nushell come with Fedora, Arch, macOS through Homebrew, and the cloud
-      images Claude Code and Codex run in.
-    criterion: deps
-  - text: >-
-      Try a wrong index with nushell, the one mistake not yet tried with it.
-    option: nu
-    criterion: early-errors
-  - text: >-
-      Give fresh agents the tasks with each option named in the help, and count first-try
-      successes.
-    criterion: known
-  - text: >-
-      Sketch the path syntax and list operations set would need, and count what it adds to the
-      code and the help.
-    option: set
-    criterion: upkeep
-chosen: null
-probability: null
-decided_on: null
-revisit: null
+    note: Picking an entry by its fields takes about 80 characters, and settling takes 99.
+open_checks: []
+chosen: set
+probability: 90%
+decided_on: 2026-12-23
+revisit: 3026-12-23
 notes: >-
   Empty cells. scripts on deps: a text-replace script needs only Python, which sothen already runs
-  on. scripts on known: agents in past sessions wrote these scripts without being told to, but no
-  record of those sessions is in this repo. scripts, yq and nu on upkeep: sothen builds nothing
-  for them beyond a line in the help. set and nu on known: no source says how well agents know
-  nushell, and a new command is known only through the help; the open check on known tests every
-  option. scripts on one-step is against rather than rules_out because clm-nf47d rests
-  on a test, which cannot rule out an option.
+  on. scripts, yq and nu on upkeep: sothen builds nothing for them beyond a line in the help. set
+  and nu on known: no source says how well agents know nushell, and a new command is known only
+  through the help; the open check on known tests every option. scripts on one-step is against
+  rather than rules_out because clm-nf47d rests on a test, which cannot rule out an option.
 scope: >-
-  Covers changing, adding and removing fields and list entries in items that already exist, one
-  item at a time or the same edit in several items. Tasks to test the options on: reword a
-  claim's multi-line statement; change the note on one list entry, which means finding its index;
-  add an evidence entry; remove one; set the five fields that settle a question; rewrap option
-  text with no change in meaning; swap an ID in every item that cites it; values with
-  apostrophes, colons, quotes or text that reads as a number or yes/no; and mistakes such as a
-  wrong field name, a wrong index or an invalid value. Leaves out creating items, and commands
-  that carry ledger logic, such as superseding a claim or settling a question with a revisit
-  date worked out from a span; those may build on what this question picks. Reformatting alone
-  flags nothing, since sothen notices changes in meaning (q-uzscn).
+  Covers changing, adding and removing fields and list entries in items that already exist, one item
+  at a time or the same edit in several items. Tasks to test the options on: reword a claim's
+  multi-line statement; change the note on one list entry, which means picking it out of the list;
+  add an evidence entry; remove one; set the five fields that settle a question; rewrap option text
+  with no change in meaning; values with apostrophes, colons, quotes or text that reads as a number
+  or yes/no; and mistakes such as a wrong field name, a wrong index or an invalid value. Leaves out
+  creating items, swapping an ID in every item that cites it, and commands that carry ledger logic,
+  such as superseding a claim or settling a question with a revisit date worked out from a span;
+  those may build on what this question picks. Shorter commands for common edits, built on the
+  command this question picks, are a later question, decided on how people and agents use that
+  command. Reformatting alone flags nothing, since sothen notices changes in meaning (q-uzscn).

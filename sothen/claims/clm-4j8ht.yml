@@ -1,0 +1,13 @@
+title: nushell 0.103.0 has no option for the layout of the YAML it writes
+statement: >-
+  In nushell 0.103.0, the command that turns data into YAML takes no flag beyond one for nushell
+  types, and the command that saves a file has no format flags, so nothing sets line width or
+  block style.
+basis:
+  - test: >-
+      Read the help of nushell's to yaml and save commands.
+    done_on: 2026-12-23
+recheck_by: 2027-06-23
+reasoning: >-
+  Only the help was read, not nushell's config file, so a setting there is not ruled out, though
+  no flag points to one. A later version could add an option, hence the recheck date.

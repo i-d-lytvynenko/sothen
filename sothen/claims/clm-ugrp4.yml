@@ -12,5 +12,5 @@ basis:
     done_on: 2026-12-20
 recheck_by: 2027-06-20
 reasoning: >-
-  The assert guards where the edit lands, not what it writes, so it plays the part a wrong index
-  plays for yq: caught before the write here, where yq filled the list with nulls (clm-jzvvt).
+  The assert checks where the edit lands, so it stops a match in the wrong place, but nothing
+  checks what the edit writes.

@@ -1,0 +1,14 @@
+title: The proposed set command takes 33 to 99 characters beyond the value
+statement: >-
+  As proposed in q-fpsyj, set does the five edits of the one-step criterion in 33 to 99
+  characters each beyond the values typed, counted on this question's IDs; picking an evidence
+  entry by its fields costs about 80, and settling a question, five fields, costs the most.
+reasoning: >-
+  This counts sketched commands, not a test: set does not exist yet. The sketches were
+  sothen set clm-badgt statement '...' (33); sothen set q-fpsyj
+  'evidence[claim=clm-3jm68,option=nu,criterion=diff].note' '...' (79); sothen set q-fpsyj
+  evidence --add claim=clm-3jm68 effect=against option=nu criterion=diff note='...' (97); the
+  same selector with --remove (80); and sothen set q-fpsyj state=decided chosen=set
+  probability='...' decided_on=2026-12-23 revisit=2027-06-23 (99). Values are plain shell
+  arguments, so they need only bash's quoting. The counts leave the values out, so they do not
+  compare with the yq and nushell totals in clm-xk6me and clm-w957u, which include them.

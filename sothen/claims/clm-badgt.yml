@@ -1,0 +1,16 @@
+title: In one purchase decision, both YAML errors came from editing a question by hand
+statement: >-
+  When an agent built a choose question to pick a product in another project's ledger, both YAML
+  errors came from editing the question file by hand: an unquoted comma in a flow-style evidence
+  note read as an extra key, and "Superseded:" in prose read as a mapping; check caught both.
+basis:
+  - test: >-
+      Over two sessions, an agent used sothen to pick a product to buy. Afterwards it wrote
+      feedback on sothen for the user on what had cost it the most work, which named these two
+      errors and said check caught every mistake.
+    done_on: 2026-12-22
+recheck_by: 2027-06-22
+reasoning: >-
+  The question had 13 options, 10 criteria and about 40 claims. The date is when the agent wrote
+  its feedback on sothen after the decision. That feedback is the agent's own account, and no
+  transcript of the sessions is in this repo, so it gives what went wrong but not how often.

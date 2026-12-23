@@ -1,0 +1,15 @@
+title: yq 4.53.3 has no option to keep wrapped text blocks wrapped
+statement: >-
+  yq 4.53.3 (the Go tool) has no line-width flag and no config file; its only layout flags set
+  the indent, pretty-print and compact list indent, and setting a field's style to folded again
+  still writes the block as one line.
+basis:
+  - test: >-
+      Read the flags in yq's help, looked for a yq config file, and on a copy of a claim changed
+      the title and, separately, set the statement's style to folded; each output had the
+      statement's folded block on one line.
+    done_on: 2026-12-23
+recheck_by: 2027-06-23
+reasoning: >-
+  A later yq version could add a width option, hence the recheck date. Without one, a yq edit
+  rewraps every folded block in the file (clm-fk6q2), and no flag undoes it.

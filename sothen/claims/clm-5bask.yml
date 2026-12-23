@@ -1,0 +1,18 @@
+title: In one purchase decision, an agent edited a question with text-replace scripts
+statement: >-
+  In the same decision as clm-badgt, with no sothen command that changes an existing item and
+  without being told how, the agent added every option and evidence entry, changed criteria and
+  settled the question by replacing text in the question file with Python, and removed open checks
+  with a regex.
+basis:
+  - test: >-
+      Over two sessions, an agent used sothen to pick a product to buy. Afterwards it wrote
+      feedback on sothen for the user on what had cost it the most work, which said how it
+      made each kind of edit.
+    done_on: 2026-12-22
+  - said: The user did not tell the agent to use scripts for these edits.
+    said_on: 2026-12-23
+recheck_by: 2027-06-22
+reasoning: >-
+  sothen's help names no way to change an item, so the agent chose the method from what it already
+  knew.

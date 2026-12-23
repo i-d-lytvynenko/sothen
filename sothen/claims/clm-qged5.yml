@@ -1,0 +1,14 @@
+title: Commands that take fields by position are hard to read on first sight
+statement: >-
+  A command that takes an entry's fields by position with no field names, such as sothen evidence
+  add q-x clm-y -nu diff 'note', is hard to read for someone who has not learned the order, as
+  when it shows up in a hint, a log or a diff of a script.
+basis:
+  - said: >-
+      Agreed that commands which take fields by position are hard to read on first sight.
+    said_on: 2026-12-23
+recheck_by: 2027-06-23
+reasoning: >-
+  Nothing in such a command says which ID is the claim, the option or the criterion, or that the
+  minus sign means against. Writing it is safer than reading it, since sothen checks each
+  position against its own list before writing; reading it needs the help.

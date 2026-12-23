@@ -9,5 +9,4 @@ basis:
     done_on: 2026-12-20
 recheck_by: 2027-06-20
 reasoning: >-
-  nushell knows nothing of the ledger's fields, so any mistake in a value reaches the file. The
-  same holds for yq and for text-replace scripts by their nature; only nushell was tested.
+  nushell knows nothing of the ledger's fields, so any mistake in a value reaches the file.
