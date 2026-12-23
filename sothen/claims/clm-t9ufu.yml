@@ -1,0 +1,21 @@
+title: In one test, sothen set did the five edits in 33 to 99 characters beyond the values
+statement: >-
+  In one test on a copy of this ledger, sothen set did each of the five edits of the one-step
+  criterion in q-fpsyj in one command of 33 to 99 characters beyond the values typed; picking an
+  evidence entry by its fields took 77 or 80, and settling the question took 99.
+status: active
+recheck_by: 2027-01-23
+basis:
+  - test: >-
+      On a copy of this ledger in a fresh git repo, ran the five commands in order with the value A
+      test: one edit, with "quotes". Each wrote its file, and git diff showed only the changed
+      lines.
+    done_on: 2026-12-23
+reasoning: >-
+  The commands were sothen set clm-badgt statement='...' (33); sothen set q-fpsyj
+  'evidence[claim=clm-3jm68,option=nu,criterion=diff].note=...' (77); sothen set q-fpsyj --add
+  evidence claim=clm-3jm68 effect=against option=nu criterion=known note='...' (98); the same
+  selector with --remove (80); and sothen set q-fpsyj state=decided chosen=set probability='...'
+  decided_on=2026-12-23 revisit=2027-06-23 (99). The counts leave the values out, as clm-rc4b2 did
+  for the sketch, so they do not compare with the yq and nushell totals in clm-xk6me and clm-w957u.
+  A value with a colon and double quotes needed only bash's quoting.

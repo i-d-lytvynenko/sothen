@@ -1,0 +1,17 @@
+title: sothen set does each edit in one command
+statement: >-
+  sothen set, which ships with sothen, does each of the five edits in the one-step criterion of
+  q-fpsyj in one command that takes the item ID, a field path and a value, with no file to open, no
+  list index to look up and no other tool.
+status: active
+basis:
+  - code: tests/test_edit.py
+    note: >-
+      test_setting_a_field_changes_only_its_lines, test_a_list_entry_is_picked_by_its_fields,
+      test_add_appends_an_entry_in_the_key_order_of_the_others,
+      test_remove_deletes_an_entry_or_a_field, test_one_command_settles_a_question
+  - code: src/sothen/cli.py
+    note: set_
+reasoning: >-
+  The command checks the result before writing; that is clm-qhyx5. A list of IDs, such as
+  superseded_by, is set whole rather than entry by entry.

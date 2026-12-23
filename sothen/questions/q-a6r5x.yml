@@ -65,6 +65,10 @@ evidence:
     criterion: few-files
 chosen: sidecar
 decided_on: 2026-12-08
+scope: >-
+  Covers where sothen keeps what it records about items on its own: fingerprints and review stamps.
+  The untouched criterion is about that. It leaves out edits that a person or agent asks for with
+  sothen set, which rewrites the item file it is told to change and keeps its layout (q-fpsyj).
 notes: state/ is committed with the ledger like any other folder.
 probability: 85%
 revisit: 2027-06-08

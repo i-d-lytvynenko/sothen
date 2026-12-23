@@ -1,0 +1,17 @@
+title: sothen set writes nothing when an edit is wrong, and names the fix
+statement: >-
+  sothen set writes nothing when a field name is unknown, a list entry is picked by its index or by
+  fields that match no entry or several, a value fails the item's schema, or the edit would give the
+  item a check error it did not have, and it prints the fields to use or the hint check gives.
+status: active
+basis:
+  - code: tests/test_edit.py
+    note: >-
+      test_a_wrong_field_or_value_writes_nothing_and_names_the_fix,
+      test_an_entry_picked_ambiguously_or_by_index_writes_nothing,
+      test_an_edit_that_adds_a_check_error_writes_nothing
+  - code: src/sothen/edit.py
+    note: set_fields
+reasoning: >-
+  Change flags that sothen clear settles after an edit, such as a pin on a citation just removed, do
+  not block it. Errors the item had before the edit do not block it either.

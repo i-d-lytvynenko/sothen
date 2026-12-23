@@ -2,8 +2,11 @@ title: The proposed set command does each edit in one step inside sothen
 statement: >-
   As proposed in q-fpsyj, set is one sothen command per edit that takes an item ID, a field path
   and a value, so it needs no file path, no other tool, and can check the value before writing.
+status: superseded
+superseded_by: [clm-px8r5, clm-qhyx5]
 reasoning: >-
   This follows from the option as written, not from a test: set does not exist yet. sothen
   already finds an item's file from its ID and holds each field's type, so the check before
   writing reuses what check does today. Whether one command covers adding and removing list
-  entries depends on the path syntax, which an open check on q-fpsyj sketches.
+  entries depends on the path syntax, which an open check on q-fpsyj sketches. Superseded once set
+  was built: clm-px8r5 and clm-qhyx5 state the same from its code and tests.

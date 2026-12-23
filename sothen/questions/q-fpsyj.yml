@@ -150,21 +150,21 @@ evidence:
     note: >-
       The assert stops an edit that lands in the wrong place, but an invalid value, a misspelt
       field or broken YAML is written and found only by check.
-  - claim: "clm-s7ck9"
+  - claim: "clm-px8r5"
     effect: supports
     option: set
     criterion: one-step
-    note: Each edit is one sothen command by design.
-  - claim: "clm-s7ck9"
+    note: Each of the five edits is one command.
+  - claim: "clm-px8r5"
     effect: supports
     option: set
     criterion: deps
     note: It ships with sothen.
-  - claim: "clm-s7ck9"
+  - claim: "clm-qhyx5"
     effect: supports
     option: set
     criterion: early-errors
-    note: It checks the value against the item's fields before writing.
+    note: A wrong field, entry pick or value writes nothing, with the fix named.
   - claim: "clm-badgt"
     effect: against
     option: scripts
@@ -185,11 +185,11 @@ evidence:
     option: nu
     criterion: diff
     note: No flag sets the layout of the YAML it writes.
-  - claim: "clm-rc4b2"
+  - claim: "clm-t9ufu"
     effect: against
     option: set
     criterion: overhead
-    note: Picking an entry by its fields takes about 80 characters, and settling takes 99.
+    note: Picking an entry by its fields took 77 or 80 characters, and settling took 99.
 open_checks: []
 chosen: set
 probability: 90%
