@@ -77,6 +77,9 @@ class Segment:
 
 _SEGMENT = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)(?:\[([^\]]*)\])?")
 _EXAMPLE = "evidence[claim=clm-x,option=y]"
+# A comma starts the next FIELD=VALUE only when a field name and = follow it, so a value such as
+# an open check's text can hold commas without quoting.
+_PAIR_BREAK = re.compile(r",(?=\s*[A-Za-z_][A-Za-z0-9_]*\s*=)")
 
 
 def parse_path(text: str) -> list[Segment]:
@@ -94,7 +97,7 @@ def parse_path(text: str) -> list[Segment]:
                     f"{text}: pick a list entry by its fields, not by its index, such as {_EXAMPLE}"
                 )
             pairs: list[tuple[str, str]] = []
-            for part in inside.split(","):
+            for part in _PAIR_BREAK.split(inside):
                 key, equals, value = part.partition("=")
                 if not equals or not key.strip():
                     raise EditError(f"{text}: write each part of [...] as FIELD=VALUE")

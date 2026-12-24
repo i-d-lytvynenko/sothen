@@ -142,6 +142,25 @@ def test_a_list_entry_is_picked_by_its_fields(project: Path) -> None:
     )
 
 
+def test_an_entry_is_picked_by_a_value_with_commas(project: Path) -> None:
+    path = project / "questions" / "q-ccccc.yml"
+    path.write_text(
+        QUESTION.replace(
+            "open_checks: []",
+            "open_checks:\n  - text: Ask X, then Y.\n  - text: Ask Z, then Y.",
+        ).replace("note: Free transfers.", "note: Free, for ETFs.")
+    )
+
+    code, output = sothen_set("q-ccccc", "--remove", "open_checks[text=Ask X, then Y.]")
+    assert code == 0, output
+    code, output = sothen_set("q-ccccc", "evidence[note=Free, for ETFs.,option=alpha].note=Free.")
+    assert code == 0, output
+
+    data = yaml.safe_load(path.read_text())
+    assert data["open_checks"] == [{"text": "Ask Z, then Y."}]
+    assert data["evidence"][0]["note"] == "Free."
+
+
 def test_an_entry_picked_ambiguously_or_by_index_writes_nothing(project: Path) -> None:
     before = (project / "questions" / "q-ccccc.yml").read_text()
 
