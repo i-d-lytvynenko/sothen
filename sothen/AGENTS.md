@@ -25,8 +25,8 @@ required fields or allowed channels, go in sothen.toml.
 - When building a design question, list the situations first: start, during, each way it ends,
   and what happens when there are several of each related item, such as several claims in one
   conflict or several questions citing one claim. Each option does something the current
-  behaviour does not, apart from one baseline marked as expected to fail. An option that can be
-  combined with another is part of the options, not a rival to them, and a gap every option
+  behaviour does not, apart from one baseline: the simplest mechanism that already exists. The
+  baseline may win. An option that can be combined with another is part of the options, not a rival to them, and a gap every option
   shares is fixed before they are compared. An option whose only change is asking people or
   agents to read or search more, such as "grep every claim before adding one", is a workaround,
   and so is one that gives a field a new meaning, such as a status note in a title. Every cell
