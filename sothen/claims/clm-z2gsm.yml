@@ -4,8 +4,8 @@ statement: >-
   in the viewer, but keeps no kind with the link, so a claim named in reasoning as conflicting
   looks the same as one named for any other reason.
 basis:
-  - code: src/sothen/rules.py
-    note: _text_fields, which lists the prose fields searched for IDs
+  - code: src/sothen/graph.py
+    note: text_fields, which lists the prose fields searched for IDs
 reasoning: >-
   The item page lists what cites a claim but not the claims whose prose names it, so showing those
   would be new code.

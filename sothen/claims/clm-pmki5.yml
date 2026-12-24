@@ -1,0 +1,11 @@
+title: MLflow keeps run outputs in an artifact store
+statement: >-
+  MLflow keeps the output files of each run, such as model weights, images and data files, in an
+  artifact store: a local mlruns folder by default, or storage such as Amazon S3.
+basis:
+  - url: https://mlflow.org/docs/latest/ml/tracking/
+    publisher: MLflow
+    source_type: official
+    quote: "MLflow stores artifacts in a local file (`mlruns`) by default, but also supports different storage options such as Amazon S3 and Azure Blob Storage."
+    accessed: 2026-12-24
+recheck_by: 2027-06-24

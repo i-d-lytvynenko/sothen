@@ -1,0 +1,338 @@
+title: How the tool notices a changed output after a rerun
+question: How should sothen notice that a rerun changed the output a claim rests on?
+mode: choose
+state: decided
+chosen: paths-only
+probability: 80%
+decided_on: 2026-12-24
+revisit: 2027-01-07
+scope: >-
+  Covers outputs that another tool wrote, after a rerun. A change to the code, config or data a
+  claim rests on with no rerun is in q-zcjkm. Running scripts was ruled out in q-p29nz.
+options:
+  - id: paths-only
+    text: >-
+      Baseline, already built. A claim on an output cites, as a code basis entry, a test that reads
+      the output and fails when the claim stops holding, and the project's CI runs it. check only
+      confirms that the cited paths exist and that git tracks them. A failing test tells a person,
+      who edits the claim.
+  - id: hash-outputs
+    text: >-
+      An output entry in a claim names a file that the project commits and another tool wrote, such
+      as a file of checks from a training script, and may name a key in it, such as passed in a JSON
+      file. sothen clear stores the hash of the file, or the value at the key when the entry names
+      one, and check flags the claim when it differs. sothen runs nothing.
+  - id: pin-tool-hash
+    text: >-
+      An output entry in a claim names an output that a tool such as DVC tracks. sothen clear stores
+      the hash the tool recorded for it, such as its md5 in dvc.lock, and check flags the claim when
+      that hash changes. sothen runs nothing and reads no output file.
+criteria:
+  - id: code-rerun
+    kind: consider
+    text: Flags a claim when a rerun after a change to code or config gives a different result.
+  - id: data-rerun
+    kind: consider
+    text: Flags a claim when a rerun on changed data gives a different result.
+  - id: refactor-quiet
+    kind: consider
+    text: Flags nothing when code changed but the result did not, such as after a refactor.
+  - id: rerun-quiet
+    kind: consider
+    text: >-
+      Flags nothing when a rerun with nothing changed gives the same result in different bytes.
+  - id: scheduled-data
+    kind: consider
+    text: >-
+      Flags a claim on data that changes on a schedule, such as a table appended daily, when its
+      result changes, and not each time the data does.
+  - id: shared-output
+    kind: consider
+    text: When several claims rest on one output, flags only those whose result changed.
+  - id: one-job
+    kind: consider
+    text: Leaves running and testing to the project's own tools.
+  - id: confirms
+    kind: consider
+    text: What the tool reports says something true about the claim.
+  - id: any-language
+    kind: consider
+    text: Works for a project in any language.
+  - id: works-from-clone
+    kind: consider
+    text: Works the same in a fresh clone and in CI as on the machine that ran the experiment.
+  - id: few-steps
+    kind: consider
+    text: >-
+      The project adds few steps to its own workflow, such as files to write or settings to keep,
+      for the tool to notice a change.
+evidence:
+  - claim: clm-8g9pf
+    effect: against
+    option: paths-only
+    criterion: code-rerun
+    note: the claim is flagged in the ledger only when a person edits it after CI fails
+  - claim: clm-ckhqd
+    effect: supports
+    option: hash-outputs
+    criterion: code-rerun
+    note: any rerun that writes new bytes is noticed
+  - claim: clm-gwigv
+    effect: supports
+    option: pin-tool-hash
+    criterion: code-rerun
+    note: a rerun that writes new bytes changes the recorded hash
+  - claim: clm-8g9pf
+    effect: against
+    option: paths-only
+    criterion: data-rerun
+    note: the claim is flagged in the ledger only when a person edits it after CI fails
+  - claim: clm-ckhqd
+    effect: supports
+    option: hash-outputs
+    criterion: data-rerun
+    note: any rerun that writes new bytes is noticed
+  - claim: clm-gwigv
+    effect: supports
+    option: pin-tool-hash
+    criterion: data-rerun
+    note: a rerun that writes new bytes changes the recorded hash
+  - claim: clm-igdmw
+    effect: supports
+    option: paths-only
+    criterion: refactor-quiet
+    note: a refactor flags nothing
+  - claim: clm-b8iwd
+    effect: supports
+    option: [hash-outputs, pin-tool-hash]
+    criterion: refactor-quiet
+    note: a refactor flags nothing until the tool runs again
+  - claim: clm-kduxp
+    effect: against
+    option: [hash-outputs, pin-tool-hash]
+    criterion: refactor-quiet
+    note: a rerun with the same result can still write new bytes
+  - claim: clm-igdmw
+    effect: supports
+    option: paths-only
+    criterion: rerun-quiet
+    note: a rerun flags nothing
+  - claim: clm-kduxp
+    effect: against
+    option: [hash-outputs, pin-tool-hash]
+    criterion: rerun-quiet
+    note: a rerun with the same result can still write new bytes
+  - claim: clm-rgpun
+    effect: against
+    option: [hash-outputs, pin-tool-hash]
+    criterion: rerun-quiet
+    note: a rerun within normal variation changes the bytes
+  - claim: clm-tmdfb
+    effect: supports
+    option: [hash-outputs, pin-tool-hash]
+    criterion: rerun-quiet
+    note: a file of checks removes run-specific bytes and variation
+  - claim: clm-8g9pf
+    effect: against
+    option: paths-only
+    criterion: scheduled-data
+    note: the claim is flagged in the ledger only when a person edits it after CI fails
+  - claim: clm-tmdfb
+    effect: supports
+    option: [hash-outputs, pin-tool-hash]
+    criterion: scheduled-data
+    note: a file of checks changes only when a check flips
+  - claim: clm-g55bp
+    effect: against
+    option: [hash-outputs, pin-tool-hash]
+    criterion: shared-output
+  - claim: clm-9t3tx
+    effect: supports
+    option: paths-only
+    criterion: one-job
+    note: the tool runs nothing
+  - claim: clm-9t3tx
+    effect: supports
+    option: hash-outputs
+    criterion: one-job
+    note: the tool runs nothing; the other tool writes the file
+  - claim: clm-9t3tx
+    effect: supports
+    option: pin-tool-hash
+    criterion: one-job
+    note: the tool runs nothing; DVC records the hash
+  - claim: clm-7gn5w
+    effect: supports
+    option: [hash-outputs, pin-tool-hash]
+    criterion: confirms
+    note: a flag says truly that the evidence changed, though not that the claim fails
+  - claim: clm-u8kp3
+    effect: against
+    option: [hash-outputs, pin-tool-hash]
+    criterion: confirms
+    note: no flag can be read as confirmation
+  - claim: clm-nh79k
+    effect: supports
+    option: paths-only
+    criterion: any-language
+    note: code entries take a path, and a symbol goes in the note
+  - claim: clm-iqh8y
+    effect: supports
+    option: hash-outputs
+    criterion: any-language
+  - claim: clm-gwigv
+    effect: supports
+    option: pin-tool-hash
+    criterion: any-language
+    note: DVC hashes any output, whatever language wrote it
+  - claim: clm-83h34
+    effect: supports
+    option: paths-only
+    criterion: works-from-clone
+    note: cited paths are tracked files
+  - claim: clm-83h34
+    effect: supports
+    option: hash-outputs
+    criterion: works-from-clone
+    note: the hashed file is committed
+  - claim: clm-a7xj2
+    effect: supports
+    option: hash-outputs
+    criterion: works-from-clone
+  - claim: clm-ai3kr
+    effect: against
+    option: hash-outputs
+    criterion: works-from-clone
+    note: >-
+      the outputs ML tools write are not committed, so the project must write an extra file for the
+      ledger
+  - claim: clm-pmki5
+    effect: against
+    option: hash-outputs
+    criterion: works-from-clone
+    note: run outputs live in the artifact store, not in the clone
+  - claim: clm-vps3t
+    effect: supports
+    option: pin-tool-hash
+    criterion: works-from-clone
+  - claim: clm-maedx
+    effect: supports
+    option: [hash-outputs, pin-tool-hash]
+    criterion: shared-output
+    note: one file of checks per claim keeps a change to one result from flagging the others
+  - claim: clm-5g9rv
+    effect: against
+    option: hash-outputs
+    criterion: few-steps
+    note: the project writes and commits a file of checks for each claim
+  - claim: clm-85mgz
+    effect: supports
+    option: pin-tool-hash
+    criterion: few-steps
+    note: a DVC project already commits the hash in dvc.lock
+  - claim: clm-dxv8h
+    effect: supports
+    option: hash-outputs
+    criterion: rerun-quiet
+    note: with a key, other bytes in the file flag nothing
+  - claim: clm-dxv8h
+    effect: supports
+    option: hash-outputs
+    criterion: shared-output
+    note: with a key, each claim reads its own value
+  - claim: clm-88cxu
+    effect: against
+    option: hash-outputs
+    criterion: any-language
+    note: an entry with a key needs a parser for the file format
+  - claim: clm-df9gb
+    effect: supports
+    option: hash-outputs
+    criterion: few-steps
+    note: with a key, the values go in a file the run already writes
+  - claim: clm-ya68b
+    effect: supports
+    option: paths-only
+    criterion: code-rerun
+    note: CI fails when a rerun changes the result
+  - claim: clm-ya68b
+    effect: supports
+    option: paths-only
+    criterion: data-rerun
+    note: CI fails when a rerun changes the result
+  - claim: clm-ya68b
+    effect: supports
+    option: paths-only
+    criterion: scheduled-data
+    note: CI fails when the result changes, not when the data does
+  - claim: clm-n9e7d
+    effect: supports
+    option: paths-only
+    criterion: refactor-quiet
+    note: a refactor with the same result passes
+  - claim: clm-n9e7d
+    effect: supports
+    option: paths-only
+    criterion: rerun-quiet
+    note: the test allows for noise
+  - claim: clm-n9e7d
+    effect: supports
+    option: paths-only
+    criterion: scheduled-data
+    note: the test checks the result, not the data
+  - claim: clm-9fckc
+    effect: supports
+    option: paths-only
+    criterion: shared-output
+    note: one test per claim
+  - claim: clm-4i8z8
+    effect: supports
+    option: paths-only
+    criterion: confirms
+    note: a pass shows the claim holds on the output in the checkout
+  - claim: clm-u8kp3
+    effect: against
+    option: paths-only
+    criterion: confirms
+    note: a test passes on an old output nobody reran
+  - claim: clm-huyk3
+    effect: supports
+    option: paths-only
+    criterion: any-language
+  - claim: clm-ai3kr
+    effect: against
+    option: paths-only
+    criterion: works-from-clone
+    note: the test needs the output in the checkout, and DVC keeps it out of git
+  - claim: clm-pmki5
+    effect: against
+    option: paths-only
+    criterion: works-from-clone
+    note: run outputs live in the artifact store, not in the clone
+  - claim: clm-gsfgc
+    effect: supports
+    option: paths-only
+    criterion: few-steps
+    note: one test per claim, run by CI the project already has
+  - claim: clm-dfrqb
+    effect: supports
+    option: paths-only
+    criterion: code-rerun
+    note: a failing CI is flag enough
+  - claim: clm-dfrqb
+    effect: supports
+    option: paths-only
+    criterion: data-rerun
+    note: a failing CI is flag enough
+  - claim: clm-dfrqb
+    effect: supports
+    option: paths-only
+    criterion: scheduled-data
+    note: a failing CI is flag enough
+holds_if: [clm-s4c7z, clm-w7ut6]
+notes: >-
+  Split from q-p29nz at its revisit, where hash-outputs was added because nothing records what a
+  script printed, so a rerun with new numbers leaves the claim unflagged. Decided for paths-only
+  with every criterion kept as consider: a test on the output already notices a changed result, and
+  a failing CI is flag enough. A test changed to pass while its claim is left as it was is in
+  q-zcjkm.

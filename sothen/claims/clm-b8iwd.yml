@@ -1,0 +1,6 @@
+title: An output file changes only when its tool runs again
+statement: >-
+  A file that a project's tool writes, such as a results table from a script, changes only when
+  that tool runs again or someone edits the file, so a refactor of the code that writes it leaves
+  the file as it was.
+basis: []

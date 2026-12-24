@@ -1,0 +1,11 @@
+title: DVC tells users to commit dvc.lock to git
+statement: >-
+  DVC's getting started guide tells users to commit dvc.lock to git each time it is created or
+  changed, so it is in the clones of a project that follows the guide.
+basis:
+  - url: https://dvc.org/doc/start/data-pipelines/data-pipelines
+    publisher: DVC
+    source_type: official
+    quote: "It's good practice to immediately commit `dvc.lock` to Git after its creation or modification, to record the current state & results"
+    accessed: 2026-12-24
+recheck_by: 2027-06-24

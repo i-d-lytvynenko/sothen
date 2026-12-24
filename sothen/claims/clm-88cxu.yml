@@ -1,0 +1,10 @@
+title: Reading a value from a file needs a parser for its format
+statement: >-
+  Reading one value from an output file needs a parser for the file's format, such as JSON, YAML
+  or CSV, so a value kept in a binary format, such as a TensorBoard event file or a Parquet table,
+  cannot be read without one more parser for each such format.
+basis: []
+reasoning: >-
+  Any language can write JSON, YAML or CSV, so the parsers depend on the file format, not on the
+  language of the project. This is the same cost as reading lockfiles (clm-myaqe), and unlike a
+  hash (clm-iqh8y).

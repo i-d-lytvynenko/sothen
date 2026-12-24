@@ -1,0 +1,11 @@
+title: A list a command prints and does not keep is seen only by whoever runs it
+statement: >-
+  A list of claims whose cited paths changed, printed by a command that a person or a CI job runs
+  and kept nowhere after that run, is seen only by whoever runs the command, while a flag stored in
+  the ledger shows on every check until someone clears the claim.
+status: active
+basis: []
+reasoning: >-
+  A pull request that merges without anyone reading the list leaves no trace of the change in the
+  ledger. A CI job on each pull request runs the command without anyone asking, but the project
+  has to set up that job and pick the REF.

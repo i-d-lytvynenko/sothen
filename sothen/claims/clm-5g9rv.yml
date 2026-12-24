@@ -1,0 +1,16 @@
+title: A stored file hash asks the project to write and commit a file for the claim
+statement: >-
+  For sothen to flag a claim from a file another tool wrote, without flagging reruns that give the
+  same result, the project's script must write checks for the claim to a file, and the project must
+  commit that file after each run, since ML tools keep their outputs out of git.
+basis:
+  - claim: clm-tmdfb
+    note: a file of checks is what keeps a rerun with the same result quiet
+  - claim: clm-ai3kr
+    note: outputs DVC tracks are not committed
+  - claim: clm-pmki5
+    note: MLflow keeps run outputs in its artifact store
+reasoning: >-
+  The steps are code in the script that writes the checks, once per claim, and a commit after each
+  run. A project that already commits a small results file, such as a metrics file, skips the commit
+  step but then hashes raw values, which reruns change.

@@ -1,0 +1,17 @@
+title: A run that is not deterministic can write checks instead of raw values
+statement: >-
+  When a run that a claim rests on is not deterministic, the file it writes for the claim can hold
+  checks, such as whether a metric falls in the range the claim states, instead of raw values, so
+  runs that give the same result write the same bytes.
+recheck_by: 2027-01-24
+basis:
+  - said: >-
+      Noise from runs that are not deterministic is a matter of experiment design: the file that
+      is hashed should hold checks rather than raw values. The range for a check is picked when
+      the claim is written, after the results are seen, so it costs no extra step.
+    said_on: 2026-12-24
+reasoning: >-
+  This removes the noise from timestamps, run IDs and small differences between runs
+  (clm-kduxp, clm-rgpun), but not the noise from several claims sharing one file (clm-g55bp).
+  The file should also record what it ran on, such as the commit and config, so that a debug run
+  writing to the same path changes it.

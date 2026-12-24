@@ -1,0 +1,11 @@
+title: DVC keeps the outputs it tracks out of git
+statement: >-
+  When DVC starts tracking a file or folder with dvc add, it adds the path to .gitignore so that
+  git does not commit it, and keeps the content in its own cache and remote storage.
+basis:
+  - url: https://dvc.org/doc/command-reference/add
+    publisher: DVC
+    source_type: official
+    quote: "The command will add the `targets` to `.gitignore` to prevent them from being committed to the Git repository"
+    accessed: 2026-12-24
+recheck_by: 2027-06-24

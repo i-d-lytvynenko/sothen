@@ -1,0 +1,5 @@
+title: Hashing a file needs no parser
+statement: >-
+  Hashing a file needs no knowledge of its format or of the language of the tool that wrote it, so
+  it works the same for a CSV, a JSON report or a binary file.
+basis: []

@@ -1,0 +1,14 @@
+title: One file of checks per claim flags only the claims whose result changed
+statement: >-
+  When a run writes a separate file of checks for each claim that rests on it, instead of one file
+  for all of them, a change in one claim's result changes only that claim's file, so comparing
+  each file's hash with the one stored for its claim flags only the claims whose result changed.
+basis:
+  - claim: clm-ckhqd
+    note: each hash covers one claim's file and nothing else
+  - claim: clm-tmdfb
+    note: a file of checks changes only when one of its checks flips
+reasoning: >-
+  The cost is that the script that writes the files must know which claims rest on the run and
+  write one file for each. If each file also records the commit it ran on, as clm-tmdfb suggests,
+  every rerun on a new commit changes every file again and flags every claim.

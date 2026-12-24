@@ -1,0 +1,11 @@
+title: A passing test shows the claim holds for the output it read
+statement: >-
+  When a test that checks a claim against an output file passes, it shows that the claim holds for
+  the copy of the file the test read. An unchanged hash of the file shows less: only that the file
+  is the same as when the claim was cleared.
+basis:
+  - claim: clm-7gn5w
+    note: a hash shows only that the evidence changed or did not
+reasoning: >-
+  The test does not show that the file is current: if nobody reran the code that writes it, the test
+  passes on an old file (clm-u8kp3).

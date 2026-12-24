@@ -1,0 +1,11 @@
+title: A failing CI is a good enough flag that a claim's output changed
+statement: >-
+  For a claim that rests on an output and cites a test of it, a failing CI run is a good enough
+  sign that something is wrong, so sothen does not also need to flag the claim in the ledger.
+recheck_by: 2027-01-24
+basis:
+  - said: >-
+      A failing CI is a good enough flag that something is wrong. What matters more is a test that
+      is changed to match new data while the claim on it is left as it was, which is a problem in
+      any codebase and is better handled on its own.
+    said_on: 2026-12-24

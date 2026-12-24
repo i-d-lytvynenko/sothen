@@ -1,5 +1,9 @@
 title: Outside the ledger the tool only checks that paths exist
-statement: Outside the ledger, sothen only checks that paths named in claims exist; it runs no project code, hashes no project files and queries no data.
+statement: Outside the ledger, sothen only checks that paths named in claims exist and asks git whether it tracks them; it runs no project code, hashes no project files and queries no data.
 basis:
   - code: src/sothen/model.py
     note: docstrings of the code basis entry and the reproduce field
+  - code: src/sothen/rules.py
+    note: _untracked_paths, which lists cited paths that git ls-files does not report
+  - code: tests/test_questions.py
+    note: test_paths_git_does_not_track_warn_until_added fails if the git check stops

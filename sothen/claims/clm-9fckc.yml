@@ -1,0 +1,6 @@
+title: One test per claim fails only for that claim
+statement: >-
+  Several claims can rest on one output file, such as a metrics file that holds a value for each
+  claim. If each claim has its own test that checks only its own value, a change to one value fails
+  only that claim's test.
+basis: []

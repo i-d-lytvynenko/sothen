@@ -1,0 +1,8 @@
+title: A changed output hash says the evidence changed, not that the claim fails
+statement: >-
+  When a claim rests on a file another tool wrote, such as a results table, a change in that
+  file's hash shows that the evidence the claim was last checked against is gone, but not whether
+  the claim still holds.
+basis:
+  - claim: clm-ckhqd
+    note: the hash shows that the bytes changed and nothing about what the change means

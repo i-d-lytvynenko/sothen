@@ -1,0 +1,9 @@
+title: A test as a claim's basis adds one test per claim and no new tool
+statement: >-
+  For a claim on an output to rest on a test, the project writes one test for the claim and cites
+  it; a project whose CI already runs its tests sets up nothing else.
+basis: []
+reasoning: >-
+  The output still has to be in the checkout CI runs on, which for outputs ML tools keep out of
+  git means committing them or fetching them in CI (clm-ai3kr, clm-pmki5). Compare a stored file
+  hash, where the script writes checks to a file that the project commits (clm-5g9rv).

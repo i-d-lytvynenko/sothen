@@ -1,0 +1,8 @@
+title: A hash of a shared output flags every claim on it
+statement: >-
+  When several claims rest on one output file, such as a table with one row per model, a change to
+  any value in the file changes its hash and so flags every one of those claims, including those
+  whose values did not change.
+basis:
+  - claim: clm-ckhqd
+    note: the hash covers the whole file

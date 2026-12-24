@@ -1,0 +1,11 @@
+title: dvc.lock records a content hash of each pipeline output
+statement: >-
+  For each stage of a DVC pipeline, dvc.lock lists every output, metrics and plots files included,
+  with a content hash such as an md5.
+basis:
+  - url: https://dvc.org/doc/user-guide/project-structure/dvcyaml-files
+    publisher: DVC
+    source_type: official
+    quote: "Regular dependency entries and all forms of output entries (including metrics and plots files) are also listed (per stage) in `dvc.lock`, including a content hash field (`md5`, `etag`, or `checksum`)."
+    accessed: 2026-12-24
+recheck_by: 2027-06-24

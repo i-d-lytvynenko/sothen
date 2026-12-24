@@ -1,0 +1,8 @@
+title: With a key, one shared file can hold the values for several claims
+statement: >-
+  When an output entry names a key in a file, the values for several claims can sit in one file the
+  run already writes, such as a metrics file, instead of a separate file for each claim.
+basis: []
+reasoning: >-
+  The run still has to write each value and the project still has to commit the file (clm-5g9rv),
+  but it writes no new file per claim, as it would without a key (clm-maedx).

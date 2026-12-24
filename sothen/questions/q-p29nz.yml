@@ -20,8 +20,8 @@ options:
   - id: paths-only
     text: >-
       The tool reads only the ledger. Outside it, check only confirms that files and folders
-      named in claims exist. A change in the project reaches the ledger when a person edits a
-      claim.
+      named in claims exist and that git tracks them. A change in the project reaches the ledger
+      when a person edits a claim.
 criteria:
   - id: one-job
     kind: consider
@@ -111,6 +111,14 @@ decided_on: 2026-12-13
 notes: >-
   A change in the project reaches the ledger when a person edits a claim; review of the diff is
   the safeguard for scripts. The reproduce field and the no-reproduction error came out of the
-  same discussion.
+  same discussion. At the revisit, two cases had come up that paths-only does not notice: a claim
+  stating a number about code goes stale with no flag, which this repo meets with a project rule to
+  cite a test that fails when the claim stops holding (clm-z743i); and nothing records what a script
+  printed, so a rerun with new numbers leaves the claim unflagged. A scan of the 34 claim files with
+  a code basis entry found 2 notes that named code no longer in the file, though both statements
+  still held. The decision stands for what it rules out: running scripts and reading lockfiles.
+  Whether to add a hash on top of paths-only is split into q-zcjkm, for the code, config and data a
+  claim rests on, and q-p5u8q, for the output of a rerun. Revisit when q-zcjkm and q-p5u8q are
+  decided.
 probability: 60%
-revisit: 2026-12-21
+revisit: 2027-01-31

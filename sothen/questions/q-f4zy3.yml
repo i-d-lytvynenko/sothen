@@ -1,0 +1,38 @@
+title: How a code basis entry names the part of a file it points at
+question: >-
+  How should a code basis entry name the function, class or block it points at, so that a rename
+  or move of that code does not leave the claim pointing at nothing?
+mode: choose
+state: open
+scope: >-
+  Covers the note or field that names a place inside a file. Whether the tool reads files outside
+  the ledger at all is q-p29nz; a missing file or folder is already an error.
+options:
+  - id: note-only
+    text: >-
+      Baseline, expected to fail. The name stays in the free-text note, which check does not read,
+      and the code is found by reading the file.
+criteria:
+  - id: notices-move
+    kind: consider
+    text: check flags a code entry whose named part is no longer in its file.
+  - id: any-language
+    kind: consider
+    text: Works for a project in any language.
+  - id: low-noise
+    kind: consider
+    text: Flags only when the named part is gone.
+  - id: few-steps
+    kind: consider
+    text: Writing a code entry takes no more steps than today.
+evidence:
+  - claim: clm-nh79k
+    effect: supports
+    option: note-only
+    criterion: any-language
+    note: nothing is parsed
+open_checks:
+  - text: >-
+      List the situations before the options: a part renamed, moved to another file or deleted; its
+      name left in a comment; several claims on one part; one entry naming several parts; a part
+      with no name, such as a loop; a project in a language other than Python.

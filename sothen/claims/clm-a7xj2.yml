@@ -1,0 +1,6 @@
+title: A file of checks is small enough to commit to git
+statement: >-
+  A file that holds one line per check, such as a metric name, its range and pass or fail, takes a
+  few lines per claim, so a project can commit it to git even when its models and predictions are
+  kept elsewhere.
+basis: []

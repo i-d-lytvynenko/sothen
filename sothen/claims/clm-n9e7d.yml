@@ -1,0 +1,9 @@
+title: A test decides how much a rerun may differ
+statement: >-
+  A test on an output can allow for differences that do not change the result a claim states, such
+  as a tolerance on a metric or ignoring timestamps and run IDs, so a rerun or a refactor that
+  gives the same result passes.
+basis: []
+reasoning: >-
+  How much difference to allow is a judgement (clm-wpj79), made in the project's code, in the
+  language the project already uses.

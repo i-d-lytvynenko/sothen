@@ -1,0 +1,11 @@
+title: A test on an output fails in CI when a rerun changes the result
+statement: >-
+  When a claim rests on an output, a test that reads the output and asserts the claim, such as
+  that a metric in a metrics file meets the bar the claim states, fails the project's CI after a
+  rerun that changes the result the claim states, whatever changed in the code, config or data.
+basis: []
+reasoning: >-
+  The failure is in CI, not in the ledger: the claim and the questions that cite it are not
+  flagged until a person edits the claim. A test whose name or message gives the claim ID takes
+  that person to the claim in one step. The test fails only if the rerun's output is in the
+  checkout CI runs on.

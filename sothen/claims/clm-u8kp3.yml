@@ -1,0 +1,11 @@
+title: An unchanged output does not show that a claim still holds
+statement: >-
+  An output file that has not changed since a claim was cleared does not show that the claim still
+  holds, since a change to the code or data that nobody reruns leaves the file as it was.
+basis:
+  - claim: clm-b8iwd
+    note: the file changes only when its tool runs again
+reasoning: >-
+  A reader may take the lack of a flag as a sign that the evidence was checked. The same holds for
+  a url quote after its accessed date. Showing the date the output last changed, rather than a
+  word such as verified, keeps this visible.

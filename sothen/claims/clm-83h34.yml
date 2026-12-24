@@ -1,0 +1,6 @@
+title: A file git tracks is in every clone and CI checkout
+statement: >-
+  A file that git tracks, such as a script, a lockfile or dvc.lock, is present in every clone of
+  the project and in every CI checkout of it, while a file git ignores is only on the machine that
+  wrote it.
+basis: []

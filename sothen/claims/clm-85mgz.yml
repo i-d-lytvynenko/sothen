@@ -1,0 +1,15 @@
+title: A DVC project that commits dvc.lock already records a hash for each stage output
+statement: >-
+  In a project that runs its pipeline with DVC and commits dvc.lock after each change, as DVC's
+  guide says to, the hash of each stage output is already in a file git tracks, so sothen can
+  store and compare that hash with no new file for the project to write.
+basis:
+  - claim: clm-gwigv
+    note: dvc.lock holds a content hash for each stage output
+  - claim: clm-vps3t
+    note: the guide says to commit dvc.lock
+reasoning: >-
+  This covers stage outputs only. A file added with dvc add has its hash in a .dvc file instead.
+  The recorded hash is of the raw output, so a rerun with the same result in new bytes still
+  changes it; to keep such reruns quiet the project adds a stage output that holds checks
+  (clm-tmdfb), which is one more script change and one more entry in dvc.yaml.

@@ -1,0 +1,9 @@
+title: Two runs with the same result can write different bytes
+statement: >-
+  Many tools write run-specific values into their output files, such as timestamps, run IDs,
+  absolute paths or the order of a hash map, so two runs that give the same result can write files
+  with different bytes.
+basis: []
+reasoning: >-
+  A notebook that renders its outputs again is one case (clm-9mapv). Floating point results that
+  differ in the last digits between machines are another.

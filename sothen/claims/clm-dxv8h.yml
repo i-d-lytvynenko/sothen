@@ -1,0 +1,9 @@
+title: Comparing one value flags only a change in that value
+statement: >-
+  Comparing one value read from a file, such as a pass flag in a JSON file, with the value stored
+  when a claim was cleared flags the claim only when that value changes, so changes to other bytes
+  in the file, such as timestamps or other claims' values, flag nothing.
+basis: []
+reasoning: >-
+  What the value means, such as whether a metric met a bar, is decided by the code that writes it. A
+  rerun that changes the result in a way that leaves the value as it was is not flagged.

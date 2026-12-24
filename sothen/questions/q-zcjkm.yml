@@ -1,0 +1,156 @@
+title: How the tool notices changed code, config or data under a claim
+question: >-
+  How should sothen notice that code, config or data a claim rests on changed, when nobody has
+  rerun the claim's evidence?
+mode: choose
+state: open
+scope: >-
+  Covers the files a claim cites: code, which means any file of the module or a tracked config it
+  loads, and data in git or behind a .dvc file. A changed output after a rerun is in q-p5u8q.
+  Running scripts and reading lockfiles were ruled out in q-p29nz.
+options:
+  - id: paths-only
+    text: >-
+      Baseline, built and expected to fail. check only confirms that files and folders named in
+      claims exist and that git tracks them. A change reaches the ledger when a person edits a
+      claim.
+  - id: hash-inputs
+    text: >-
+      sothen clear stores the git object id of each path a claim cites, such as a module folder, a
+      config file or a .dvc file, and check flags the claim when one of those ids differs in the
+      working tree. A folder's id changes when any file under it does. sothen runs nothing.
+  - id: list-since
+    text: >-
+      sothen check --since REF lists the claims whose cited paths changed in git between REF and
+      the working tree. It stores nothing, runs nothing and flags nothing: the list is for a person
+      to review, such as on a pull request.
+criteria:
+  - id: code-no-rerun
+    kind: consider
+    text: Flags a claim when code or a config it rests on changed and nobody reran it.
+  - id: data-no-rerun
+    kind: consider
+    text: Flags a claim when data it rests on changed and nobody reran it.
+  - id: refactor-quiet
+    kind: consider
+    text: Flags nothing when code changed but the result did not, such as after a refactor.
+  - id: scheduled-data
+    kind: consider
+    text: >-
+      Flags a claim on data that changes on a schedule, such as a table appended daily, when its
+      result changes, and not each time the data does.
+  - id: works-from-clone
+    kind: consider
+    text: Works the same in a fresh clone and in CI as on the machine that ran the experiment.
+  - id: few-steps
+    kind: consider
+    text: >-
+      The project adds few steps to its own workflow, such as files to write or settings to keep,
+      for the tool to notice a change.
+  - id: test-edited
+    kind: consider
+    text: >-
+      Flags a claim when the test it cites is changed, such as to make it pass after data drift,
+      while the claim is left as it was.
+evidence:
+  - claim: clm-8g9pf
+    effect: against
+    option: paths-only
+    criterion: code-no-rerun
+    note: a change reaches the ledger only when a person edits a claim
+  - claim: clm-ckhqd
+    effect: supports
+    option: hash-inputs
+    criterion: code-no-rerun
+  - claim: clm-rncju
+    effect: against
+    option: list-since
+    criterion: code-no-rerun
+    note: a change is seen only when someone runs the command, and the list is gone after that run
+  - claim: clm-8g9pf
+    effect: against
+    option: paths-only
+    criterion: data-no-rerun
+    note: a change reaches the ledger only when a person edits a claim
+  - claim: clm-ckhqd
+    effect: supports
+    option: hash-inputs
+    criterion: data-no-rerun
+    note: only for data in git or behind a .dvc file
+  - claim: clm-pmki5
+    effect: against
+    option: [hash-inputs, list-since]
+    criterion: data-no-rerun
+    note: data kept in an artifact store is not in the clone
+  - claim: clm-rncju
+    effect: against
+    option: list-since
+    criterion: data-no-rerun
+    note: a change is seen only when someone runs the command, and the list is gone after that run
+  - claim: clm-imfhj
+    effect: against
+    option: hash-inputs
+    criterion: refactor-quiet
+    note: every refactor of a cited file or folder would flag the claims on it
+  - claim: clm-igdmw
+    effect: supports
+    option: paths-only
+    criterion: refactor-quiet
+    note: a refactor flags nothing
+  - claim: clm-8g9pf
+    effect: against
+    option: paths-only
+    criterion: scheduled-data
+    note: a changed result reaches the ledger only when a person edits a claim
+  - claim: clm-83h34
+    effect: supports
+    option: [paths-only, hash-inputs, list-since]
+    criterion: works-from-clone
+    note: cited paths are tracked files
+  - claim: clm-8g9pf
+    effect: against
+    option: paths-only
+    criterion: test-edited
+    note: a changed test reaches the ledger only when a person edits the claim
+  - claim: clm-ckhqd
+    effect: supports
+    option: hash-inputs
+    criterion: test-edited
+    note: a changed test file gets a new git object id
+  - claim: clm-rncju
+    effect: against
+    option: list-since
+    criterion: test-edited
+    note: the changed test shows only to whoever runs the command
+open_checks:
+  - text: >-
+      Decide the outcome wanted in each case criterion: make it must, keep it as consider, or
+      remove it and say why in scope.
+  - text: >-
+      Find whether CI checkouts are shallow by default, so that a REF is missing from the clone.
+    option: list-since
+    criterion: works-from-clone
+  - text: >-
+      Write a claim that the content hash of data appended daily changes every day, whatever claims
+      rest on it, and cite it against hash-inputs and list-since.
+    criterion: scheduled-data
+  - text: >-
+      Write a claim that a refactor of a cited path shows in the list, and cite it on
+      refactor-quiet; the list flags nothing, so weigh whether it counts as noise.
+    option: list-since
+    criterion: refactor-quiet
+  - text: >-
+      Find claims on what each option asks of the project, such as citing folders and configs
+      rather than one script, or a CI job that runs list-since.
+    criterion: few-steps
+  - text: >-
+      Find whether storing ids only for the tests a claim cites, not whole module folders, keeps
+      refactors quiet while still flagging a test changed to pass.
+    criterion: refactor-quiet
+    option: hash-inputs
+holds_if: [clm-s4c7z, clm-w7ut6]
+notes: >-
+  Split from q-p29nz at its revisit. hash-inputs reworks the hash-files option rejected there: that
+  option hashed only the script that was run, while a change usually lands in another file of the
+  module or in a config it loads. A git object id is already computed by git, so the hash costs
+  sothen nothing.

@@ -1,0 +1,8 @@
+title: Tests can be written in any language
+statement: >-
+  Every language a project is likely to use has a way to write and run tests, so a claim that cites
+  a test as its basis works for a project in any language.
+recheck_by: 2027-01-24
+basis:
+  - said: Any language can be used to write tests, so a test that checks a metric is open to every project.
+    said_on: 2026-12-24
