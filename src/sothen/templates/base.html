@@ -31,6 +31,7 @@ button:hover { filter: brightness(1.1); } button:active { filter: brightness(.9)
 .mark { display: inline-block; width: 1em; text-align: center; font-weight: 700; }
 .mark.supports { color: var(--ok); } .mark.against { color: var(--weak); } .mark.rules_out { color: var(--err); }
 th.criterion .chip { margin-left: 0; }
+.copy { cursor: pointer; border-bottom: 1px dotted var(--muted); } .copy.copied::after { content: " copied"; color: var(--ok); }
 </style>
 </head>
 <body>
@@ -49,6 +50,10 @@ document.querySelectorAll('details[id]').forEach(d => {
 setInterval(async () => {
   try { const r = await fetch('/__version', {cache: 'no-store'}); if ((await r.text()) !== version) location.reload(); } catch (e) {}
 }, 1000);
+document.querySelectorAll('[data-copy]').forEach(el => el.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(el.dataset.copy); } catch (e) { return; }
+  el.classList.add('copied'); setTimeout(() => el.classList.remove('copied'), 1200);
+}));
 async function markReviewed(id) {
   const token = document.querySelector('meta[name=ledger-token]').content;
   const r = await fetch('/review/' + encodeURIComponent(id), {method: 'POST', headers: {'X-Ledger-Token': token}});

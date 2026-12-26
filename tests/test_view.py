@@ -408,3 +408,12 @@ def test_a_disputed_claim_is_marked_on_the_pages_that_list_it(
 
     assert "Disputed in" in claim and "q-ddddd" in claim
     assert ">disputed</span>" in question
+
+
+def test_item_pages_offer_their_id_to_copy(server: tuple[int, str, LedgerDir]) -> None:
+    port, _, _ = server
+
+    pages = [request(port, "GET", f"/item/{i}")[1] for i in ("q-qqqqq", "clm-aaaaa")]
+
+    assert 'data-copy="q-qqqqq"' in pages[0]
+    assert 'data-copy="clm-aaaaa"' in pages[1]

@@ -1,5 +1,5 @@
-{% from "macros.html" import issue_list, review_bar %}
-<p class="muted id">{{ item_id }} · {{ q.mode.value }} · {{ q.state.value }}</p>
+{% from "macros.html" import copy_id, issue_list, review_bar %}
+<p class="muted id">{{ copy_id(item_id) }} · {{ q.mode.value }} · {{ q.state.value }}</p>
 <h1>{{ q.title }}</h1>
 <p><strong>{{ q.question }}</strong></p>
 {{ review_bar(page, item_id) }}

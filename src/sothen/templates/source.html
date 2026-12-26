@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% from "macros.html" import review_bar, issue_list, cited_by_list %}
+{% from "macros.html" import copy_id, review_bar, issue_list, cited_by_list %}
 {% block title %}{{ source.title }}{% endblock %}
 {% block content %}
-<p class="muted id">{{ item_id }} · source · {{ source.source_type.value }}</p>
+<p class="muted id">{{ copy_id(item_id) }} · source · {{ source.source_type.value }}</p>
 <h1>{{ source.title }}</h1>
 {{ review_bar(page, item_id) }}
 <table>

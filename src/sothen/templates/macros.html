@@ -12,6 +12,10 @@
 {%- if page.reviewed(id) %} <span class="reviewed" title="{{ page.reviewed(id) }}">✓</span>{% endif %}
 {%- endmacro %}
 
+{% macro copy_id(id) -%}
+<span class="copy" data-copy="{{ id }}" title="click to copy">{{ id }}</span>
+{%- endmacro %}
+
 {% macro effect(page, e) -%}
 <span class="mark {{ e.effect.value }}" title="{{ e.effect.value }}">{{ page.mark(e.effect) }}</span>
 {%- endmacro %}
