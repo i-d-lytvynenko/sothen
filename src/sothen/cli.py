@@ -90,6 +90,9 @@ remove list entries.
   held, as after a bug, set its `status` to `refuted`.
 - A claim about data that keeps changing, such as a table appended daily, names a fixed period
   or takes a `recheck_by`. Nothing else tells the ledger the data moved on.
+- A claim about an output, such as a score a script writes, cites a test that reads the output
+  and fails when the claim stops holding, as a `code` basis entry. sothen does not hash outputs,
+  so the project's CI running the test is what notices a change.
 """
 
 app = typer.Typer(no_args_is_help=True, help=GUIDE, rich_markup_mode="markdown")
