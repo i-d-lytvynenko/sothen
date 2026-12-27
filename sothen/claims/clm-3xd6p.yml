@@ -1,0 +1,17 @@
+title: In one test, git grep -W on a quoted text printed the class around it
+statement: >-
+  In one test with git 2.55.0, git grep -W on the line that sets a constant inside a Python class
+  printed the whole class, and on a module-level constant at the top of the file it printed that
+  line and the comment above it, with or without *.py diff=python.
+status: active
+recheck_by: 3026-12-27
+basis:
+  - test: >-
+      In a scratch repo, ran git grep -n -W -F on a Python file for the line ORPHAN = inside a
+      class and for the module-level line ID_ALPHABET = followed by a quote, first with no
+      .gitattributes and then with *.py diff=python.
+    done_on: 2026-12-27
+reasoning: >-
+  -W prints the function around a match, so for a part that is not a function the span is
+  whatever holds it, such as a class. A hash of that span changes when anything else in the class
+  changes. Only Python was tested.

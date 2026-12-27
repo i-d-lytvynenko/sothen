@@ -33,7 +33,7 @@ options:
   - id: hash-test-function
     text: >-
       A code entry names a test function after its file, such as tests/test_edit.py::test_x, the way
-      q-f4zy3's funcname option names a function. git blame -L finds the line where the test starts,
+      q-f4zy3's named-part option names a function. git blame -L finds the line where the test starts,
       and sothen clear stores a hash of the text git grep -W prints for that line, which takes in
       the lines just above it, such as a skip marker. check flags the claim when the hash differs or
       the test is not found. sothen parses no language: a project whose tests are methods in classes

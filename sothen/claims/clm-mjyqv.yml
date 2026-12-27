@@ -1,0 +1,18 @@
+title: In one test, a quoted text matched a comment as well as the part it named
+statement: >-
+  In one test with git 2.55.0, git grep -F for the text ID_ALPHABET = in a Python file matched
+  both the line that sets the constant and a comment above it that held the same text.
+status: active
+recheck_by: 3026-12-27
+basis:
+  - test: >-
+      In a scratch repo, wrote a Python file with a comment holding ID_ALPHABET = old value, the
+      line ID_ALPHABET = "abc", a function and a class with two constants, and ran git grep -c -F
+      and git grep -n -F with the texts ID_ALPHABET = and ID_ALPHABET = followed by a quote.
+    done_on: 2026-12-27
+reasoning: >-
+  git grep -F matches the text anywhere in a line, so it has no rule like the funcname rules that
+  kept comments and calls out of git blame -L (clm-gqyvk). The longer text, with the quote after
+  the equals sign, matched the constant's line only. If the constant were deleted and the comment
+  kept, the shorter text would match once, so a rule that flags zero or several matches would
+  find the comment in place of the part.

@@ -13,7 +13,7 @@ options:
     text: >-
       Baseline, expected to fail. The name stays in the free-text note, which check does not read,
       and the code is found by reading the file.
-  - id: funcname
+  - id: named-part
     text: >-
       A code entry names a part after its file, one part per entry, such as
       src/sothen/store.py::load, and names a method through its class, such as
@@ -21,8 +21,9 @@ options:
       with characters that cannot be part of a name on each side, which matches only lines that
       git's funcname rules take as the start of a function, and flags the entry when git finds no
       match. sothen parses no language: a project with methods in classes or nested functions sets a
-      driver in .gitattributes, such as *.py diff=python. A part with no name, such as a loop, stays
-      in the note.
+      driver in .gitattributes, such as *.py diff=python. A part those rules do not find, such as a
+      constant, is named by a quoted text from its line, such as src/sothen/model.py::"ID_ALPHABET =",
+      and check flags the entry when git grep -F finds that text on no line or on more than one.
 criteria:
   - id: notices-move
     kind: consider
@@ -67,28 +68,28 @@ evidence:
     note: the tool adds no step
   - claim: clm-tugk7
     effect: against
-    option: funcname
+    option: named-part
     criterion: any-language
     note: >-
       a project with methods in classes sets a driver per language, and a language git has no driver
       for needs its own rule
   - claim: clm-bdszg
     effect: supports
-    option: funcname
+    option: named-part
     criterion: few-steps
     note: the names people already write in the note move into the code entry
   - claim: clm-tugk7
     effect: against
-    option: funcname
+    option: named-part
     criterion: few-steps
     note: a project with methods in classes also sets a driver in .gitattributes
   - claim: clm-a5jjw
-    effect: against
-    option: funcname
+    effect: supports
+    option: named-part
     criterion: notices-move
     note: >-
-      only 17 of the 35 notes name a function or class; the rest name parts git's funcname rules
-      cannot find, such as a constant or a section of help text, and stay unchecked
+      the 18 notes that name no function or class point at parts such as a constant or a section of
+      help text, which a quoted text from their line can name
   - claim: clm-a5jjw
     effect: supports
     option: note-only
@@ -103,52 +104,75 @@ evidence:
     note: check reads no file, and the name sits in free text
   - claim: clm-ckhqd
     effect: supports
-    option: funcname
+    option: named-part
     criterion: part-changed
     note: a hash of the named function's text changes when the function does
-  - claim: clm-a5jjw
-    effect: against
-    option: funcname
-    criterion: part-changed
-    note: 'only parts that git''s funcname rules find can be watched: 17 of the 35 notes name one'
   - claim: clm-gqyvk
     effect: supports
-    option: funcname
+    option: named-part
     criterion: notices-move
     note: >-
       a comment or a call that holds the name does not count, so a part that is gone or misspelled
       gives a no-match error
   - claim: clm-8cc48
     effect: supports
-    option: funcname
+    option: named-part
     criterion: notices-move
     note: a rename is seen before it is committed
   - claim: clm-r5bqm
     effect: against
-    option: funcname
+    option: named-part
     criterion: notices-move
     note: >-
       under the default rule, a statement at column 0 that holds the name can be found in place of a
       deleted function
   - claim: clm-sgigp
     effect: supports
-    option: funcname
+    option: named-part
     criterion: low-noise
     note: a method named through its class is not taken for one of the same name in another class
   - claim: clm-smfww
     effect: against
-    option: funcname
+    option: named-part
     criterion: part-changed
     note: >-
       the text of a part also holds the lines above the next function, such as its decorator or doc
       comment, so an edit there reads as a change to the part
+  - claim: clm-3xd6p
+    effect: against
+    option: named-part
+    criterion: part-changed
+    note: >-
+      a part named by a quoted text is hashed with the class or function around it, so an edit
+      anywhere in that reads as a change to the part
+  - claim: clm-mjyqv
+    effect: against
+    option: named-part
+    criterion: notices-move
+    note: >-
+      a quoted text also matches a comment that holds it, which can be found in place of a deleted
+      part
+  - claim: clm-mjyqv
+    effect: against
+    option: named-part
+    criterion: low-noise
+    note: >-
+      a quoted text that a comment also holds matches twice and flags the entry while the part is
+      still there
+  - claim: clm-mjyqv
+    effect: supports
+    option: named-part
+    criterion: any-language
+    note: git grep -F matches text, so a quoted text needs no driver in any language
 open_checks:
   - text: >-
       Decide how a person lists the claims on a function: a search of sothen/ for path::name, or a
       command such as sothen show path::name.
-    option: funcname
+    option: named-part
     criterion: find-citers
 notes: >-
-  funcname reads files outside the ledger, which q-p29nz decided against; choosing it means
+  named-part reads files outside the ledger, which q-p29nz decided against; choosing it means
   revisiting q-p29nz, as q-zcjkm's hash options do. hash-test-function in q-zcjkm names a test the
-  same way, so the two questions are decided together.
+  same way, so the two questions are decided together. The quoted text was added to named-part as a
+  fallback rather than as an option of its own, since it can be combined with the funcname lookup;
+  it reaches the parts clm-a5jjw found that the funcname rules cannot.
