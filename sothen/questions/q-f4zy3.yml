@@ -24,7 +24,7 @@ options:
 criteria:
   - id: notices-move
     kind: consider
-    text: check flags a code entry whose named part is no longer in its file.
+    text: check flags a code entry whose named part is not in its file, whether it was renamed, moved or deleted, or was never there, such as a misspelled name.
   - id: any-language
     kind: consider
     text: Works for a project in any language.
@@ -34,6 +34,14 @@ criteria:
   - id: few-steps
     kind: consider
     text: Writing a code entry takes no more steps than today.
+  - id: find-citers
+    kind: consider
+    text: Before changing a function, a person can list the claims that rest on it.
+  - id: part-changed
+    kind: consider
+    text: >-
+      A named part can be watched for changes as well as for going missing, as hash-test-function
+      does for a test in q-zcjkm.
 evidence:
   - claim: clm-nh79k
     effect: supports
@@ -44,7 +52,7 @@ evidence:
     effect: against
     option: note-only
     criterion: notices-move
-    note: check reads no file, so a named part that is gone is not seen
+    note: check reads no file, so a named part that is gone or misspelled is not seen
   - claim: clm-igdmw
     effect: supports
     option: note-only
@@ -72,6 +80,35 @@ evidence:
     option: funcname
     criterion: few-steps
     note: a project with methods in classes also sets a driver in .gitattributes
+  - claim: clm-a5jjw
+    effect: against
+    option: funcname
+    criterion: notices-move
+    note: >-
+      only 17 of the 35 notes name a function or class; the rest name parts git's funcname rules
+      cannot find, such as a constant or a section of help text, and stay unchecked
+  - claim: clm-a5jjw
+    effect: supports
+    option: note-only
+    criterion: find-citers
+    note: >-
+      a search of the notes for a function's name finds the 17 entries that name a function or
+      class, if the note spells it the same way
+  - claim: clm-igdmw
+    effect: against
+    option: note-only
+    criterion: part-changed
+    note: check reads no file, and the name sits in free text
+  - claim: clm-ckhqd
+    effect: supports
+    option: funcname
+    criterion: part-changed
+    note: a hash of the named function's text changes when the function does
+  - claim: clm-a5jjw
+    effect: against
+    option: funcname
+    criterion: part-changed
+    note: 'only parts that git''s funcname rules find can be watched: 17 of the 35 notes name one'
 open_checks:
   - text: >-
       Find a git command that says whether a function of a given name starts in a file in the
@@ -84,6 +121,11 @@ open_checks:
       methods of one name in two classes of one file.
     option: funcname
     criterion: low-noise
+  - text: >-
+      Decide how a person lists the claims on a function: a search of sothen/ for path::name, or a
+      command such as sothen show path::name.
+    option: funcname
+    criterion: find-citers
 notes: >-
   funcname reads files outside the ledger, which q-p29nz decided against; choosing it means
   revisiting q-p29nz, as q-zcjkm's hash options do. hash-test-function in q-zcjkm names a test the

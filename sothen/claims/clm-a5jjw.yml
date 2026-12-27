@@ -1,0 +1,17 @@
+title: Under half of this repo's code entries outside tests name a function or class
+statement: >-
+  In this repo at commit fa1894c, active claims hold 35 code entries with a note for files outside
+  tests/. Of the 35 notes, 15 name only functions or classes, 2 name a function or class and also a
+  constant or field, and 18 name neither.
+status: active
+recheck_by: 3026-12-27
+basis:
+  - test: >-
+      Listed the code entries outside tests/ in active claims, matched the words in each note
+      against the def and class lines of the cited file, and read the matches to drop words that
+      were not the part meant, such as load in a note on the line count of store.py.
+    done_on: 2026-12-27
+reasoning: >-
+  The 18 that name neither point at a constant such as ID_ALPHABET, a section of the help text,
+  an enum member such as Code.ORPHAN_STATE, a docstring, a request handler named by its route, a
+  line count or the dependency list in pyproject.toml. Two more code entries have no note.
