@@ -1,8 +1,8 @@
-title: sothen writes each new item from a template in code
+title: Before sothen dispute, every new item came from one template function
 statement: >-
-  When sothen creates an item, it writes the file from a template built in code, per item type and
-  question mode, so a new kind of template is one more branch there; the explain question
-  template has one empty hypothesis and no evidence.
+  At commit a740103, before sothen dispute was added, sothen wrote each new item from template() in
+  store.py, with one branch per item type and question mode. A new kind of template meant one more
+  branch there. The explain question template had one empty hypothesis and no evidence.
 basis:
   - code: src/sothen/store.py
-    note: template()
+    note: template(), at commit a740103

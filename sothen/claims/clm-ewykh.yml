@@ -1,5 +1,14 @@
 title: Editing a claim flags its citers, refuting it fails them
-statement: When a claim is edited, every item that cites it directly is flagged until sothen clear, and when it is refuted or superseded, those items fail check.
+statement: When a claim's meaning is edited, each live item that cites it directly and has pinned it is flagged until sothen clear. When the claim is refuted or superseded, those items fail check.
 basis:
   - code: src/sothen/cli.py
     note: the Code projects section of the sothen --help text
+  - code: tests/test_dependencies.py
+    note: >-
+      test_changed_claim_flags_its_citers_until_they_are_cleared,
+      test_renaming_a_claim_does_not_flag_its_citers, test_citing_a_refuted_claim_is_invalid and
+      test_citing_a_superseded_claim_names_its_replacement
+reasoning: >-
+  An item pins a citation when it is cleared; until then it gets the unpinned warning instead of a
+  flag. Editing the title or the recheck date changes no meaning, so it flags nothing. A superseded,
+  refuted or withdrawn item is not live and raises no flags.

@@ -1,0 +1,15 @@
+title: GitHub's checkout action fetches one commit by default
+statement: >-
+  By default, the actions/checkout step of a GitHub Actions job fetches only the commit that
+  started the job. Other commits, such as the tip of the base branch, are missing from the checkout
+  unless the job sets fetch-depth.
+status: active
+recheck_by: 2027-06-26
+basis:
+  - url: https://github.com/actions/checkout
+    publisher: GitHub
+    source_type: official
+    quote: >-
+      Only a single commit is fetched by default, for the ref/SHA that triggered the workflow. Set
+      `fetch-depth: 0` to fetch all history for all branches and tags.
+    accessed: 2026-12-26

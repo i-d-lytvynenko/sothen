@@ -1,0 +1,9 @@
+title: A path-change list includes claims on refactored files
+statement: >-
+  A list of the claims whose cited paths changed between two commits includes every claim on a
+  file that was refactored in between, though the refactor changed no result.
+status: active
+basis: []
+reasoning: >-
+  Git sees that a file changed, not whether its behaviour did. Since the list flags nothing, the
+  cost is a longer list to read, not a claim to clear.

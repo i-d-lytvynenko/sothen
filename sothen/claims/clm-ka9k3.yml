@@ -1,0 +1,9 @@
+title: Data appended daily gets a new hash every day
+statement: >-
+  Rows are appended every day to a data file kept in git or behind a .dvc file. Then the file's
+  git object id, or the md5 in its .dvc file, changes every day, whether or not any result a claim
+  states has changed.
+status: active
+basis: []
+reasoning: >-
+  Both ids are hashes of the file's bytes, and each append changes the bytes.

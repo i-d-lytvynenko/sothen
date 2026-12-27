@@ -5,15 +5,20 @@ question: >-
 mode: choose
 state: open
 scope: >-
-  Covers the files a claim cites: code, which means any file of the module or a tracked config it
-  loads, and data in git or behind a .dvc file. A changed output after a rerun is in q-p5u8q.
-  Running scripts and reading lockfiles were ruled out in q-p29nz.
+  Covers live claims about code, which the Code projects section of the help defines, and the files
+  they cite: code, which means any file of the module or a tracked config it loads, and data in git
+  or behind a .dvc file. A snapshot claim names its commit and cannot go stale; how check tells the
+  two kinds apart is a later question. A claim that cites a test is rerun by the project's CI on
+  every push, so the gaps are a live claim that cites no test, and a cited test changed to pass
+  while the claim is left as it was. A changed output after a rerun is in q-p5u8q. Running scripts
+  and reading lockfiles were ruled out in q-p29nz.
 options:
   - id: paths-only
     text: >-
-      Baseline, built and expected to fail. check only confirms that files and folders named in
-      claims exist and that git tracks them. A change reaches the ledger when a person edits a
-      claim.
+      Baseline, already built. A claim about code, config or data cites, as a code basis entry, a
+      test that fails when the claim stops holding, and the project's CI runs it on every push.
+      check only confirms that the cited paths exist and that git tracks them. A failing test tells
+      a person, who edits the claim.
   - id: hash-inputs
     text: >-
       sothen clear stores the git object id of each path a claim cites, such as a module folder, a
@@ -24,6 +29,11 @@ options:
       sothen check --since REF lists the claims whose cited paths changed in git between REF and
       the working tree. It stores nothing, runs nothing and flags nothing: the list is for a person
       to review, such as on a pull request.
+  - id: hash-tests
+    text: >-
+      sothen clear stores the git object id of each test file a claim cites as a code entry, and
+      check flags the claim when one of those ids differs in the working tree. Other cited paths,
+      such as the module or its data, are not hashed. sothen runs nothing.
 criteria:
   - id: code-no-rerun
     kind: consider
@@ -50,8 +60,19 @@ criteria:
   - id: test-edited
     kind: consider
     text: >-
-      Flags a claim when the test it cites is changed, such as to make it pass after data drift,
-      while the claim is left as it was.
+      Flags a claim when the test it cites is changed while the claim is left as it was, such as a
+      test updated with the code in a deliberate change of behaviour, or changed to pass after data
+      drift.
+  - id: test-gone
+    kind: consider
+    text: >-
+      Flags a claim when the test function it cites is renamed, deleted, moved to another file or
+      marked to skip, while the test file stays.
+  - id: test-file-quiet
+    kind: consider
+    text: >-
+      Flags nothing when the test file a claim cites changes without its cited test changing, such
+      as another test edited or the file reformatted.
 evidence:
   - claim: clm-8g9pf
     effect: against
@@ -122,32 +143,150 @@ evidence:
     option: list-since
     criterion: test-edited
     note: the changed test shows only to whoever runs the command
+  - claim: clm-udk79
+    effect: against
+    option: list-since
+    criterion: works-from-clone
+    note: on GitHub Actions a REF such as the base branch is missing unless the job sets fetch-depth
+  - claim: clm-ka9k3
+    effect: against
+    option: hash-inputs
+    criterion: scheduled-data
+    note: flags the claim every day the data grows
+  - claim: clm-ka9k3
+    effect: against
+    option: list-since
+    criterion: scheduled-data
+    note: lists the claim every day the data grows
+  - claim: clm-zst56
+    effect: against
+    option: list-since
+    criterion: refactor-quiet
+    note: a refactor lengthens the list but flags nothing
+  - claim: clm-dx9e8
+    effect: against
+    option: hash-inputs
+    criterion: refactor-quiet
+    note: 147 flags against 4 claim edits in this repo
+  - claim: clm-dx9e8
+    effect: against
+    option: hash-inputs
+    criterion: few-steps
+    note: each of the 147 flags would have needed a clear
+  - claim: clm-igdmw
+    effect: supports
+    option: paths-only
+    criterion: few-steps
+    note: the tool adds no step; the project writes one test per claim
+  - claim: clm-rncju
+    effect: against
+    option: list-since
+    criterion: few-steps
+    note: the project sets up a CI job and picks the REF
+  - claim: clm-udk79
+    effect: against
+    option: list-since
+    criterion: few-steps
+    note: the CI job also has to set fetch-depth
+  - claim: clm-4e52r
+    effect: supports
+    option: [paths-only, hash-tests]
+    criterion: code-no-rerun
+    note: a change that breaks a claim with a cited test fails CI
+  - claim: clm-4e52r
+    effect: supports
+    option: [paths-only, hash-tests]
+    criterion: data-no-rerun
+    note: only for data in the checkout CI runs on
+  - claim: clm-pmki5
+    effect: against
+    option: [paths-only, hash-tests]
+    criterion: data-no-rerun
+    note: data kept in an artifact store is not in the clone
+  - claim: clm-4e52r
+    effect: supports
+    option: [paths-only, hash-tests]
+    criterion: scheduled-data
+    note: >-
+      if CI also runs on a schedule, the test fails when the result changes, not when the data grows
+  - claim: clm-u7hqz
+    effect: supports
+    option: hash-tests
+    criterion: refactor-quiet
+    note: a refactor of the code under test changes no test file
+  - claim: clm-u7hqz
+    effect: against
+    option: hash-tests
+    criterion: refactor-quiet
+    note: all 7 flags in the sample came from edits to other tests in the same file
+  - claim: clm-83h34
+    effect: supports
+    option: hash-tests
+    criterion: works-from-clone
+    note: cited test files are tracked
+  - claim: clm-u7hqz
+    effect: against
+    option: hash-tests
+    criterion: few-steps
+    note: 7 flags to clear for 5 claims, none from a changed cited test
+  - claim: clm-ckhqd
+    effect: supports
+    option: hash-tests
+    criterion: test-edited
+    note: a changed test file gets a new git object id
+  - claim: clm-igdmw
+    effect: against
+    option: paths-only
+    criterion: test-gone
+    note: check sees only that the file still exists
+  - claim: clm-ckhqd
+    effect: supports
+    option: [hash-inputs, hash-tests]
+    criterion: test-gone
+    note: each of these edits changes the cited test file, or the old file when the test moves
+  - claim: clm-rncju
+    effect: against
+    option: list-since
+    criterion: test-gone
+    note: the changed test file shows only to whoever runs the command
+  - claim: clm-igdmw
+    effect: supports
+    option: paths-only
+    criterion: test-file-quiet
+    note: nothing is hashed, so nothing is flagged
+  - claim: clm-u7hqz
+    effect: against
+    option: [hash-inputs, hash-tests]
+    criterion: test-file-quiet
+    note: all 7 changes to cited test files in the sample were to other tests
+  - claim: clm-zst56
+    effect: against
+    option: list-since
+    criterion: test-file-quiet
+    note: the change lengthens the list but flags nothing
+  - claim: clm-qanzg
+    effect: against
+    option: [paths-only, hash-tests]
+    criterion: code-no-rerun
+    note: a claim that cites no test is not checked at all
+  - claim: clm-qanzg
+    effect: supports
+    option: hash-inputs
+    criterion: code-no-rerun
+    note: each breaking commit changed a cited file, so it would have flagged all 4; all turned out to be snapshots, so the flag would have asked for a rewording
+  - claim: clm-qanzg
+    effect: supports
+    option: list-since
+    criterion: code-no-rerun
+    note: each breaking commit would have put its claim on the list
 open_checks:
   - text: >-
       Decide the outcome wanted in each case criterion: make it must, keep it as consider, or
       remove it and say why in scope.
   - text: >-
-      Find whether CI checkouts are shallow by default, so that a REF is missing from the clone.
-    option: list-since
-    criterion: works-from-clone
-  - text: >-
-      Write a claim that the content hash of data appended daily changes every day, whatever claims
-      rest on it, and cite it against hash-inputs and list-since.
-    criterion: scheduled-data
-  - text: >-
-      Write a claim that a refactor of a cited path shows in the list, and cite it on
-      refactor-quiet; the list flags nothing, so weigh whether it counts as noise.
-    option: list-since
-    criterion: refactor-quiet
-  - text: >-
-      Find claims on what each option asks of the project, such as citing folders and configs
-      rather than one script, or a CI job that runs list-since.
-    criterion: few-steps
-  - text: >-
-      Find whether storing ids only for the tests a claim cites, not whole module folders, keeps
-      refactors quiet while still flagging a test changed to pass.
-    criterion: refactor-quiet
-    option: hash-inputs
+      Decide how sothen tells a code entry that names a test from one that names the code under
+      test, such as a field on the entry or a tests folder set in sothen.toml.
+    option: hash-tests
 holds_if: [clm-s4c7z, clm-w7ut6]
 notes: >-
   Split from q-p29nz at its revisit. hash-inputs reworks the hash-files option rejected there: that

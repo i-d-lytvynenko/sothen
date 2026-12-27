@@ -1,0 +1,18 @@
+title: Hashing only cited test files would have flagged this repo's claims 7 times, all for other tests
+statement: >-
+  In this repo, 5 active claims cite a test file with a code entry. Up to commit 226211a, 7 commits
+  changed one of those test files without editing the claim. None of the 7 changed a test function
+  the claim names.
+status: active
+recheck_by: 3026-12-26
+basis:
+  - test: >-
+      For each active claim with a code entry under tests/, listed the commits from the one that
+      added the claim to 226211a that touched the cited test file but not the claim's file, and
+      read each diff for the test functions the claim's note names.
+    done_on: 2026-12-26
+reasoning: >-
+  Of the 7, 6 edited or added other tests in the same file, and 1 added the cited test before the
+  claim cited it. Under hash-tests in q-zcjkm, each of the 7 commits flags the claim until a person
+  clears it. A refactor of the code under test changes no test file, so it flags nothing. Five
+  claims in one repo is a small sample.

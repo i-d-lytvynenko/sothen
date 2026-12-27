@@ -20,8 +20,8 @@ required fields or allowed channels, go in sothen.toml.
   of a sentence; put a command in parentheses if it is needed.
 - A person's statement goes in as a `said` entry in your words, not a quote of their message.
 - Item text names no file that git does not track, since a reader of the ledger cannot open it.
-- A claim about this repo's code that could stop holding without a flag cites a test that fails
-  when it does, as a `code` basis entry.
+- A claim about this repo's code follows the live or snapshot rule in the Code projects section
+  of `sothen --help`.
 - When building a design question, list the situations first: start, during, each way it ends,
   and what happens when there are several of each related item, such as several claims in one
   conflict or several questions citing one claim. Each option does something the current

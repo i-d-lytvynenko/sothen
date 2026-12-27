@@ -1,7 +1,7 @@
-title: sothen's storage layer is about 400 lines
-statement: Loading and saving items, minting IDs, fingerprints and review stamps take about 400 lines in sothen, 350 in store.py and 48 in fingerprint.py, half the 800 at which the own layer would be dropped.
+title: sothen's storage layer was about 400 lines when the own layer was chosen
+statement: 'At commit dc09f7e, loading and saving items, minting IDs, fingerprints and review stamps took about 400 lines in sothen: 350 in store.py and 48 in fingerprint.py.'
 basis:
   - code: src/sothen/store.py
-    note: 350 lines, with load, save, IDs, new items and state files
+    note: 350 lines at commit dc09f7e, with load, save, IDs, new items and state files
   - code: src/sothen/fingerprint.py
-    note: 48 lines
+    note: 48 lines at commit dc09f7e

@@ -73,9 +73,7 @@ evidence:
 chosen: own-layer
 decided_on: 2026-12-08
 notes: >-
-  Abandon the own layer if load and save, IDs, links with fingerprints and review stamps need
-  more than about 800 lines, or if a Doorstop feature turns out to be needed. Validation rules,
-  settings, analysis and the viewer are not counted. Doorstop's file references with checksums do
-  not change this: the hash is taken only on review, so an edited file goes unnoticed.
+  The choice is final: sothen will not move back to Doorstop. Doorstop's file references with
+  checksums would not have changed it: the hash is taken only on review, so an edited file goes
+  unnoticed.
 probability: 75%
-revisit: 2027-03-08

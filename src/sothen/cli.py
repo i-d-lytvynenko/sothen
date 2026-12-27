@@ -90,6 +90,12 @@ remove list entries.
   held, as after a bug, set its `status` to `refuted`.
 - A claim about data that keeps changing, such as a table appended daily, names a fixed period
   or takes a `recheck_by`. Nothing else tells the ledger the data moved on.
+- A claim about code is live or a snapshot. It is live if a decision still rests on it holding
+  today, such as behaviour the decision relies on or a threshold a question waits for; a live
+  claim cites a test that fails when it stops holding, as a `code` basis entry. A snapshot records
+  how the code was when a decision was made, such as the problem the decision fixed; write it in
+  the past tense and name the commit ("At commit 462e257, store.py was 350 lines."), so it never
+  goes stale. If a decision would be wrong once the claim stops holding, the claim is live.
 - A claim about an output, such as a score a script writes, cites a test that reads the output
   and fails when the claim stops holding, as a `code` basis entry. sothen does not hash outputs,
   so the project's CI running the test is what notices a change.

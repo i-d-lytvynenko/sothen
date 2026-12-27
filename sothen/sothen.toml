@@ -25,3 +25,8 @@ personal = "1 month"
 # An expected issue on one item; codes are listed in `sothen check --help`.
 # item = "clm-xxxxx"
 # code = "claim-unused"
+
+# The storage layer choice is final; nothing would make it worth revisiting.
+[[ignore]]
+item = "q-h2st4"
+code = "decision-without-forecast"

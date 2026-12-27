@@ -1,0 +1,12 @@
+title: A test a claim cites fails in CI when a pushed change breaks the claim
+statement: >-
+  A claim about code, config or data cites a test that fails when the claim stops holding, and the
+  project's CI runs that test on every push. Then a pushed change that breaks the claim fails CI,
+  whether or not anyone reran the claim's evidence.
+status: active
+basis: []
+reasoning: >-
+  The failure is in CI, not in the ledger: the claim is not flagged until a person edits it. Data
+  the test reads has to be in the checkout CI runs on (clm-83h34, clm-pmki5). Data that changes
+  without a commit, such as a table appended daily, is tested only if CI also runs on a schedule.
+  A claim that cites no test gets none of this.

@@ -1,0 +1,21 @@
+title: Four of this repo's untested code claims stopped holding unnoticed
+statement: >-
+  In this repo, 29 active claims cite code but no test. Read against the code at commit 226211a,
+  4 no longer held as written, and none was flagged. Three of them described the code before a
+  decision that has since been built.
+status: active
+recheck_by: 3026-12-27
+basis:
+  - test: >-
+      Read each claim's statement against the files it cites and the code they call, and ran the
+      CLI in a scratch ledger where behaviour was in doubt. clm-xhc4d gives store.py 350 lines; it
+      has 526, grown over six commits that edited it. clm-jvg7f, clm-mn94a and clm-xrbir were
+      broken by the commits that added sothen dispute and sothen delete.
+    done_on: 2026-12-27
+reasoning: >-
+  clm-jvg7f and clm-mn94a went false when sothen dispute was built for q-5yz5a, and clm-xrbir when
+  sothen delete was built for q-cjwr7. The fourth, clm-xhc4d, counted the storage layer's lines,
+  which q-h2st4 then compared with 800 lines at which it would drop the layer; that condition was
+  later removed, so all four are now snapshots. A fifth claim, clm-ewykh, was imprecise when
+  written: it said every direct citer is flagged, but citers that never pinned the claim are not.
+  All 4 breaking commits are among the 147 in clm-dx9e8.
