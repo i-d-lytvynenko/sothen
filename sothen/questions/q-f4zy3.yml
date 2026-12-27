@@ -164,12 +164,14 @@ evidence:
     option: named-part
     criterion: any-language
     note: git grep -F matches text, so a quoted text needs no driver in any language
-open_checks:
-  - text: >-
-      Decide how a person lists the claims on a function: a search of sothen/ for path::name, or a
-      command such as sothen show path::name.
+  - claim: clm-rsuzc
+    effect: supports
     option: named-part
     criterion: find-citers
+    note: >-
+      a search of sothen/ for the file path finds every entry on that file, since folding breaks
+      only at spaces
+open_checks: []
 notes: >-
   named-part reads files outside the ledger, which q-p29nz decided against; choosing it means
   revisiting q-p29nz, as q-zcjkm's hash options do. hash-test-function in q-zcjkm names a test the
