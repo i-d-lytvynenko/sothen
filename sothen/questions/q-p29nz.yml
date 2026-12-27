@@ -2,7 +2,9 @@ title: What the tool reads or runs outside the ledger
 question: What may sothen read, hash or run outside the ledger to notice that the evidence for a claim changed?
 mode: choose
 state: decided
-scope: Covers project code, scripts, data files and lockfiles. Ledger items are fingerprinted as before.
+scope: >-
+  Covers project code, scripts, data files and lockfiles. Ledger items are fingerprinted as before.
+  How a code entry names a part of a file is q-f4zy3, and the hash of a cited test is q-zcjkm.
 options:
   - id: run-scripts
     text: >-
@@ -19,9 +21,10 @@ options:
       the locked version differs.
   - id: paths-only
     text: >-
-      The tool reads only the ledger. Outside it, check only confirms that files and folders
-      named in claims exist and that git tracks them. A change in the project reaches the ledger
-      when a person edits a claim.
+      sothen runs no project code and reads no lockfile. Outside the ledger, check confirms that
+      files and folders named in claims exist and that git tracks them, and reads cited files
+      through git only to find a named part (q-f4zy3) and to hash a cited test function (q-zcjkm). A
+      change in the project reaches the ledger when a person edits a claim or a cited test changes.
 criteria:
   - id: one-job
     kind: consider
@@ -104,21 +107,30 @@ evidence:
     effect: supports
     option: paths-only
     criterion: any-language
-    note: code entries take a path, and a symbol goes in the note
+    note: code entries take a path, and a part is named by git's funcname rules or a quoted text, with no language parsed
+  - claim: clm-tugk7
+    effect: against
+    option: paths-only
+    criterion: any-language
+    note: >-
+      a project with methods in classes sets a driver in .gitattributes for named parts and cited
+      tests to be found
 holds_if: [clm-s4c7z, clm-w7ut6]
 chosen: paths-only
 decided_on: 2026-12-13
 notes: >-
-  A change in the project reaches the ledger when a person edits a claim; review of the diff is
-  the safeguard for scripts. The reproduce field and the no-reproduction error came out of the
-  same discussion. At the revisit, two cases had come up that paths-only does not notice: a claim
-  stating a number about code goes stale with no flag, which this repo meets with a project rule to
-  cite a test that fails when the claim stops holding (clm-z743i); and nothing records what a script
+  A change in the project reaches the ledger when a person edits a claim; review of the diff is the
+  safeguard for scripts. The reproduce field and the no-reproduction error came out of the same
+  discussion. At the revisit, two cases had come up that paths-only does not notice: a claim stating
+  a number about code goes stale with no flag, which this repo meets with a project rule to cite a
+  test that fails when the claim stops holding (clm-z743i); and nothing records what a script
   printed, so a rerun with new numbers leaves the claim unflagged. A scan of the 34 claim files with
   a code basis entry found 2 notes that named code no longer in the file, though both statements
   still held. The decision stands for what it rules out: running scripts and reading lockfiles.
   Whether to add a hash on top of paths-only is split into q-zcjkm, for the code, config and data a
-  claim rests on, and q-p5u8q, for the output of a rerun. Revisit when q-zcjkm and q-p5u8q are
-  decided.
-probability: 60%
-revisit: 2027-01-31
+  claim rests on, and q-p5u8q, for the output of a rerun. q-p5u8q kept paths-only for outputs.
+  q-f4zy3 chose named-part and q-zcjkm chose hash-test-function, so sothen now reads cited files
+  through git to find a named part and to hash a cited test function; paths-only's text was edited
+  to say so. What it rules out still stands.
+probability: 75%
+revisit: 2027-03-31
