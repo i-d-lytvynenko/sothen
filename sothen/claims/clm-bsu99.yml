@@ -3,3 +3,7 @@ statement: sothen rejects a number, date or boolean in a text field with a hint 
 basis:
   - code: src/sothen/model.py
     note: the module docstring and the strict string and date types
+  - code: tests/test_loading.py::test_unquoted_number_in_text_field_is_an_error_with_a_quoting_hint
+    note: fails if a number in a text field loads without an error and a hint to quote it
+  - code: tests/test_loading.py::test_yaml_boolean_in_text_field_is_an_error
+    note: fails if a YAML boolean in a text field loads

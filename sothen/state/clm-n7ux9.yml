@@ -1,3 +1,5 @@
+parts:
+  src/sothen/cli.py::"6. Commit sothen/": df9e82ea435cc16d
 reviewed:
   by: Ivan Lytvynenko
   date: 2026-12-19

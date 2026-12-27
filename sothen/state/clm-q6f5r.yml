@@ -1,3 +1,6 @@
+parts:
+  tests/test_dependencies.py::test_missing_item_hints_cover_a_typo_and_a_deleted_item: 65872334f689d267
+  tests/test_dependencies.py::test_unknown_id_in_text_warns_and_cites_nothing: 048bc56626955674
 reviewed:
   by: Ivan Lytvynenko
   date: 2026-12-19

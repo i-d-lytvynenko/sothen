@@ -1,3 +1,6 @@
+parts:
+  src/sothen/model.py::"ID_ALPHABET =": fff0ce155ffdca32
+  src/sothen/model.py::"ID_LENGTH =": da6c6a887afe9fb4
 reviewed:
   by: Ivan Lytvynenko
   date: 2026-12-14

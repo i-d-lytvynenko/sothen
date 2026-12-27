@@ -8,4 +8,8 @@ basis:
     note: Code.UNKNOWN_ID_IN_TEXT
   - test: Deleted a claim whose ID another claim named in its statement; check gave this warning.
     done_on: 2026-12-19
+  - code: tests/test_dependencies.py::test_unknown_id_in_text_warns_and_cites_nothing
+    note: fails if an unknown ID in text stops giving unknown-id-in-text
+  - code: tests/test_dependencies.py::test_missing_item_hints_cover_a_typo_and_a_deleted_item
+    note: fails if the hint stops naming both a typo and a deleted item
 reasoning: The hint used to say only to fix the ID, which pointed the wrong way after a delete.

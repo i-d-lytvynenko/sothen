@@ -3,5 +3,5 @@ statement: >-
   The help text tells agents to commit sothen/ with the rest of the work, so git keeps each deleted
   item and the commit that deleted it.
 basis:
-  - code: src/sothen/cli.py
+  - code: src/sothen/cli.py::"6. Commit sothen/"
     note: step 6 of the workflow

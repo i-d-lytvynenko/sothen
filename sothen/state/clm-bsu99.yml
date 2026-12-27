@@ -1,3 +1,6 @@
+parts:
+  tests/test_loading.py::test_unquoted_number_in_text_field_is_an_error_with_a_quoting_hint: 0806bd691b538590
+  tests/test_loading.py::test_yaml_boolean_in_text_field_is_an_error: 21d997787c61363e
 reviewed:
   by: Ivan Lytvynenko
   date: 2026-12-14
