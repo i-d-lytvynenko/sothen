@@ -22,7 +22,8 @@ required fields or allowed channels, go in sothen.toml.
 - Item text names no file that git does not track, since a reader of the ledger cannot open it.
 - A claim about this repo's code follows the live or snapshot rule in the Code projects section
   of `sothen --help`.
-- When building a design question, list the situations first: start, during, each way it ends,
+- When building or working a design question, or adding an option to one, list the situations
+  first, and how each option behaves in each: start, during, each way it ends,
   and what happens when there are several of each related item, such as several claims in one
   conflict or several questions citing one claim. Each option does something the current
   behaviour does not, apart from one baseline: the simplest mechanism that already exists. The
