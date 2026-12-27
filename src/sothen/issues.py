@@ -49,6 +49,8 @@ class Code(StrEnum):
     NO_REPRODUCTION = "no-reproduction"
     MISSING_PATH = "missing-path"
     UNTRACKED_PATH = "untracked-path"
+    PART_MISSING = "part-missing"
+    PART_CHANGED = "part-changed"
     # settings
     UNKNOWN_IGNORE = "unknown-ignore"
     # questions
@@ -103,10 +105,15 @@ SPEC: dict[Code, CodeSpec] = {
     Code.CITES_DISPUTED: CodeSpec(
         _W, "an item cites a claim in a conflict that still stands, but not every claim in it"
     ),
-    Code.UNPINNED: CodeSpec(_W, "a citation is not yet pinned by `sothen clear`"),
+    Code.UNPINNED: CodeSpec(
+        _W, "a citation, or a code part a claim names, is not yet pinned by `sothen clear`"
+    ),
     Code.CYCLE: CodeSpec(_E, "claims cite each other in a loop"),
     Code.ORPHAN_STATE: CodeSpec(_E, "a state file has no item"),
-    Code.STALE_ACCEPT: CodeSpec(_E, "the state file pins an item the item no longer cites"),
+    Code.STALE_ACCEPT: CodeSpec(
+        _E,
+        "the state file pins an item the item no longer cites, or a code part it no longer names",
+    ),
     Code.STALE: CodeSpec(_W, "the claim is past its recheck_by"),
     Code.NO_RECHECK: CodeSpec(
         _W,
@@ -142,6 +149,15 @@ SPEC: dict[Code, CodeSpec] = {
         _W,
         "an active claim's reproduce, script or code path exists but git does not track it;"
         " not checked outside a git repo",
+    ),
+    Code.PART_MISSING: CodeSpec(
+        _E,
+        "git finds no function an active claim's code entry names, or finds its quoted text on no"
+        " line or on more than one; not checked outside a git repo, and a function not before the"
+        " first commit",
+    ),
+    Code.PART_CHANGED: CodeSpec(
+        _E, "the text of a code part an active claim names changed since the last `sothen clear`"
     ),
     Code.UNKNOWN_IGNORE: CodeSpec(_W, "an `[[ignore]]` entry in sothen.toml names no item"),
     Code.NO_OPTIONS: CodeSpec(_E, "a question has no options"),

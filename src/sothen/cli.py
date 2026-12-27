@@ -83,7 +83,8 @@ remove list entries.
 - Write each part of the project a finding rests on as its own claim: what a module does, a
   setting, an input file, how results are measured, a library where a belief rests on its
   version. Write the design choices and assumptions a finding rests on as claims too, not as
-  text in `reasoning`. Point a part at its files with `code` basis entries.
+  text in `reasoning`. Point a part at its files with `code` basis entries, and name the
+  function after `::`, such as `src/store.py::load`, so `check` fails when it is renamed or gone.
 - A finding cites each part directly. Flags reach direct citers only, so a claim that bundles
   several parts hides their changes from the findings on it.
 - When a part changes, edit its claim and say why in `reasoning`. When it turns out it never
@@ -92,7 +93,9 @@ remove list entries.
   or takes a `recheck_by`. Nothing else tells the ledger the data moved on.
 - A claim about code is live or a snapshot. It is live if a decision still rests on it holding
   today, such as behaviour the decision relies on or a threshold a question waits for; a live
-  claim cites a test that fails when it stops holding, as a `code` basis entry. A snapshot records
+  claim cites a test that fails when it stops holding, as a `code` basis entry that names the
+  test, such as `tests/test_store.py::test_load`. `check` flags the claim when a named function's
+  text changes; confirm the claim still holds, then run `sothen clear ID`. A snapshot records
   how the code was when a decision was made, such as the problem the decision fixed; write it in
   the past tense and name the commit ("At commit 462e257, store.py was 350 lines."), so it never
   goes stale. If a decision would be wrong once the claim stops holding, the claim is live.

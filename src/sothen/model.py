@@ -320,16 +320,70 @@ class ScriptBasis(Model):
     """What the output shows."""
 
 
+PART_SEPARATOR = "::"
+_PART_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+
+
+@dataclass(frozen=True)
+class CodePart:
+    """The part of a file a code entry names: names from the outside in, or a quoted text."""
+
+    names: tuple[str, ...] = ()
+    text: str | None = None
+
+
+def split_code(value: str) -> tuple[str, CodePart | None]:
+    """The path and the named part of a code entry. Raises ValueError for a malformed part."""
+    path, separator, part = value.partition(PART_SEPARATOR)
+    if not separator:
+        return value, None
+    if not path.strip():
+        raise ValueError(f"give the file before {PART_SEPARATOR}")
+    if len(part) >= 2 and part.startswith('"') and part.endswith('"'):
+        text = part[1:-1]
+        if not text.strip() or "\n" in text:
+            raise ValueError("a quoted text must be one line and not empty")
+        return path, CodePart(text=text)
+    names = tuple(part.split("."))
+    if not all(_PART_NAME.match(name) for name in names):
+        raise ValueError(
+            f"after {PART_SEPARATOR}, name a function such as load or Store.load, or quote a text"
+            ' from its line, such as "LIMIT ="'
+        )
+    return path, CodePart(names=names)
+
+
+def _code_target(value: str) -> str:
+    split_code(value)
+    return value
+
+
 class CodeBasis(Model):
     """A file or folder of the project that sets up what the claim describes, for claims about
     parts of a project. Derived basis: `observed`."""
 
     KEY: ClassVar[str] = "code"
-    code: Text
-    """Path of the file or folder. `check` fails if it does not exist. sothen does not read or
-    hash it."""
+    code: Annotated[Text, AfterValidator(_code_target)]
+    """Path of the file or folder. To point at a part of a file, add `::` and a function, such
+    as `tests/test_store.py::test_load`; a method through its class, such as
+    `src/store.py::Store.load`; or a quoted text from the part's line, such as
+    `src/model.py::"LIMIT ="`. `check` fails if the path does not exist, and in a git repo if git
+    finds no such function or finds the text on other than one line. It also fails when the
+    part's text changed since the last `sothen clear`. git's funcname rules find a function; for
+    methods or nested functions, set a driver in `.gitattributes`, such as `*.py diff=python`.
+    git has no driver for JavaScript or TypeScript, so there only top-level functions are found.
+    A function whose name is the first text on its line, as in some C code, is not found, nor is
+    a name with characters other than letters, digits and `_`. Use a quoted text for these."""
     note: Str | None = None
-    """Where in it to look, such as a function or class name; this is not checked."""
+    """What in it to look at; this is not checked."""
+
+    @property
+    def path(self) -> str:
+        return split_code(self.code)[0]
+
+    @property
+    def part(self) -> CodePart | None:
+        return split_code(self.code)[1]
 
 
 BASIS_TYPES: tuple[type[Model], ...] = (
@@ -609,6 +663,8 @@ class ReviewStamp(Model):
 class ItemState(Model):
     reviewed: ReviewStamp | None = None
     accepted: dict[Str, Str] = {}
+    parts: dict[Str, Str] = {}
+    """Hash of each named code part a claim cites, by its code entry (q-zcjkm)."""
 
     def is_empty(self) -> bool:
-        return self.reviewed is None and not self.accepted
+        return self.reviewed is None and not self.accepted and not self.parts

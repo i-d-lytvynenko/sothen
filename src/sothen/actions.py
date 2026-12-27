@@ -18,6 +18,7 @@ from sothen.model import (
     Question,
     ReviewStamp,
 )
+from sothen.parts import part_results
 from sothen.store import is_blank_template, item_path, state_path, write_state
 
 
@@ -31,9 +32,25 @@ def _require(snapshot: Snapshot, item_ids: list[str]) -> None:
         raise UnknownItemError(f"no such item: {', '.join(missing)}")
 
 
+def _part_pins(snapshot: Snapshot, root: Path, item_id: str, keep: bool) -> dict[str, str]:
+    """A pin for each code part the claim names: the current hash, or with `keep` the old pin if
+    there is one. A part git cannot find, or cannot look for, keeps its old pin."""
+    claim = snapshot.claim(item_id)
+    if claim is None:
+        return {}
+    old = snapshot.states.get(item_id, ItemState()).parts
+    pins: dict[str, str] = {}
+    for code, result in part_results(root.parent, [claim]).items():
+        current = result.hash if result is not None else None
+        pin = old.get(code) if keep or current is None else current
+        if pin := pin or current:
+            pins[code] = pin
+    return pins
+
+
 def clear(snapshot: Snapshot, root: Path, item_ids: list[str]) -> list[str]:
-    """Pin the current fingerprints of everything each item cites; drop pins it no longer cites.
-    Returns the items whose state changed."""
+    """Pin the current fingerprints of everything each item cites, and the hashes of the code
+    parts a claim names; drop pins it no longer cites. Returns the items whose state changed."""
     _require(snapshot, item_ids)
     changed: list[str] = []
     for item_id in item_ids:
@@ -41,8 +58,10 @@ def clear(snapshot: Snapshot, root: Path, item_ids: list[str]) -> list[str]:
         accepted = {
             t: snapshot.fingerprints[t] for t in snapshot.targets(item_id) if t in snapshot.items
         }
-        if accepted != state.accepted:
-            write_state(root, item_id, state.model_copy(update={"accepted": accepted}))
+        parts = _part_pins(snapshot, root, item_id, keep=False)
+        if accepted != state.accepted or parts != state.parts:
+            update = {"accepted": accepted, "parts": parts}
+            write_state(root, item_id, state.model_copy(update=update))
             changed.append(item_id)
     return changed
 
@@ -57,8 +76,10 @@ def clear_unpinned(snapshot: Snapshot, root: Path, item_ids: list[str] | None = 
         state = snapshot.states.get(item_id, ItemState())
         targets = [t for t in snapshot.targets(item_id) if t in snapshot.items]
         accepted = {t: state.accepted.get(t, snapshot.fingerprints[t]) for t in targets}
-        if accepted != state.accepted:
-            write_state(root, item_id, state.model_copy(update={"accepted": accepted}))
+        parts = _part_pins(snapshot, root, item_id, keep=True)
+        if accepted != state.accepted or parts != state.parts:
+            update = {"accepted": accepted, "parts": parts}
+            write_state(root, item_id, state.model_copy(update=update))
             changed.append(item_id)
     return changed
 

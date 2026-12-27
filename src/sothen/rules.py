@@ -46,6 +46,7 @@ from sothen.model import (
     UrlBasis,
     item_type_of,
 )
+from sothen.parts import PartResult, named_parts, part_results
 
 REPEATED_URL_MIN = 3
 
@@ -148,11 +149,19 @@ def assess(snapshot: Snapshot, config: Config, today: date) -> Assessment:
         for cycle in claim_cycles(snapshot)
     )
     untracked = _untracked_paths(snapshot, config)
+    active = [
+        item.data
+        for item in snapshot.items.values()
+        if isinstance(item.data, Claim) and item.data.status is ClaimStatus.ACTIVE
+    ]
+    parts = part_results(config.root.parent, active)
     for item in snapshot.items.values():
         issues.extend(_required_fields(config, item))
         match item.data:
             case Claim() as claim:
-                issues.extend(_claim_issues(snapshot, config, bases, untracked, item.id, claim))
+                issues.extend(
+                    _claim_issues(snapshot, config, bases, untracked, parts, item.id, claim)
+                )
             case Source() as source:
                 issues.extend(_source_issues(snapshot, config, item.id, source))
             case Question() as question:
@@ -369,6 +378,18 @@ def _state_issues(snapshot: Snapshot) -> Iterator[Issue]:
                 f"state pins {target}, which {item_id} no longer cites",
                 f"`sothen clear {item_id}`",
             )
+        named = (
+            {code for code, _, _ in named_parts(claim)}
+            if (claim := snapshot.claim(item_id)) is not None
+            else set[str]()
+        )
+        for code in sorted(set(state.parts) - named):
+            yield Issue(
+                Code.STALE_ACCEPT,
+                item_id,
+                f"state pins code part {code!r}, which {item_id} no longer names",
+                f"`sothen clear {item_id}`",
+            )
 
 
 def _required_fields(config: Config, item: LedgerItem) -> Iterator[Issue]:
@@ -417,6 +438,7 @@ def _claim_issues(
     config: Config,
     bases: dict[str, DerivedBasis],
     untracked: set[str],
+    parts: dict[str, PartResult | None],
     item_id: str,
     claim: Claim,
 ) -> Iterator[Issue]:
@@ -457,14 +479,64 @@ def _claim_issues(
             "cite it from the item that rests on it, or delete it if nothing does",
         )
     yield from _reproduction_issues(config, untracked, item_id, claim)
+    yield from _part_issues(snapshot, config, untracked, parts, item_id, claim)
 
 
-def _named_paths(claim: Claim) -> list[tuple[str, str]]:
-    """(field name, path) for each project path the claim names."""
-    named = [("reproduce", claim.reproduce)] if claim.reproduce is not None else []
-    named += [("script", e.script) for e in claim.basis if isinstance(e, ScriptBasis)]
-    named += [("code", e.code) for e in claim.basis if isinstance(e, CodeBasis)]
+def _named_paths(claim: Claim) -> list[tuple[str, str, bool]]:
+    """(field name, path, must be a file) for each project path the claim names. A code entry
+    may name a folder, unless it names a part of a file."""
+    named = [("reproduce", claim.reproduce, True)] if claim.reproduce is not None else []
+    named += [("script", e.script, True) for e in claim.basis if isinstance(e, ScriptBasis)]
+    named += [("code", e.path, e.part is not None) for e in claim.basis if isinstance(e, CodeBasis)]
     return named
+
+
+def _part_issues(
+    snapshot: Snapshot,
+    config: Config,
+    untracked: set[str],
+    parts: dict[str, PartResult | None],
+    item_id: str,
+    claim: Claim,
+) -> Iterator[Issue]:
+    """A part of a missing or untracked file is not looked for: those paths are flagged already."""
+    state = snapshot.states.get(item_id)
+    unpinned: list[str] = []
+    for code, path, _ in named_parts(claim):
+        if path in untracked or _path_problem(config.root.parent, path, must_be_file=True):
+            continue
+        result = parts.get(code)
+        if result is None:
+            continue
+        if result.hash is None:
+            yield Issue(
+                Code.PART_MISSING,
+                item_id,
+                f"code part {code!r}: {result.problem}",
+                "fix the name if it was renamed or moved; if the part is gone, edit the claim",
+            )
+            continue
+        pinned = state.parts.get(code) if state is not None else None
+        if pinned is None:
+            unpinned.append(code)
+        elif pinned != result.hash:
+            yield Issue(
+                Code.PART_CHANGED,
+                item_id,
+                f"code part {code!r} changed since the last clear",
+                f"check that {item_id} still holds with the part as it is now, then"
+                f" `sothen clear {item_id}`",
+            )
+    if unpinned:
+        subject = "the code part" if len(unpinned) == 1 else "the code parts"
+        verb = "is" if len(unpinned) == 1 else "are"
+        yield Issue(
+            Code.UNPINNED,
+            item_id,
+            f"{subject} {', '.join(unpinned)} {verb} not pinned yet;"
+            f" run `sothen clear --unpinned {item_id}`",
+            None,
+        )
 
 
 def _reproduction_issues(
@@ -481,8 +553,8 @@ def _reproduction_issues(
             "set `reproduce`, or add a `script` basis entry",
         )
     project = config.root.parent
-    for field_name, path in _named_paths(claim):
-        problem = _path_problem(project, path, must_be_file=field_name != "code")
+    for field_name, path, must_be_file in _named_paths(claim):
+        problem = _path_problem(project, path, must_be_file)
         if problem is not None:
             yield Issue(
                 Code.MISSING_PATH,
@@ -508,8 +580,8 @@ def _untracked_paths(snapshot: Snapshot, config: Config) -> set[str]:
         path
         for item in snapshot.items.values()
         if isinstance(item.data, Claim) and item.data.status is ClaimStatus.ACTIVE
-        for field_name, path in _named_paths(item.data)
-        if _path_problem(project, path, must_be_file=field_name != "code") is None
+        for _, path, must_be_file in _named_paths(item.data)
+        if _path_problem(project, path, must_be_file) is None
     }
     git = shutil.which("git")
     if not paths or git is None:
