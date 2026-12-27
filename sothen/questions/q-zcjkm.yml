@@ -319,7 +319,8 @@ evidence:
     option: hash-test-function
     criterion: test-file-quiet
     note: >-
-      an edit to the next test's decorator, such as a new skip marker, changes the cited test's text
+      an edit to the lines above the next test, such as a new skip marker or doc comment, changes
+      the cited test's text
 open_checks:
   - text: >-
       How a code entry names a function in its file, such as file::name, is q-f4zy3's question.

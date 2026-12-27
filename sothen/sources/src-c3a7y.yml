@@ -1,0 +1,8 @@
+title: git-blame documentation
+source_type: official
+url: https://git-scm.com/docs/git-blame
+publisher: Git project
+accessed: 2026-12-27
+notes: >-
+  The latest version of the manual page, last updated in git 2.98.0. The tests in this ledger ran
+  git 2.55.0, whose installed manual page has the same text for the -L forms.

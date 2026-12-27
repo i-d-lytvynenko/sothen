@@ -140,8 +140,8 @@ evidence:
     option: funcname
     criterion: part-changed
     note: >-
-      the text of a part also holds the next function's decorator, so an edit there reads as a
-      change to the part
+      the text of a part also holds the lines above the next function, such as its decorator or doc
+      comment, so an edit there reads as a change to the part
 open_checks:
   - text: >-
       Decide how a person lists the claims on a function: a search of sothen/ for path::name, or a

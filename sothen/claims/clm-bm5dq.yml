@@ -1,0 +1,17 @@
+title: git's :funcname line range runs to the next funcname line
+statement: >-
+  In git blame, a line range given as :<funcname> runs from the first line that git's funcname
+  rules take as a function's start and that matches the regex, up to the next such line.
+status: active
+recheck_by: 2027-06-27
+basis:
+  - source: src-c3a7y
+    quote: >-
+      If :<funcname> is given in place of <start> and <end>, it is a regular expression that
+      denotes the range from the first funcname line that matches <funcname>, up to the next
+      funcname line.
+    locator: the -L <start>,<end> and -L :<funcname> option
+reasoning: >-
+  The docs say the funcname lines are found the same way git diff finds hunk headers, set per
+  file pattern in gitattributes. They say where a range ends but not which lines each language's
+  rule counts as a function's start.
