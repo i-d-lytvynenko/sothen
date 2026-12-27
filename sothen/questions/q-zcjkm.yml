@@ -3,7 +3,11 @@ question: >-
   How should sothen notice that code, config or data a claim rests on changed, when nobody has
   rerun the claim's evidence?
 mode: choose
-state: open
+state: decided
+chosen: hash-test-function
+probability: 65%
+decided_on: 2026-12-27
+revisit: 2027-03-31
 scope: >-
   Covers live claims about code, which the Code projects section of the help defines, and the files
   they cite: code, which means any file of the module or a tracked config it loads, and data in git
@@ -321,11 +325,6 @@ evidence:
     note: >-
       an edit to the lines above the next test, such as a new skip marker or doc comment, changes
       the cited test's text
-open_checks:
-  - text: >-
-      How a code entry names a function in its file, such as file::name, is q-f4zy3's question.
-      Settle it there before choosing hash-test-function, or decide the two together.
-    option: hash-test-function
 holds_if: [clm-s4c7z, clm-w7ut6]
 notes: >-
   Split from q-p29nz at its revisit. hash-inputs reworks the hash-files option rejected there: that
@@ -335,4 +334,7 @@ notes: >-
   would have raised in this repo came from an edit to another test in the same file (clm-u7hqz).
   That option, hash-tests, was then dropped: hash-test-function did as well or better on every
   criterion and needs no way to tell a code entry that names a test from one that names the code
-  under test.
+  under test. Chosen with its benefit for ML projects predicted rather than seen: no test changed to
+  pass has come up in this repo, which has no ML code. A threshold kept outside the test body, such
+  as in a config or a fixture, is not caught, since only the test function is hashed. Check both in
+  the ML experiment at the revisit.

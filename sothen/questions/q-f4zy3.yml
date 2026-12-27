@@ -3,7 +3,11 @@ question: >-
   How should a code basis entry name the function, class or block it points at, so that a rename
   or move of that code does not leave the claim pointing at nothing?
 mode: choose
-state: open
+state: decided
+chosen: named-part
+probability: 75%
+decided_on: 2026-12-27
+revisit: 2027-03-31
 scope: >-
   Covers the note or field that names a place inside a file. Whether the tool reads files outside
   the ledger at all is q-p29nz; a missing file or folder is already an error. Options in which
