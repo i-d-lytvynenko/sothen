@@ -161,6 +161,17 @@ def test_an_entry_is_picked_by_a_value_with_commas(project: Path) -> None:
     assert data["evidence"][0]["note"] == "Free."
 
 
+def test_an_entry_is_picked_by_several_options(project: Path) -> None:
+    path = project / "questions" / "q-ccccc.yml"
+    path.write_text(QUESTION.replace("option: beta", "option: [alpha, beta]"))
+
+    code, output = sothen_set("q-ccccc", "evidence[option=alpha,beta].note=Both charge.")
+    assert code == 0, output
+
+    data = yaml.safe_load(path.read_text())
+    assert [e["note"] for e in data["evidence"]] == ["Free transfers.", "Both charge."]
+
+
 def test_an_entry_picked_ambiguously_or_by_index_writes_nothing(project: Path) -> None:
     before = (project / "questions" / "q-ccccc.yml").read_text()
 

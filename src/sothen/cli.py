@@ -372,7 +372,8 @@ quotes YAML needs. A list entry is picked by its fields, never by its position:
 `evidence[claim=clm-x,option=y].note=...` changes the note of the one evidence entry with that
 claim and option. Several entries matching is an error that names the fields to add. A list of
 IDs, such as `holds_if` or `superseded_by`, is set whole: `superseded_by=clm-a,clm-b`. An
-evidence entry's `option` takes one ID or several the same way.
+evidence entry's `option` takes one ID or several the same way, and `option=a,b` picks the entry
+whose `option` holds both.
 
 `--add LIST` appends an entry whose fields are the FIELD=VALUE arguments. `--remove` deletes a
 list entry picked by its fields, or a field. Removes run first.

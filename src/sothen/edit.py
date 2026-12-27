@@ -323,7 +323,8 @@ def _pick(seq: CommentedSeq, segment: Segment, where: str) -> int:
         for key, wanted in segment.selector or ():
             value = entry.get(key)
             if isinstance(value, list):
-                if wanted not in [str(v) for v in value]:
+                held = {str(v) for v in value}
+                if not all(part.strip() in held for part in wanted.split(",")):
                     return False
             elif value is None or str(value) != wanted:
                 return False
