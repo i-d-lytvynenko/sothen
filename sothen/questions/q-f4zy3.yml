@@ -7,7 +7,7 @@ state: open
 scope: >-
   Covers the note or field that names a place inside a file. Whether the tool reads files outside
   the ledger at all is q-p29nz; a missing file or folder is already an error. Options in which
-  sothen parses a programming language are out of scope.
+  sothen parses a programming language are out of scope for now.
 options:
   - id: note-only
     text: >-

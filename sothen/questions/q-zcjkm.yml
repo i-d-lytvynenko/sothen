@@ -12,7 +12,7 @@ scope: >-
   every push, so the gaps are a live claim that cites no test, and a cited test changed to pass
   while the claim is left as it was. A changed output after a rerun is in q-p5u8q. Running scripts
   and reading lockfiles were ruled out in q-p29nz. Options in which sothen parses a programming
-  language, such as finding a test function with Python's ast module, are out of scope.
+  language, such as finding a test function with Python's ast module, are out of scope for now.
 options:
   - id: paths-only
     text: >-
