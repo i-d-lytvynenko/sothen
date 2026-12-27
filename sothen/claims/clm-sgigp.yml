@@ -1,0 +1,16 @@
+title: In one test, a second -L :REGEX in git blame searched after the first match
+statement: >-
+  In one test with git 2.55.0 and *.py diff=python, git blame -L ':class B' -L ':run' on a file
+  with a run method in class A and then in class B printed the run of class B, so the second
+  search started where the first range ended.
+status: active
+recheck_by: 3026-12-27
+basis:
+  - test: >-
+      In a scratch repo, ran git blame -s -L ':class B' -L ':run' on a file whose class A and class
+      B each define run, with *.py diff=python in .gitattributes.
+    done_on: 2026-12-27
+reasoning: >-
+  The git blame docs for git 2.55.0 say that :<funcname> searches from the end of the previous -L
+  range, and that ^:<funcname> searches from the start of the file. A method can thus be named
+  through its class.

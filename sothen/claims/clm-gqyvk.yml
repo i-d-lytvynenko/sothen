@@ -1,0 +1,18 @@
+title: In one test, git blame -L :REGEX matched only lines that start a function
+statement: >-
+  In one test with git 2.55.0, git blame -L :REGEX on a Python file matched only lines that git's
+  funcname rules take as the start of a function: a comment and a call that held the name did not
+  match, and a name on no such line made git exit with a no-match error.
+status: active
+recheck_by: 3026-12-27
+basis:
+  - test: >-
+      In a scratch repo, wrote a file with a comment naming load, a def of load_config, a def of
+      load that calls load_config, a module-level call of load and two classes with a run method.
+      Ran git blame -s -L :REGEX for several names and patterns, first with no .gitattributes and
+      then with *.py diff=python.
+    done_on: 2026-12-27
+reasoning: >-
+  The regex matches anywhere in the line, so :load matched def load_config. Putting a character
+  class that excludes letters, digits and _ on each side of the name, such as
+  :[^A-Za-z0-9_]load[^A-Za-z0-9_], matched def load only, and needs no regex extension such as \b.

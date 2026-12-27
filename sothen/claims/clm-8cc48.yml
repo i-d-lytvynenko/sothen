@@ -1,0 +1,17 @@
+title: In one test, git blame -L :REGEX read uncommitted edits
+statement: >-
+  In one test with git 2.55.0, git blame -L :REGEX read the file in the working tree: after an
+  uncommitted rename of a function it gave a no-match error for the old name, and it found a
+  function in a file that was staged but not yet committed.
+status: active
+recheck_by: 3026-12-27
+basis:
+  - test: >-
+      In a scratch repo, renamed a committed function without committing and ran git blame -L
+      :REGEX for the old name; then staged a new file and ran it on that file. Also ran it in a
+      repo with no commits.
+    done_on: 2026-12-27
+reasoning: >-
+  In the repo with no commits it failed with no such ref: HEAD, and on a file git does not track it
+  failed with no such path in HEAD. Adding HEAD.. to the command kept the result and stopped blame
+  from reading history.

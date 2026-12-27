@@ -15,12 +15,14 @@ options:
       and the code is found by reading the file.
   - id: funcname
     text: >-
-      A code entry names a part after its file, such as src/sothen/store.py::load, one part per
-      entry. check looks for the part with git, which finds where a function starts with its
-      funcname rules, and flags the entry when no function of that name starts in the file. sothen
-      parses no language: a project with methods in classes or nested functions sets a driver in
-      .gitattributes, such as *.py diff=python. A part with no name, such as a loop, stays in the
-      note.
+      A code entry names a part after its file, one part per entry, such as
+      src/sothen/store.py::load, and names a method through its class, such as
+      src/sothen/store.py::Store.load. check runs git blame -L with :NAME for each name in turn,
+      with characters that cannot be part of a name on each side, which matches only lines that
+      git's funcname rules take as the start of a function, and flags the entry when git finds no
+      match. sothen parses no language: a project with methods in classes or nested functions sets a
+      driver in .gitattributes, such as *.py diff=python. A part with no name, such as a loop, stays
+      in the note.
 criteria:
   - id: notices-move
     kind: consider
@@ -109,18 +111,38 @@ evidence:
     option: funcname
     criterion: part-changed
     note: 'only parts that git''s funcname rules find can be watched: 17 of the 35 notes name one'
-open_checks:
-  - text: >-
-      Find a git command that says whether a function of a given name starts in a file in the
-      working tree. git grep -W and -p print the function around any line that mentions the name, so
-      a call or a comment elsewhere in the file would count as found.
+  - claim: clm-gqyvk
+    effect: supports
     option: funcname
     criterion: notices-move
-  - text: >-
-      Check that the function found is the named part and not another of the same name, such as
-      methods of one name in two classes of one file.
+    note: >-
+      a comment or a call that holds the name does not count, so a part that is gone or misspelled
+      gives a no-match error
+  - claim: clm-8cc48
+    effect: supports
+    option: funcname
+    criterion: notices-move
+    note: a rename is seen before it is committed
+  - claim: clm-r5bqm
+    effect: against
+    option: funcname
+    criterion: notices-move
+    note: >-
+      under the default rule, a statement at column 0 that holds the name can be found in place of a
+      deleted function
+  - claim: clm-sgigp
+    effect: supports
     option: funcname
     criterion: low-noise
+    note: a method named through its class is not taken for one of the same name in another class
+  - claim: clm-smfww
+    effect: against
+    option: funcname
+    criterion: part-changed
+    note: >-
+      the text of a part also holds the next function's decorator, so an edit there reads as a
+      change to the part
+open_checks:
   - text: >-
       Decide how a person lists the claims on a function: a search of sothen/ for path::name, or a
       command such as sothen show path::name.

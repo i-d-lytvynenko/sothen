@@ -32,12 +32,13 @@ options:
       to review, such as on a pull request.
   - id: hash-test-function
     text: >-
-      A code entry names a test function after its file, such as tests/test_edit.py::test_x.
-      sothen clear stores a hash of that function's text as git grep -W prints it, which finds the
-      function with git's funcname rules, and check flags the claim when the hash differs or the
-      function is not found. sothen parses no language: a project whose tests are methods in
-      classes sets a driver in .gitattributes, such as *.py diff=python. Other cited paths are not
-      hashed. sothen runs no project code.
+      A code entry names a test function after its file, such as tests/test_edit.py::test_x, the way
+      q-f4zy3's funcname option names a function. git blame -L finds the line where the test starts,
+      and sothen clear stores a hash of the text git grep -W prints for that line, which takes in
+      the lines just above it, such as a skip marker. check flags the claim when the hash differs or
+      the test is not found. sothen parses no language: a project whose tests are methods in classes
+      sets a driver in .gitattributes, such as *.py diff=python. Other cited paths are not hashed.
+      sothen runs no project code.
 criteria:
   - id: code-no-rerun
     kind: consider
@@ -295,8 +296,7 @@ evidence:
     option: hash-test-function
     criterion: test-gone
     note: >-
-      a skip marker right above the function is hashed with it, and a renamed, deleted or moved
-      function is not found in the cited file
+      a skip marker right above the test is hashed with it
   - claim: clm-u7hqz
     effect: supports
     option: hash-test-function
@@ -309,6 +309,17 @@ evidence:
     note: >-
       without a driver, a test method's text runs on into the next method, so an edit to that one
       flags the claim
+  - claim: clm-gqyvk
+    effect: supports
+    option: hash-test-function
+    criterion: test-gone
+    note: a renamed, deleted or moved test gives a no-match error in the cited file
+  - claim: clm-smfww
+    effect: against
+    option: hash-test-function
+    criterion: test-file-quiet
+    note: >-
+      an edit to the next test's decorator, such as a new skip marker, changes the cited test's text
 open_checks:
   - text: >-
       How a code entry names a function in its file, such as file::name, is q-f4zy3's question.

@@ -1,0 +1,17 @@
+title: In this repo, the text git prints for set_ ends with the next command's decorator
+statement: >-
+  In this repo at commit 67c5fc4, both git blame -L :REGEX and git grep -W print the function set_
+  in src/sothen/cli.py with a last line of @app.command(), the decorator of the command after it.
+status: active
+recheck_by: 3026-12-27
+basis:
+  - test: >-
+      Ran git blame -s -L ':[^A-Za-z0-9_]set_[^A-Za-z0-9_]' and git grep -W -n -F -e 'def set_('
+      on src/sothen/cli.py and read the last lines of each.
+    done_on: 2026-12-27
+reasoning: >-
+  Both commands run a function up to the line before the next line that git's funcname rules take
+  as a function's start. With no driver set, a line that starts with @ is not one, so the next
+  function's decorator falls in the range before it. git grep -W also prints the non-blank lines
+  just above the function (clm-87ne9), so its text holds both the function's own decorator and the
+  next one's.
