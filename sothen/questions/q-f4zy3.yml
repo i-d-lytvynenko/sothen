@@ -6,12 +6,21 @@ mode: choose
 state: open
 scope: >-
   Covers the note or field that names a place inside a file. Whether the tool reads files outside
-  the ledger at all is q-p29nz; a missing file or folder is already an error.
+  the ledger at all is q-p29nz; a missing file or folder is already an error. Options in which
+  sothen parses a programming language are out of scope.
 options:
   - id: note-only
     text: >-
       Baseline, expected to fail. The name stays in the free-text note, which check does not read,
       and the code is found by reading the file.
+  - id: funcname
+    text: >-
+      A code entry names a part after its file, such as src/sothen/store.py::load, one part per
+      entry. check looks for the part with git, which finds where a function starts with its
+      funcname rules, and flags the entry when no function of that name starts in the file. sothen
+      parses no language: a project with methods in classes or nested functions sets a driver in
+      .gitattributes, such as *.py diff=python. A part with no name, such as a loop, stays in the
+      note.
 criteria:
   - id: notices-move
     kind: consider
@@ -31,8 +40,51 @@ evidence:
     option: note-only
     criterion: any-language
     note: nothing is parsed
+  - claim: clm-igdmw
+    effect: against
+    option: note-only
+    criterion: notices-move
+    note: check reads no file, so a named part that is gone is not seen
+  - claim: clm-igdmw
+    effect: supports
+    option: note-only
+    criterion: low-noise
+    note: nothing is read, so nothing is flagged
+  - claim: clm-igdmw
+    effect: supports
+    option: note-only
+    criterion: few-steps
+    note: the tool adds no step
+  - claim: clm-tugk7
+    effect: against
+    option: funcname
+    criterion: any-language
+    note: >-
+      a project with methods in classes sets a driver per language, and a language git has no driver
+      for needs its own rule
+  - claim: clm-bdszg
+    effect: supports
+    option: funcname
+    criterion: few-steps
+    note: the names people already write in the note move into the code entry
+  - claim: clm-tugk7
+    effect: against
+    option: funcname
+    criterion: few-steps
+    note: a project with methods in classes also sets a driver in .gitattributes
 open_checks:
   - text: >-
-      List the situations before the options: a part renamed, moved to another file or deleted; its
-      name left in a comment; several claims on one part; one entry naming several parts; a part
-      with no name, such as a loop; a project in a language other than Python.
+      Find a git command that says whether a function of a given name starts in a file in the
+      working tree. git grep -W and -p print the function around any line that mentions the name, so
+      a call or a comment elsewhere in the file would count as found.
+    option: funcname
+    criterion: notices-move
+  - text: >-
+      Check that the function found is the named part and not another of the same name, such as
+      methods of one name in two classes of one file.
+    option: funcname
+    criterion: low-noise
+notes: >-
+  funcname reads files outside the ledger, which q-p29nz decided against; choosing it means
+  revisiting q-p29nz, as q-zcjkm's hash options do. hash-test-function in q-zcjkm names a test the
+  same way, so the two questions are decided together.

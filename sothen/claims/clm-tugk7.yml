@@ -1,0 +1,18 @@
+title: In one test, git's default funcname rule ran a test method on into the next one
+statement: >-
+  In one test with git 2.55.0, git grep -W on a test method indented inside a class printed that
+  method and the next method too under git's default funcname rule, and only that method once
+  .gitattributes set *.py diff=python.
+status: active
+recheck_by: 3026-12-27
+basis:
+  - test: >-
+      In a scratch repo, wrote a test file with a class holding two test methods and ran git grep
+      -W on the first method's def line, first with no .gitattributes and then with *.py
+      diff=python.
+    done_on: 2026-12-27
+reasoning: >-
+  The default rule takes a line that starts with a letter, _ or $ as the start of a function, so
+  an indented def never ends the span before it. git ships a driver for each of many languages,
+  set per file pattern in .gitattributes; gitattributes(5) lists them. This repo's tests have no
+  test methods in classes.

@@ -1,0 +1,14 @@
+title: This repo's claims that cite a test file name its test functions in a note
+statement: >-
+  In this repo at commit 432e9b9, 6 active claims cite a file under tests/ with a code entry, and
+  each of the 6 names the test functions it relies on in that entry's note.
+status: active
+recheck_by: 3026-12-27
+basis:
+  - test: >-
+      Listed the claims with a code entry under tests/ and read the note on each such entry.
+    done_on: 2026-12-27
+reasoning: >-
+  The note is free text that check does not read, so nothing confirms the named functions exist.
+  The six are clm-5gtzh, clm-ewykh, clm-igdmw, clm-px8r5, clm-qhyx5 and clm-z743i. clm-ewykh
+  gained its test entry in commit 7d11136, after the sample in clm-u7hqz.

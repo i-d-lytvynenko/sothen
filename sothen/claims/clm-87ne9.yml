@@ -1,0 +1,17 @@
+title: In one test, git grep -W printed a test function with the skip marker above it
+statement: >-
+  In one test with git 2.55.0, git grep -W on the def line of a top-level pytest test printed the
+  function and the @pytest.mark.skip line just above it, under both git's default funcname rule
+  and the python driver.
+status: active
+recheck_by: 3026-12-27
+basis:
+  - test: >-
+      In a scratch repo, wrote a test file with a top-level test, a skipped top-level test and a
+      class with two test methods, and ran git grep -W on each def line, first with no
+      .gitattributes and then with *.py diff=python.
+    done_on: 2026-12-27
+reasoning: >-
+  The git grep docs say -W shows the text from the line with the function name to the one before
+  the next function name. The skip marker above the def line came in beyond what that text says,
+  so another git version may print it differently.
