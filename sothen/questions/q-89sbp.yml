@@ -1,7 +1,7 @@
 title: How a claim says it needs no recheck date
 question: How should a claim say that it needs no recheck date?
 mode: choose
-state: open
+state: decided
 scope: >-
   Covers claims about a fixed past event, whatever their basis: a one-time test, a measurement on
   a stated day, a snapshot that names a commit, a person's report of what happened, or a web page
@@ -267,7 +267,7 @@ notes: >-
   breaks_if. Choosing snapshot-date or split-personal-snapshot-date moves the boundary of q-32vsf,
   whose snapshot_of takes only a commit and whose doc speaks of the project at one commit; q-32vsf
   then needs a scope sentence naming this question.
-chosen: null
-probability: null
-decided_on: null
-revisit: null
+chosen: snapshot-date
+probability: 80%
+decided_on: 2026-12-28
+revisit: 2027-03-28

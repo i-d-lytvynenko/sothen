@@ -7,7 +7,8 @@ scope: >-
   repo, such as a count of claims at a commit. Judged for ML projects, where a finding comes from
   code at a commit. Run entries are left out, since an experiment tracker records the commit of
   each run. Live claims, which follow the code as it is now, name no commit. Whether a commit also
-  marks a claim as needing no recheck date belongs to q-89sbp, which waits on this question.
+  marks a claim as needing no recheck date belongs to q-89sbp, which decided that a snapshot needs
+  none and that snapshot_of also takes a date, read without git, for a claim with no code.
 options:
   - id: baseline
     text: >-
