@@ -166,7 +166,7 @@ def assess(snapshot: Snapshot, config: Config, today: date) -> Assessment:
     ]
     commits = {
         commit: find_commit(config.root.parent, commit)
-        for commit in sorted({c.snapshot_of for c in active if c.snapshot_of is not None})
+        for commit in sorted({c.snapshot_commit for c in active if c.snapshot_commit is not None})
     }
     parts = part_results(config.root.parent, active, commits)
     reads = _Reads(untracked, commits, parts)
@@ -174,7 +174,7 @@ def assess(snapshot: Snapshot, config: Config, today: date) -> Assessment:
         issues.extend(_required_fields(config, item))
         match item.data:
             case Claim() as claim:
-                issues.extend(_claim_issues(snapshot, config, bases, reads, item.id, claim))
+                issues.extend(_claim_issues(snapshot, config, bases, reads, today, item.id, claim))
             case Source() as source:
                 issues.extend(_source_issues(snapshot, config, item.id, source))
             case Question() as question:
@@ -460,6 +460,7 @@ def _claim_issues(
     config: Config,
     bases: dict[str, DerivedBasis],
     reads: _Reads,
+    today: date,
     item_id: str,
     claim: Claim,
 ) -> Iterator[Issue]:
@@ -502,8 +503,10 @@ def _claim_issues(
     yield from _reproduction_issues(config, reads.untracked, item_id, claim)
     if claim.snapshot_of is None:
         yield from _part_issues(snapshot, config, reads, item_id, claim)
-    else:
+    elif isinstance(claim.snapshot_of, str):
         yield from _snapshot_issues(config, reads, item_id, claim, claim.snapshot_of)
+    else:
+        yield from _dated_snapshot_issues(today, item_id, claim, claim.snapshot_of)
 
 
 def _code_paths(claim: Claim) -> list[tuple[str, bool]]:
@@ -520,6 +523,50 @@ def _named_paths(claim: Claim) -> list[tuple[str, str, bool]]:
     if claim.snapshot_of is None:
         named += [("code", path, must_be_file) for path, must_be_file in _code_paths(claim)]
     return named
+
+
+def _entry_dates(claim: Claim) -> list[tuple[str, date]]:
+    dates: list[tuple[str, date]] = []
+    for entry in claim.basis:
+        match entry:
+            case SaidBasis():
+                dates.append(("said_on", entry.said_on))
+            case TestedBasis():
+                dates.append(("done_on", entry.done_on))
+            case UrlBasis():
+                dates.append(("accessed", entry.accessed))
+            case _:
+                pass
+    return dates
+
+
+def _dated_snapshot_issues(
+    today: date, item_id: str, claim: Claim, moment: date
+) -> Iterator[Issue]:
+    """A snapshot of a date is read without git, so it cannot hold code entries (q-89sbp)."""
+    if any(isinstance(e, CodeBasis) for e in claim.basis):
+        yield Issue(
+            Code.SNAPSHOT_NEEDS_COMMIT,
+            item_id,
+            f"snapshot_of is a date, {moment}, but the claim has code entries",
+            "a snapshot of code names the commit it read in snapshot_of",
+        )
+    if moment > today:
+        yield Issue(
+            Code.SNAPSHOT_DATE,
+            item_id,
+            f"snapshot_of {moment} is in the future",
+            "set it to the day the claim is about",
+        )
+    for field, day in _entry_dates(claim):
+        if moment > day:
+            yield Issue(
+                Code.SNAPSHOT_DATE,
+                item_id,
+                f"snapshot_of {moment} is after the {field} {day} of a basis entry",
+                "a moment comes before the test, statement or page that reports it: set"
+                " snapshot_of to the day the claim is about",
+            )
 
 
 def _snapshot_issues(
@@ -892,7 +939,7 @@ def _question_issues(
                 yield Issue(
                     Code.SNAPSHOT_STANDING,
                     item_id,
-                    f"{field_name} {target} has snapshot_of, so it is about a past commit",
+                    f"{field_name} {target} has snapshot_of, so it is about a past moment",
                     f"if the choice needs {target} to hold today, remove its snapshot_of; if it"
                     " led to the choice, cite it as evidence instead",
                 )

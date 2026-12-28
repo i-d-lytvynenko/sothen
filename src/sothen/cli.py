@@ -71,6 +71,10 @@ remove list entries.
 - One fact per claim, with its unit and period. Citations, recheck dates and change flags apply
   to a whole claim, so two facts in one claim go stale together, and a number without its unit
   and period cannot be checked again.
+- A claim about a fixed past moment that no commit marks, such as a one-time test, a report of
+  what happened or a survey result, is a snapshot: write its title and statement in the past
+  tense and put the day of that moment in `snapshot_of`. A claim about something that can still
+  change, such as a person's plan or a page's current content, takes none.
 - When a new claim contradicts an old one, refute the old one if its evidence never held, or
   supersede it if it is outdated or the new evidence is clearly stronger. Otherwise run
   `sothen dispute OLD NEW`, which writes a question about the conflict, and settle it there.

@@ -243,7 +243,9 @@ def part_results(
     results: dict[PartKey, PartResult | None] = {}
     known = dict(commits or {})
     for claim in claims:
-        commit = claim.snapshot_of
+        commit = claim.snapshot_commit
+        if claim.snapshot_of is not None and commit is None:
+            continue
         if commit is not None:
             if commit not in known:
                 known[commit] = find_commit(project, commit)

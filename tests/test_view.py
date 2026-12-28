@@ -431,3 +431,15 @@ def test_a_snapshot_is_marked_on_its_page_and_where_it_is_linked(
 
     assert "snapshot of commit" in page and "abcdef1234" in page
     assert "at abcdef1" in citer
+
+
+def test_a_snapshot_of_a_date_is_marked_with_its_date(server: tuple[int, str, LedgerDir]) -> None:
+    port, _, ledger = server
+    ledger.write("clm-bbbbb", {"title": "Old poll", "statement": "s", "snapshot_of": "2026-11-05"})
+    ledger.write("clm-ccccc", inferred_claim("clm-bbbbb"))
+
+    _, page = request(port, "GET", "/item/clm-bbbbb")
+    _, citer = request(port, "GET", "/item/clm-ccccc")
+
+    assert "snapshot of 2026-11-05" in page and "snapshot of commit" not in page
+    assert "at 2026-11-05" in citer

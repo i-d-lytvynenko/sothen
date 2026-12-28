@@ -53,6 +53,8 @@ class Code(StrEnum):
     PART_CHANGED = "part-changed"
     UNKNOWN_COMMIT = "unknown-commit"
     SNAPSHOT_CITES_TEST = "snapshot-cites-test"
+    SNAPSHOT_DATE = "snapshot-date"
+    SNAPSHOT_NEEDS_COMMIT = "snapshot-needs-commit"
     # settings
     UNKNOWN_IGNORE = "unknown-ignore"
     # questions
@@ -174,6 +176,14 @@ SPEC: dict[Code, CodeSpec] = {
     Code.SNAPSHOT_CITES_TEST: CodeSpec(
         _W,
         "a claim with snapshot_of has a code entry that matches `test_paths` in sothen.toml",
+    ),
+    Code.SNAPSHOT_DATE: CodeSpec(
+        _E,
+        "an active claim's snapshot_of is a date later than today, or than a said_on, done_on or"
+        " accessed date in its basis",
+    ),
+    Code.SNAPSHOT_NEEDS_COMMIT: CodeSpec(
+        _E, "an active claim's snapshot_of is a date, but the claim has code entries"
     ),
     Code.UNKNOWN_IGNORE: CodeSpec(_W, "an `[[ignore]]` entry in sothen.toml names no item"),
     Code.NO_OPTIONS: CodeSpec(_E, "a question has no options"),

@@ -164,7 +164,7 @@ def _claim_line(assessment: Assessment, claim_id: str) -> str:
     if claim is None:
         return f"    {claim_id} (missing)"
     status = f" [{claim.status.value}]" if claim.status is not ClaimStatus.ACTIVE else ""
-    status += f" [at {claim.snapshot_of[:7]}]" if claim.snapshot_of is not None else ""
+    status += f" [at {claim.snapshot_label}]" if claim.snapshot_of is not None else ""
     status += "".join(f" [disputed in {q}]" for q in assessment.disputed_in(claim_id))
     return f"    {claim_id} [{_basis(assessment, claim_id)}]{status} {_one_line(claim.statement)}"
 
@@ -310,8 +310,10 @@ def show_lines(
                 f"  statement: {claim.statement}",
                 f"  status: {claim.status.value}   basis: {_basis(assessment, item_id)}   recheck_by: {claim.recheck_by or '-'}",
             ]
-            if claim.snapshot_of:
-                lines.append(f"  snapshot of: commit {claim.snapshot_of}")
+            if claim.snapshot_commit is not None:
+                lines.append(f"  snapshot of: commit {claim.snapshot_commit}")
+            elif claim.snapshot_of is not None:
+                lines.append(f"  snapshot of: {claim.snapshot_label}")
             if claim.superseded_by:
                 lines.append(f"  superseded by: {', '.join(claim.superseded_by)}")
             for question_id in assessment.disputed_in(item_id):

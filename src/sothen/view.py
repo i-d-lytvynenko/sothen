@@ -133,9 +133,17 @@ class Page:
         claim = self.snapshot.claim(item_id)
         return claim.status.value if claim is not None else ""
 
-    def snapshot_of(self, item_id: str) -> str:
+    def snapshot_label(self, item_id: str) -> str:
         claim = self.snapshot.claim(item_id)
-        return claim.snapshot_of or "" if claim is not None else ""
+        return claim.snapshot_label if claim is not None else ""
+
+    def snapshot_title(self, item_id: str) -> str:
+        claim = self.snapshot.claim(item_id)
+        if claim is None or claim.snapshot_of is None:
+            return ""
+        if claim.snapshot_commit is not None:
+            return f"read at commit {claim.snapshot_commit}"
+        return f"a snapshot of {claim.snapshot_label}"
 
     def disputed_in(self, item_id: str) -> list[str]:
         return self.assessment.disputed_in(item_id)

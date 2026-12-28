@@ -189,8 +189,10 @@ def test_a_question_that_needs_a_snapshot_to_hold_warns(
     assert bool(found) is warned
 
 
-@pytest.mark.parametrize("value", ["main", "HEAD~1", "abc12", "ABCDEF1", 1234567])
-def test_snapshot_of_takes_only_a_hash(ledger: LedgerDir, value: object) -> None:
+@pytest.mark.parametrize(
+    "value", ["main", "HEAD~1", "abc12", "ABCDEF1", 1234567, "2026-13-01", "2026-12-01 10:00"]
+)
+def test_snapshot_of_takes_only_a_hash_or_a_date(ledger: LedgerDir, value: object) -> None:
     ledger.write("clm-aaaaa", snapshot_claim(value))
 
     assert Code.SCHEMA in ledger.codes("clm-aaaaa")
@@ -207,4 +209,81 @@ def test_show_marks_a_snapshot(ledger: LedgerDir) -> None:
     assert "  snapshot of: commit abcdef1234" in show_lines(assessment, "clm-aaaaa")
     assert "    clm-aaaaa [asserted] [at abcdef1] s" in show_lines(
         assessment, "q-qqqqq", evidence=True
+    )
+
+
+def dated_snapshot(at: object, done_on: str = "2026-11-05", **extra: Any) -> dict[str, Any]:
+    return {
+        "title": "t",
+        "statement": "s",
+        "conclusion": True,
+        "basis": [{"test": "ran it once", "done_on": done_on}],
+        "snapshot_of": at,
+        **extra,
+    }
+
+
+DATE_ISSUES = {Code.SCHEMA, Code.SNAPSHOT_DATE, Code.SNAPSHOT_NEEDS_COMMIT}
+
+
+def test_a_snapshot_of_a_date_passes_without_git(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", dated_snapshot("2026-11-05"))
+
+    assert ledger.codes("clm-aaaaa") & (DATE_ISSUES | READ_ISSUES) == set()
+
+
+def test_a_quoted_and_an_unquoted_snapshot_date_mean_the_same(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", dated_snapshot("2026-11-05"))
+    quoted = ledger.snapshot().fingerprints["clm-aaaaa"]
+
+    ledger.write(
+        "clm-aaaaa",
+        "title: t\nstatement: s\nconclusion: true\nbasis:\n  - test: ran it once\n"
+        "    done_on: 2026-11-05\nsnapshot_of: 2026-11-05\n",
+    )
+
+    assert ledger.snapshot().fingerprints["clm-aaaaa"] == quoted
+
+
+@pytest.mark.parametrize(
+    ("at", "done_on", "flagged"),
+    [
+        ("2026-12-09", "2026-12-09", True),
+        ("2026-11-06", "2026-11-05", True),
+        ("2026-11-04", "2026-11-05", False),
+    ],
+)
+def test_a_snapshot_date_may_not_be_later_than_today_or_its_entries(
+    ledger: LedgerDir, at: str, done_on: str, flagged: bool
+) -> None:
+    ledger.write("clm-aaaaa", dated_snapshot(at, done_on))
+
+    assert (Code.SNAPSHOT_DATE in ledger.codes("clm-aaaaa")) is flagged
+
+
+def test_a_snapshot_of_a_date_with_code_entries_asks_for_a_commit(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", snapshot_claim("2026-11-05", "mod.py"))
+
+    assert ledger.codes("clm-aaaaa") & (DATE_ISSUES | READ_ISSUES) == {Code.SNAPSHOT_NEEDS_COMMIT}
+
+
+def test_a_question_that_needs_a_snapshot_of_a_date_to_hold_warns(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", dated_snapshot("2026-11-05"))
+    evidence = [{"claim": "clm-aaaaa", "criterion": "cost", "effect": "supports"}]
+    ledger.write("q-qqqqq", choose_question(evidence, holds_if=["clm-aaaaa"]))
+
+    assert messages(ledger, Code.SNAPSHOT_STANDING)
+
+
+def test_show_marks_a_snapshot_of_a_date(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", dated_snapshot("2026-11-05"))
+    evidence = [
+        {"claim": "clm-aaaaa", "option": "alpha", "criterion": "cost", "effect": "supports"}
+    ]
+    ledger.write("q-qqqqq", choose_question(evidence))
+    assessment = ledger.assess()
+
+    assert "  snapshot of: 2026-11-05" in show_lines(assessment, "clm-aaaaa")
+    assert any(
+        "[at 2026-11-05]" in line for line in show_lines(assessment, "q-qqqqq", evidence=True)
     )

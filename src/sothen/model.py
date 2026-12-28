@@ -3,7 +3,7 @@
 
 import re
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from enum import StrEnum
 from pathlib import Path
 from typing import Annotated, Any, ClassVar
@@ -443,16 +443,27 @@ LONG_STATEMENT = 300
 _COMMIT = re.compile(r"^[0-9a-f]{7,64}$")
 
 
-def _commit(value: object) -> str:
-    # A hash, not a branch or tag name, which would move and freeze nothing.
+def _snapshot(value: object) -> str | date:
+    # A hash, not a branch or tag name, which would move and freeze nothing; or a day, for a
+    # moment no commit marks (q-89sbp).
+    if isinstance(value, date) and not isinstance(value, datetime):
+        return value
     if isinstance(value, int) and not isinstance(value, bool):
         raise ValueError(f"quote a hash of digits only: '{value}'")
-    if not isinstance(value, str) or not _COMMIT.match(value):
-        raise ValueError("use a commit hash of 7 to 64 lowercase hex characters, such as 462e257")
-    return value
+    if isinstance(value, str):
+        if _COMMIT.match(value):
+            return value
+        try:
+            return date.fromisoformat(value)
+        except ValueError:
+            pass
+    raise ValueError(
+        "use a commit hash of 7 to 64 lowercase hex characters, such as 462e257, or a date"
+        " YYYY-MM-DD"
+    )
 
 
-Commit = Annotated[str, PlainValidator(_commit)]
+SnapshotOf = Annotated[str | date, PlainValidator(_snapshot)]
 
 
 class Claim(Model):
@@ -487,13 +498,32 @@ class Claim(Model):
     arguments goes in a short wrapper script. sothen shows it and never runs it. Needed, unless a
     `script` entry is given, on a claim with a `run` or `dataset` entry. Editing it flags
     nothing."""
-    snapshot_of: Commit | None = None
-    """Only for a claim about how the project was at one commit, such as the problem a decision
-    fixed: the commit, as a hash of at least 7 characters. The statement then needs no commit.
-    `check` confirms that git has the commit and reads each `code` entry there, so later edits
-    and deletions flag nothing. A claim a decision relies on holding today takes none, even if it
-    was first seen at a commit; `check` warns when a question lists a claim with this field in
-    `holds_if` or `breaks_if`, or when one of its code entries is a test file."""
+    snapshot_of: SnapshotOf | None = None
+    """Only for a claim about a fixed past moment. For how the project was at one commit, such as
+    the problem a decision fixed: the commit, as a hash of at least 7 characters. `check` confirms
+    that git has the commit and reads each `code` entry there, so later edits and deletions flag
+    nothing. For a moment no commit marks, such as a one-time test, a report of what happened or
+    a survey: its date, which may not be later than today or than a date in the claim's entries;
+    such a claim has no `code` entries. The statement then needs no commit or date. A claim a
+    decision relies on holding today takes none, even if it was first seen at a commit; `check`
+    warns when a question lists a claim with this field in `holds_if` or `breaks_if`, or when one
+    of its code entries is a test file."""
+
+    @property
+    def snapshot_commit(self) -> str | None:
+        """The commit a snapshot is read at; None for a live claim or a snapshot of a date."""
+        return self.snapshot_of if isinstance(self.snapshot_of, str) else None
+
+    @property
+    def snapshot_label(self) -> str:
+        """The snapshot's short commit or its date; empty for a live claim."""
+        match self.snapshot_of:
+            case str() as commit:
+                return commit[:7]
+            case date() as moment:
+                return moment.isoformat()
+            case None:
+                return ""
 
 
 # ---- questions ----
