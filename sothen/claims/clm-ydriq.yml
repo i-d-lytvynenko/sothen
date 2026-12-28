@@ -1,0 +1,17 @@
+title: In one test, 6 agents not told a question relies on their claim still set no snapshot_of
+statement: >-
+  In one test, none of 6 agents that wrote a claim about code as it is now set the draft snapshot_of
+  field, though each task named a commit where the code was read and none said a question relies on
+  the claim.
+status: active
+recheck_by: 3026-12-28
+basis:
+  - test: >-
+      Gave 6 subagents of one model the same help as in clm-dpvcz and the same 6 standing tasks,
+      reworded to ask only for a claim that records the fact, one as the user asking to put it in
+      the ledger. 3 wrote in reasoning that the claim is live or about the code as it is now, and
+      all 6 put the commit only in reasoning as where the code was read.
+    done_on: 2026-12-28
+reasoning: >-
+  Tasks chosen by the tester, in fresh contexts with the help just read, so this does not show how
+  agents behave deep in a long session.

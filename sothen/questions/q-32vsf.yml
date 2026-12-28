@@ -1,7 +1,7 @@
 title: How a claim names the commit it is about
 question: How should a claim name the commit of the project it describes?
 mode: choose
-state: open
+state: decided
 scope: >-
   Covers claims about the project as it was at one commit: code snapshots, and tests that read the
   repo, such as a count of claims at a commit. Judged for ML projects, where a finding comes from
@@ -203,6 +203,12 @@ evidence:
       With the field's name and doc, no agent of 6 put snapshot_of on a claim a question relies on,
       so the mistake this criterion guards against may be rare, though each task used the words the
       doc tests for.
+  - claim: clm-ydriq
+    criterion: live-not-frozen
+    effect: against
+    note: >-
+      Without being told a question relies on the claim, no agent of 6 put snapshot_of on a claim
+      about code as it is now, so the mistake may be rare.
 open_checks:
   - text: >-
       How many ML projects keep their tests in files that pytest's default names match? Those get
@@ -211,10 +217,10 @@ open_checks:
     criterion: live-not-frozen
     option: claim-commit-guard
   - text: >-
-      Does an agent still put snapshot_of on a standing claim when the task does not say a question
-      relies on it, or deep in a long session? One test with that cue found no case in 6.
+      Does an agent deep in a long session, with the help read long before, still leave snapshot_of
+      off a standing claim? Two tests in fresh contexts found no misplaced field in 12 standing
+      claims.
     criterion: live-not-frozen
-holds_if: [clm-md964]
 notes: >-
   Situations. Start: a snapshot of code, a test that read the repo. During: a file the snapshot
   names is edited, renamed or deleted; a branch with the claim is squash-merged; check runs in a
@@ -236,7 +242,7 @@ notes: >-
   cover: code trained and evaluated at different commits takes a claim commit for the evaluation and
   a run entry for the training, and a change between two commits splits into a snapshot of each and
   a claim that cites both. Neither of the 2 claims with several commits needed one per entry.
-chosen: null
-probability: null
-decided_on: null
-revisit: null
+chosen: claim-commit-guard
+probability: 70%
+decided_on: 2026-12-28
+revisit: 2027-02-28
