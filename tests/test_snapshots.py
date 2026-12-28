@@ -146,6 +146,28 @@ def test_adding_snapshot_of_flags_the_citers(ledger: LedgerDir, project: Path) -
 
 
 @pytest.mark.parametrize(
+    ("config", "path", "warned"),
+    [
+        ("", "tests/test_store.py", True),
+        ("", "src/store_test.py::f", True),
+        ("", "src/store.py", False),
+        ('test_paths = ["*.spec.ts"]\n', "src/store.spec.ts", True),
+        ('test_paths = ["*.spec.ts"]\n', "tests/test_store.py", False),
+        ('test_paths = ["tests/*"]\n', "pkg/tests/store.rs", True),
+    ],
+)
+def test_a_snapshot_that_cites_a_test_file_warns(
+    ledger: LedgerDir, config: str, path: str, warned: bool
+) -> None:
+    ledger.configure(config)
+    ledger.write("clm-aaaaa", snapshot_claim("abcdef1", path))
+    ledger.write("clm-bbbbb", code_claim(path))
+
+    assert (Code.SNAPSHOT_CITES_TEST in ledger.codes("clm-aaaaa")) is warned
+    assert Code.SNAPSHOT_CITES_TEST not in ledger.codes("clm-bbbbb")
+
+
+@pytest.mark.parametrize(
     ("fields", "warned"),
     [
         ({"holds_if": ["clm-aaaaa"]}, True),

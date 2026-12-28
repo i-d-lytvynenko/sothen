@@ -52,6 +52,7 @@ class Code(StrEnum):
     PART_MISSING = "part-missing"
     PART_CHANGED = "part-changed"
     UNKNOWN_COMMIT = "unknown-commit"
+    SNAPSHOT_CITES_TEST = "snapshot-cites-test"
     # settings
     UNKNOWN_IGNORE = "unknown-ignore"
     # questions
@@ -169,6 +170,10 @@ SPEC: dict[Code, CodeSpec] = {
         "git has no commit an active claim's snapshot_of names, or the short hash names several;"
         " not checked outside a git repo or in a shallow clone, where its code entries are not"
         " read either",
+    ),
+    Code.SNAPSHOT_CITES_TEST: CodeSpec(
+        _W,
+        "a claim with snapshot_of has a code entry that matches `test_paths` in sothen.toml",
     ),
     Code.UNKNOWN_IGNORE: CodeSpec(_W, "an `[[ignore]]` entry in sothen.toml names no item"),
     Code.NO_OPTIONS: CodeSpec(_E, "a question has no options"),

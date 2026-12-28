@@ -14,6 +14,8 @@ from sothen.issues import Code
 from sothen.model import LONG_STATEMENT, Basis, ItemType
 
 LEDGER_DIR = "sothen"
+# pytest's default test file names (q-32vsf).
+TEST_PATHS = ("test_*.py", "*_test.py")
 CONFIG_FILE = "sothen.toml"
 STATE_DIR = "state"
 # `[recheck]` key for claims with basis `personal`: a person's own statement or test.
@@ -75,6 +77,7 @@ class Config:
     channels: frozenset[str] = frozenset()
     recheck: dict[str, Duration] = field(default_factory=dict[str, Duration])
     long_statement: int = LONG_STATEMENT
+    test_paths: tuple[str, ...] = TEST_PATHS
     ignores: tuple[Ignore, ...] = ()
     required: dict[ItemType, tuple[str, ...]] = field(
         default_factory=dict[ItemType, tuple[str, ...]]
@@ -113,6 +116,7 @@ class _IgnoreEntry(_Strict):
 
 class _ConfigFile(_Strict):
     long_statement: PositiveInt = LONG_STATEMENT
+    test_paths: list[str] = list(TEST_PATHS)
     basis: _BasisSection = _BasisSection()
     vocab: _VocabSection = _VocabSection()
     recheck: dict[str, str] = {}
@@ -165,6 +169,7 @@ def load_config(root: Path) -> Config:
         channels=frozenset(parsed.vocab.channel),
         recheck={key: Duration.parse(value) for key, value in parsed.recheck.items()},
         long_statement=parsed.long_statement,
+        test_paths=tuple(parsed.test_paths),
         ignores=tuple(
             Ignore(entry.item, _enum_value(Code, entry.code, "issue code in [[ignore]]"))
             for entry in parsed.ignore
@@ -176,6 +181,10 @@ def load_config(root: Path) -> Config:
 def config_template() -> str:
     return f"""# `check` warns on claim statements longer than this many characters.
 long_statement = {LONG_STATEMENT}
+
+# Test files, matched from the end of a code entry's path, so `test_*.py` matches in any folder.
+# `check` warns when a claim with snapshot_of cites one. Set these to your language's test files.
+test_paths = [{", ".join(f'"{p}"' for p in TEST_PATHS)}]
 
 [basis]
 # Bases whose rules_out evidence may eliminate an option, and bases counted as weak.

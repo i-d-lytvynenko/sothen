@@ -7,7 +7,7 @@ import subprocess
 from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import date
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from sothen.analysis import (
     DerivedBasis,
@@ -527,6 +527,15 @@ def _snapshot_issues(
 ) -> Iterator[Issue]:
     """Code entries are looked up at the commit, and only when git has it: a shallow clone may
     lack it, and outside a repo there is nothing to read (q-32vsf)."""
+    for path, _ in _code_paths(claim):
+        if any(PurePosixPath(path).match(glob) for glob in config.test_paths):
+            yield Issue(
+                Code.SNAPSHOT_CITES_TEST,
+                item_id,
+                f"code path {path!r} is a test file, but the claim has snapshot_of",
+                "a claim that cites a test is about the code now: remove snapshot_of, or cite"
+                " the code the snapshot read",
+            )
     found = reads.commits.get(commit)
     if found is None or found.state is CommitState.UNKNOWN:
         return

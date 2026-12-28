@@ -493,7 +493,7 @@ class Claim(Model):
     `check` confirms that git has the commit and reads each `code` entry there, so later edits
     and deletions flag nothing. A claim a decision relies on holding today takes none, even if it
     was first seen at a commit; `check` warns when a question lists a claim with this field in
-    `holds_if` or `breaks_if`."""
+    `holds_if` or `breaks_if`, or when one of its code entries is a test file."""
 
 
 # ---- questions ----
