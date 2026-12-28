@@ -133,6 +133,10 @@ class Page:
         claim = self.snapshot.claim(item_id)
         return claim.status.value if claim is not None else ""
 
+    def snapshot_of(self, item_id: str) -> str:
+        claim = self.snapshot.claim(item_id)
+        return claim.snapshot_of or "" if claim is not None else ""
+
     def disputed_in(self, item_id: str) -> list[str]:
         return self.assessment.disputed_in(item_id)
 

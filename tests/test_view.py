@@ -417,3 +417,17 @@ def test_item_pages_offer_their_id_to_copy(server: tuple[int, str, LedgerDir]) -
 
     assert 'data-copy="q-qqqqq"' in pages[0]
     assert 'data-copy="clm-aaaaa"' in pages[1]
+
+
+def test_a_snapshot_is_marked_on_its_page_and_where_it_is_linked(
+    server: tuple[int, str, LedgerDir],
+) -> None:
+    port, _, ledger = server
+    ledger.write("clm-bbbbb", {"title": "Old size", "statement": "s", "snapshot_of": "abcdef1234"})
+    ledger.write("clm-ccccc", inferred_claim("clm-bbbbb"))
+
+    _, page = request(port, "GET", "/item/clm-bbbbb")
+    _, citer = request(port, "GET", "/item/clm-ccccc")
+
+    assert "snapshot of commit" in page and "abcdef1234" in page
+    assert "at abcdef1" in citer

@@ -6,6 +6,7 @@ import pytest
 
 from sothen import actions
 from sothen.issues import Code
+from sothen.show import show_lines
 from tests.helpers import LedgerDir, choose_question, git_repo
 from tests.test_parts import SOURCE, code_claim, commit, edit, messages, pin
 
@@ -193,3 +194,17 @@ def test_snapshot_of_takes_only_a_hash(ledger: LedgerDir, value: object) -> None
     ledger.write("clm-aaaaa", snapshot_claim(value))
 
     assert Code.SCHEMA in ledger.codes("clm-aaaaa")
+
+
+def test_show_marks_a_snapshot(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", snapshot_claim("abcdef1234"))
+    evidence = [
+        {"claim": "clm-aaaaa", "option": "alpha", "criterion": "cost", "effect": "supports"}
+    ]
+    ledger.write("q-qqqqq", choose_question(evidence))
+    assessment = ledger.assess()
+
+    assert "  snapshot of: commit abcdef1234" in show_lines(assessment, "clm-aaaaa")
+    assert "    clm-aaaaa [asserted] [at abcdef1] s" in show_lines(
+        assessment, "q-qqqqq", evidence=True
+    )
