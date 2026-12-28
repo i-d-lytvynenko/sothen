@@ -43,6 +43,8 @@ After each major code change, do the following:
 
 - **Run the test suite** with pytest.
 
+- **Run ruff**: `uv run ruff check` and `uv run ruff format --check` must pass, as CI runs both.
+
 ## Code Style Guidelines
 
 Maintain consistency with existing code. When in doubt, examine surrounding code for prevalent patterns.
