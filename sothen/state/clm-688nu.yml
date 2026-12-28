@@ -1,5 +1,5 @@
 parts:
-  'src/sothen/fingerprint.py::"ItemType.CLAIM: frozenset"': 1757257f0c8d4ac2
+  'src/sothen/fingerprint.py::"ItemType.CLAIM: frozenset"': 6b1055497be677ec
 reviewed:
   by: Ivan Lytvynenko
   date: 2026-12-28

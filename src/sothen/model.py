@@ -440,6 +440,21 @@ class ClaimStatus(StrEnum):
 LONG_STATEMENT = 300
 
 
+_COMMIT = re.compile(r"^[0-9a-f]{7,64}$")
+
+
+def _commit(value: object) -> str:
+    # A hash, not a branch or tag name, which would move and freeze nothing.
+    if isinstance(value, int) and not isinstance(value, bool):
+        raise ValueError(f"quote a hash of digits only: '{value}'")
+    if not isinstance(value, str) or not _COMMIT.match(value):
+        raise ValueError("use a commit hash of 7 to 64 lowercase hex characters, such as 462e257")
+    return value
+
+
+Commit = Annotated[str, PlainValidator(_commit)]
+
+
 class Claim(Model):
     """One sentence currently believed, with what it rests on. Its basis is derived from the
     `basis` entries: the strongest entry counts, and a claim with no entries is `asserted`. Paths
@@ -472,6 +487,12 @@ class Claim(Model):
     arguments goes in a short wrapper script. sothen shows it and never runs it. Needed, unless a
     `script` entry is given, on a claim with a `run` or `dataset` entry. Editing it flags
     nothing."""
+    snapshot_of: Commit | None = None
+    """Only for a claim about how the project was at one commit, such as the problem a decision
+    fixed: the commit, as a hash of at least 7 characters. The statement then needs no commit.
+    `check` confirms that git has the commit and reads each `code` entry there, so later edits
+    and deletions flag nothing. A claim a decision relies on holding today takes none, even if it
+    was first seen at a commit."""
 
 
 # ---- questions ----

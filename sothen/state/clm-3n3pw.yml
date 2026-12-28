@@ -1,5 +1,5 @@
 parts:
-  src/sothen/rules.py::_missing_recheck: fc89d41f3a29d6cc
+  src/sothen/rules.py::_missing_recheck: beae1ebf4d8920e8
 reviewed:
   by: Ivan Lytvynenko
   date: 2026-12-28

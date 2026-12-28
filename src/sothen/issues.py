@@ -51,6 +51,7 @@ class Code(StrEnum):
     UNTRACKED_PATH = "untracked-path"
     PART_MISSING = "part-missing"
     PART_CHANGED = "part-changed"
+    UNKNOWN_COMMIT = "unknown-commit"
     # settings
     UNKNOWN_IGNORE = "unknown-ignore"
     # questions
@@ -143,21 +144,30 @@ SPEC: dict[Code, CodeSpec] = {
     Code.MISSING_PATH: CodeSpec(
         _E,
         "an active claim's reproduce, script or code path does not exist under the project root,"
-        " or a reproduce or script path is not a file",
+        " or a reproduce or script path is not a file; a code path of a claim with snapshot_of"
+        " is looked up at that commit",
     ),
     Code.UNTRACKED_PATH: CodeSpec(
         _W,
         "an active claim's reproduce, script or code path exists but git does not track it;"
-        " not checked outside a git repo",
+        " not checked outside a git repo, nor for the code path of a claim with snapshot_of",
     ),
     Code.PART_MISSING: CodeSpec(
         _E,
         "git finds no function an active claim's code entry names, or finds its quoted text on no"
         " line or on more than one; not checked outside a git repo, and a function not before the"
-        " first commit",
+        " first commit; for a claim with snapshot_of, looked for at that commit",
     ),
     Code.PART_CHANGED: CodeSpec(
-        _E, "the text of a code part an active claim names changed since the last `sothen clear`"
+        _E,
+        "the text of a code part an active claim names changed since the last `sothen clear`;"
+        " a claim with snapshot_of is read at a fixed commit and never gets it",
+    ),
+    Code.UNKNOWN_COMMIT: CodeSpec(
+        _E,
+        "git has no commit an active claim's snapshot_of names, or the short hash names several;"
+        " not checked outside a git repo or in a shallow clone, where its code entries are not"
+        " read either",
     ),
     Code.UNKNOWN_IGNORE: CodeSpec(_W, "an `[[ignore]]` entry in sothen.toml names no item"),
     Code.NO_OPTIONS: CodeSpec(_E, "a question has no options"),

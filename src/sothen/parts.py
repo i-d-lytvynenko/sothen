@@ -7,6 +7,7 @@ import re
 import shutil
 import subprocess
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
 
 from sothen.model import Claim, CodeBasis, CodePart
@@ -53,23 +54,78 @@ def _git(project: Path, args: list[str]) -> subprocess.CompletedProcess[str] | N
         return None
 
 
-def find_part(project: Path, path: str, part: CodePart) -> PartResult | None:
-    """None when git cannot tell: no git, no repo, no commit yet, or a file git does not track.
-    Reads the working tree, so an uncommitted rename is seen (clm-8cc48)."""
+class CommitState(StrEnum):
+    FOUND = "found"
+    MISSING = "missing"
+    """git has no such commit, or the short hash names several."""
+    UNKNOWN = "unknown"
+    """git cannot tell: no git, no repo, or a shallow clone that may lack the commit."""
+
+
+@dataclass(frozen=True)
+class CommitResult:
+    state: CommitState
+    problem: str | None = None
+
+
+def find_commit(project: Path, commit: str) -> CommitResult:
+    result = _git(project, ["rev-parse", "--verify", "--quiet", f"{commit}^{{commit}}"])
+    if result is None:
+        return CommitResult(CommitState.UNKNOWN)
+    if result.returncode == 0:
+        return CommitResult(CommitState.FOUND)
+    # A shallow clone, as in CI with the default checkout, cannot tell a bad commit from one it
+    # did not fetch (q-32vsf), and outside a repo there is nothing to look in.
+    shallow = _git(project, ["rev-parse", "--is-shallow-repository"])
+    if shallow is None or shallow.returncode != 0 or shallow.stdout.strip() != "false":
+        return CommitResult(CommitState.UNKNOWN)
+    named = _git(project, ["rev-parse", "--disambiguate=" + commit]) if len(commit) < 40 else None
+    if named is not None and len(named.stdout.split()) > 1:
+        return CommitResult(CommitState.MISSING, f"the hash {commit} names several objects")
+    return CommitResult(CommitState.MISSING, f"git has no commit {commit}")
+
+
+def _tree_path(path: str) -> str:
+    relative = os.path.normpath(path).replace(os.sep, "/")
+    return "" if relative == "." else relative
+
+
+def path_at_commit(project: Path, commit: str, path: str, must_be_file: bool) -> str | None:
+    """Why the path is wrong at a commit git has, or None when it is fine or git cannot tell."""
     relative = os.path.normpath(path)
-    if (
-        os.path.isabs(relative)
-        or relative.split(os.sep)[0] == ".."
-        or not (project / path).is_file()
-    ):
+    if os.path.isabs(relative) or relative.split(os.sep)[0] == "..":
+        return f"is outside {project}"
+    result = _git(project, ["cat-file", "-t", f"{commit}:{_tree_path(path)}"])
+    if result is None:
+        return None
+    if result.returncode != 0:
+        return f"does not exist at commit {commit}"
+    if must_be_file and result.stdout.strip() != "blob":
+        return f"is not a file at commit {commit}"
+    return None
+
+
+def find_part(
+    project: Path, path: str, part: CodePart, commit: str | None = None
+) -> PartResult | None:
+    """None when git cannot tell: no git, no repo, no commit yet, or a file git does not track.
+    Without a commit it reads the working tree, so an uncommitted rename is seen (clm-8cc48).
+    With one, the caller has confirmed git has it."""
+    relative = os.path.normpath(path)
+    if os.path.isabs(relative) or relative.split(os.sep)[0] == "..":
+        return None
+    if commit is not None:
+        if path_at_commit(project, commit, path, must_be_file=True) is not None:
+            return None
+    elif not (project / path).is_file():
         return None
     if part.text is not None:
-        return _find_text(project, path, part.text)
-    return _find_function(project, path, part.names)
+        return _find_text(project, path, part.text, commit)
+    return _find_function(project, path, part.names, commit)
 
 
-def _find_text(project: Path, path: str, text: str) -> PartResult | None:
-    hunks = _grep_hunks(project, path, text)
+def _find_text(project: Path, path: str, text: str, commit: str | None) -> PartResult | None:
+    hunks = _grep_hunks(project, path, text, commit)
     if hunks is None:
         return None
     matches = [n for hunk in hunks for n, is_match, _ in hunk if is_match]
@@ -79,9 +135,13 @@ def _find_text(project: Path, path: str, text: str) -> PartResult | None:
     return _hash_hunk(hunks, matches[0])
 
 
-def _find_function(project: Path, path: str, names: tuple[str, ...]) -> PartResult | None:
+def _find_function(
+    project: Path, path: str, names: tuple[str, ...], commit: str | None
+) -> PartResult | None:
     """Each name is searched from the end of the range of the name before it, so a method is
     found after its class (clm-sgigp)."""
+    # Each keeps blame from reading history (clm-8cc48). `C..C` would read the working tree.
+    revision = f"{commit}^!" if commit is not None else "HEAD.."
     previous: tuple[int, int] | None = None
     lines: dict[int, str] = {}
     for index, name in enumerate(names):
@@ -95,7 +155,7 @@ def _find_function(project: Path, path: str, names: tuple[str, ...]) -> PartResu
                 *ranges,
                 "-L",
                 f":{_NOT_NAME}{name}{_NOT_NAME}",
-                "HEAD..",
+                revision,
                 "--",
                 path,
             ],
@@ -114,7 +174,7 @@ def _find_function(project: Path, path: str, names: tuple[str, ...]) -> PartResu
         previous = (min(found), max(found))
     assert previous is not None
     start = previous[0]
-    hunks = _grep_hunks(project, path, lines[start])
+    hunks = _grep_hunks(project, path, lines[start], commit)
     if hunks is None:
         return None
     return _hash_hunk(hunks, start)
@@ -137,11 +197,12 @@ def _blame_lines(porcelain: str) -> dict[int, str]:
 Hunk = list[tuple[int, bool, str]]
 
 
-def _grep_hunks(project: Path, path: str, text: str) -> list[Hunk] | None:
+def _grep_hunks(project: Path, path: str, text: str, commit: str | None) -> list[Hunk] | None:
     """The hunks `git grep -W` prints for a fixed text: (line number, is a match, text)."""
+    at = [commit] if commit is not None else []
     result = _git(
         project,
-        ["grep", "-h", "-n", "-W", "--no-column", "--no-color", "-F", "-e", text, "--", path],
+        ["grep", "-h", "-n", "-W", "--no-column", "--no-color", "-F", "-e", text, *at, "--", path],
     )
     if result is None or result.returncode not in (0, 1):
         return None
@@ -164,11 +225,31 @@ def _hash_hunk(hunks: list[Hunk], line: int) -> PartResult | None:
     return None
 
 
-def part_results(project: Path, claims: list[Claim]) -> dict[str, PartResult | None]:
-    """The result for each named part of the claims, by code entry."""
-    results: dict[str, PartResult | None] = {}
+def pinned_parts(claim: Claim) -> list[tuple[str, str, CodePart]]:
+    """The named parts `clear` pins. A snapshot's parts are read at a fixed commit, so their text
+    cannot change and needs no pin."""
+    return named_parts(claim) if claim.snapshot_of is None else []
+
+
+PartKey = tuple[str, str | None]
+"""A code entry and the commit it is read at, or None for the working tree."""
+
+
+def part_results(
+    project: Path, claims: list[Claim], commits: dict[str, CommitResult] | None = None
+) -> dict[PartKey, PartResult | None]:
+    """The result for each named part of the claims. A snapshot's parts are looked for only at a
+    commit git has, which `commits` says, or which is looked up when it is not given."""
+    results: dict[PartKey, PartResult | None] = {}
+    known = dict(commits or {})
     for claim in claims:
+        commit = claim.snapshot_of
+        if commit is not None:
+            if commit not in known:
+                known[commit] = find_commit(project, commit)
+            if known[commit].state is not CommitState.FOUND:
+                continue
         for code, path, part in named_parts(claim):
-            if code not in results:
-                results[code] = find_part(project, path, part)
+            if (code, commit) not in results:
+                results[(code, commit)] = find_part(project, path, part, commit)
     return results

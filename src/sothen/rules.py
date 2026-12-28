@@ -46,7 +46,17 @@ from sothen.model import (
     UrlBasis,
     item_type_of,
 )
-from sothen.parts import PartResult, named_parts, part_results
+from sothen.parts import (
+    CommitResult,
+    CommitState,
+    PartKey,
+    PartResult,
+    find_commit,
+    named_parts,
+    part_results,
+    path_at_commit,
+    pinned_parts,
+)
 
 REPEATED_URL_MIN = 3
 
@@ -154,14 +164,17 @@ def assess(snapshot: Snapshot, config: Config, today: date) -> Assessment:
         for item in snapshot.items.values()
         if isinstance(item.data, Claim) and item.data.status is ClaimStatus.ACTIVE
     ]
-    parts = part_results(config.root.parent, active)
+    commits = {
+        commit: find_commit(config.root.parent, commit)
+        for commit in sorted({c.snapshot_of for c in active if c.snapshot_of is not None})
+    }
+    parts = part_results(config.root.parent, active, commits)
+    reads = _Reads(untracked, commits, parts)
     for item in snapshot.items.values():
         issues.extend(_required_fields(config, item))
         match item.data:
             case Claim() as claim:
-                issues.extend(
-                    _claim_issues(snapshot, config, bases, untracked, parts, item.id, claim)
-                )
+                issues.extend(_claim_issues(snapshot, config, bases, reads, item.id, claim))
             case Source() as source:
                 issues.extend(_source_issues(snapshot, config, item.id, source))
             case Question() as question:
@@ -379,7 +392,7 @@ def _state_issues(snapshot: Snapshot) -> Iterator[Issue]:
                 f"`sothen clear {item_id}`",
             )
         named = (
-            {code for code, _, _ in named_parts(claim)}
+            {code for code, _, _ in pinned_parts(claim)}
             if (claim := snapshot.claim(item_id)) is not None
             else set[str]()
         )
@@ -433,12 +446,20 @@ def _missing_recheck(config: Config, item_id: str, claim: Claim, kind: Basis) ->
         )
 
 
+@dataclass(frozen=True)
+class _Reads:
+    """What git said about the paths, commits and code parts active claims name."""
+
+    untracked: set[str]
+    commits: dict[str, CommitResult]
+    parts: dict[PartKey, PartResult | None]
+
+
 def _claim_issues(
     snapshot: Snapshot,
     config: Config,
     bases: dict[str, DerivedBasis],
-    untracked: set[str],
-    parts: dict[str, PartResult | None],
+    reads: _Reads,
     item_id: str,
     claim: Claim,
 ) -> Iterator[Issue]:
@@ -478,34 +499,78 @@ def _claim_issues(
             "no question or claim cites this claim",
             "cite it from the item that rests on it, or delete it if nothing does",
         )
-    yield from _reproduction_issues(config, untracked, item_id, claim)
-    yield from _part_issues(snapshot, config, untracked, parts, item_id, claim)
+    yield from _reproduction_issues(config, reads.untracked, item_id, claim)
+    if claim.snapshot_of is None:
+        yield from _part_issues(snapshot, config, reads, item_id, claim)
+    else:
+        yield from _snapshot_issues(config, reads, item_id, claim, claim.snapshot_of)
+
+
+def _code_paths(claim: Claim) -> list[tuple[str, bool]]:
+    """(path, must be a file) for each code entry. A code entry may name a folder, unless it
+    names a part of a file."""
+    return [(e.path, e.part is not None) for e in claim.basis if isinstance(e, CodeBasis)]
 
 
 def _named_paths(claim: Claim) -> list[tuple[str, str, bool]]:
-    """(field name, path, must be a file) for each project path the claim names. A code entry
-    may name a folder, unless it names a part of a file."""
+    """(field name, path, must be a file) for each path the claim names in the working tree. A
+    snapshot's code entries are read at its commit instead."""
     named = [("reproduce", claim.reproduce, True)] if claim.reproduce is not None else []
     named += [("script", e.script, True) for e in claim.basis if isinstance(e, ScriptBasis)]
-    named += [("code", e.path, e.part is not None) for e in claim.basis if isinstance(e, CodeBasis)]
+    if claim.snapshot_of is None:
+        named += [("code", path, must_be_file) for path, must_be_file in _code_paths(claim)]
     return named
 
 
+def _snapshot_issues(
+    config: Config, reads: _Reads, item_id: str, claim: Claim, commit: str
+) -> Iterator[Issue]:
+    """Code entries are looked up at the commit, and only when git has it: a shallow clone may
+    lack it, and outside a repo there is nothing to read (q-32vsf)."""
+    found = reads.commits.get(commit)
+    if found is None or found.state is CommitState.UNKNOWN:
+        return
+    if found.state is CommitState.MISSING:
+        yield Issue(
+            Code.UNKNOWN_COMMIT,
+            item_id,
+            f"snapshot_of: {found.problem}",
+            "fix the hash; a commit lost to a squash merge is on the main branch under a new hash",
+        )
+        return
+    project = config.root.parent
+    for path, must_be_file in _code_paths(claim):
+        problem = path_at_commit(project, commit, path, must_be_file)
+        if problem is not None:
+            yield Issue(
+                Code.MISSING_PATH,
+                item_id,
+                f"code path {path!r} {problem}",
+                "paths are relative to the folder that holds sothen/",
+            )
+    for code, path, _ in named_parts(claim):
+        if path_at_commit(project, commit, path, must_be_file=True) is not None:
+            continue
+        result = reads.parts.get((code, commit))
+        if result is not None and result.hash is None:
+            yield Issue(
+                Code.PART_MISSING,
+                item_id,
+                f"code part {code!r} at commit {commit}: {result.problem}",
+                "fix the name to the one the file had at that commit",
+            )
+
+
 def _part_issues(
-    snapshot: Snapshot,
-    config: Config,
-    untracked: set[str],
-    parts: dict[str, PartResult | None],
-    item_id: str,
-    claim: Claim,
+    snapshot: Snapshot, config: Config, reads: _Reads, item_id: str, claim: Claim
 ) -> Iterator[Issue]:
     """A part of a missing or untracked file is not looked for: those paths are flagged already."""
     state = snapshot.states.get(item_id)
     unpinned: list[str] = []
-    for code, path, _ in named_parts(claim):
-        if path in untracked or _path_problem(config.root.parent, path, must_be_file=True):
+    for code, path, _ in pinned_parts(claim):
+        if path in reads.untracked or _path_problem(config.root.parent, path, must_be_file=True):
             continue
-        result = parts.get(code)
+        result = reads.parts.get((code, None))
         if result is None:
             continue
         if result.hash is None:

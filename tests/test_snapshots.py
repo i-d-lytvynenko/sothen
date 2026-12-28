@@ -1,0 +1,152 @@
+import subprocess
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from sothen import actions
+from sothen.issues import Code
+from tests.helpers import LedgerDir, git_repo
+from tests.test_parts import SOURCE, code_claim, commit, edit, messages, pin
+
+
+def head(project: Path) -> str:
+    result = subprocess.run(
+        ["git", "-C", str(project), "rev-parse", "HEAD"], capture_output=True, text=True, check=True
+    )
+    return result.stdout.strip()
+
+
+@pytest.fixture
+def project(ledger: LedgerDir) -> Path:
+    project = ledger.root.parent
+    git_repo(project)
+    (project / "mod.py").write_text(SOURCE)
+    (project / "lib").mkdir()
+    (project / "lib" / "a.py").write_text("A = 1\n")
+    (project / ".gitattributes").write_text("*.py diff=python\n")
+    commit(project)
+    return project
+
+
+def snapshot_claim(at: object, *codes: str, **extra: Any) -> dict[str, Any]:
+    return code_claim(*codes, snapshot_of=at, **extra)
+
+
+READ_ISSUES = {
+    Code.MISSING_PATH,
+    Code.UNTRACKED_PATH,
+    Code.PART_MISSING,
+    Code.PART_CHANGED,
+    Code.UNPINNED,
+    Code.UNKNOWN_COMMIT,
+}
+
+
+def test_a_snapshot_is_read_at_its_commit_after_edits_renames_and_deletion(
+    ledger: LedgerDir, project: Path
+) -> None:
+    at = head(project)
+    ledger.write(
+        "clm-aaaaa", snapshot_claim(at, "mod.py::test_limit", 'mod.py::"LIMIT = 3"', "lib")
+    )
+    assert ledger.codes("clm-aaaaa") & READ_ISSUES == set()
+
+    edit(project, "LIMIT = 3", "LIMIT = 4")
+    edit(project, "def test_limit", "def test_limits")
+    assert ledger.codes("clm-aaaaa") & READ_ISSUES == set()
+
+    (project / "mod.py").unlink()
+    (project / "lib" / "a.py").unlink()
+    commit(project)
+    assert ledger.codes("clm-aaaaa") & READ_ISSUES == set()
+
+
+def test_a_short_hash_is_enough(ledger: LedgerDir, project: Path) -> None:
+    ledger.write("clm-aaaaa", snapshot_claim(head(project)[:7], "mod.py::Other.load"))
+
+    assert ledger.codes("clm-aaaaa") & READ_ISSUES == set()
+
+
+def test_a_snapshot_names_what_was_at_its_commit(ledger: LedgerDir, project: Path) -> None:
+    at = head(project)
+    (project / "new.py").write_text("def f():\n    pass\n")
+    edit(project, "def test_other", "def test_new")
+    commit(project)
+    ledger.write("clm-aaaaa", snapshot_claim(at, "new.py", "mod.py::test_new", "mod.py::lib"))
+    ledger.write("clm-bbbbb", snapshot_claim(at, "lib::A"))
+
+    assert sorted(messages(ledger, Code.MISSING_PATH)) == [
+        f"code path 'lib' is not a file at commit {at}",
+        f"code path 'new.py' does not exist at commit {at}",
+    ]
+    assert sorted(messages(ledger, Code.PART_MISSING)) == [
+        f"code part 'mod.py::lib' at commit {at}: git finds no function named lib",
+        f"code part 'mod.py::test_new' at commit {at}: git finds no function named test_new",
+    ]
+
+
+@pytest.mark.usefixtures("project")
+def test_a_commit_git_does_not_have_fails_and_nothing_is_read_there(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", snapshot_claim("abcdef1", "gone.py::f"))
+
+    assert messages(ledger, Code.UNKNOWN_COMMIT) == ["snapshot_of: git has no commit abcdef1"]
+    assert ledger.codes("clm-aaaaa") & READ_ISSUES == {Code.UNKNOWN_COMMIT}
+
+
+def test_a_dead_snapshot_is_not_read(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", snapshot_claim("abcdef1", "gone.py", status="refuted"))
+
+    assert ledger.codes("clm-aaaaa") & READ_ISSUES == set()
+
+
+def test_outside_a_git_repo_a_snapshot_is_not_read(ledger: LedgerDir) -> None:
+    ledger.write("clm-aaaaa", snapshot_claim("abcdef1", "gone.py::f"))
+
+    assert ledger.codes("clm-aaaaa") & READ_ISSUES == set()
+
+
+def test_a_shallow_clone_skips_a_commit_it_lacks(project: Path) -> None:
+    old = head(project)
+    edit(project, "LIMIT = 3", "LIMIT = 4")
+    commit(project)
+    clone = project.parent / "clone"
+    subprocess.run(
+        ["git", "clone", "-q", "--depth", "1", f"file://{project}", str(clone)], check=True
+    )
+    cloned = LedgerDir(clone / "sothen")
+    (cloned.root / "claims").mkdir(exist_ok=True)
+    cloned.write("clm-aaaaa", snapshot_claim(old, "gone.py::f"))
+    cloned.write("clm-bbbbb", snapshot_claim(head(clone), "gone.py"))
+
+    assert cloned.codes("clm-aaaaa") & READ_ISSUES == set()
+    assert cloned.codes("clm-bbbbb") & READ_ISSUES == {Code.MISSING_PATH}
+
+
+def test_clear_pins_no_part_of_a_snapshot(ledger: LedgerDir, project: Path) -> None:
+    ledger.write("clm-aaaaa", code_claim("mod.py::test_limit"))
+    pin(ledger)
+    ledger.write("clm-aaaaa", snapshot_claim(head(project), "mod.py::test_limit"))
+
+    assert messages(ledger, Code.STALE_ACCEPT) == [
+        "state pins code part 'mod.py::test_limit', which clm-aaaaa no longer names"
+    ]
+    actions.clear(ledger.snapshot(), ledger.root, ["clm-aaaaa"])
+    assert not (ledger.root / "state" / "clm-aaaaa.yml").exists()
+    assert ledger.codes("clm-aaaaa") & ({Code.STALE_ACCEPT} | READ_ISSUES) == set()
+
+
+def test_adding_snapshot_of_flags_the_citers(ledger: LedgerDir, project: Path) -> None:
+    ledger.write("clm-aaaaa", code_claim("mod.py"))
+    ledger.write("clm-bbbbb", {"title": "t", "statement": "s", "basis": [{"claim": "clm-aaaaa"}]})
+    pin(ledger)
+    ledger.write("clm-aaaaa", snapshot_claim(head(project), "mod.py"))
+
+    assert Code.CITES_CHANGED in ledger.codes("clm-bbbbb")
+
+
+@pytest.mark.parametrize("value", ["main", "HEAD~1", "abc12", "ABCDEF1", 1234567])
+def test_snapshot_of_takes_only_a_hash(ledger: LedgerDir, value: object) -> None:
+    ledger.write("clm-aaaaa", snapshot_claim(value))
+
+    assert Code.SCHEMA in ledger.codes("clm-aaaaa")

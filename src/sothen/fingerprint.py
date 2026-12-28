@@ -10,7 +10,9 @@ MEANING_FIELDS: dict[ItemType, frozenset[str]] = {
     ItemType.SOURCE: frozenset(
         {"source_type", "url", "publisher", "channel", "published", "local_copy", "sha256"}
     ),
-    ItemType.CLAIM: frozenset({"statement", "status", "superseded_by", "basis", "reasoning"}),
+    ItemType.CLAIM: frozenset(
+        {"statement", "status", "superseded_by", "basis", "reasoning", "snapshot_of"}
+    ),
     # Questions are never cited; their fingerprint only dates the last review.
     ItemType.QUESTION: frozenset(Question.model_fields) - {"title"},
 }

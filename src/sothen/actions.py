@@ -18,7 +18,7 @@ from sothen.model import (
     Question,
     ReviewStamp,
 )
-from sothen.parts import part_results
+from sothen.parts import part_results, pinned_parts
 from sothen.store import is_blank_template, item_path, state_path, write_state
 
 
@@ -36,11 +36,11 @@ def _part_pins(snapshot: Snapshot, root: Path, item_id: str, keep: bool) -> dict
     """A pin for each code part the claim names: the current hash, or with `keep` the old pin if
     there is one. A part git cannot find, or cannot look for, keeps its old pin."""
     claim = snapshot.claim(item_id)
-    if claim is None:
+    if claim is None or not pinned_parts(claim):
         return {}
     old = snapshot.states.get(item_id, ItemState()).parts
     pins: dict[str, str] = {}
-    for code, result in part_results(root.parent, [claim]).items():
+    for (code, _), result in part_results(root.parent, [claim]).items():
         current = result.hash if result is not None else None
         pin = old.get(code) if keep or current is None else current
         if pin := pin or current:
