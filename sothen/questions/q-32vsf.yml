@@ -24,9 +24,10 @@ options:
       so later edits flag nothing. show and the viewer mark each claim read at a commit.
   - id: claim-commit-guard
     text: >-
-      claim-commit, and check warns when a claim with snapshot_of has a code entry that names a test
-      file, such as one under tests/ or named test_*.py, since the help asks a live claim to cite a
-      test and a snapshot has no reason to.
+      claim-commit, and check warns when a claim with snapshot_of has a code entry under a test
+      path, since the help asks a live claim to cite a test and a snapshot has no reason to. Test
+      paths are a list of globs in sothen.toml, test_paths, which defaults to pytest's test file
+      names, test_*.py and *_test.py, so a project in another language sets it to get the warning.
 criteria:
   - id: survives-deletion
     kind: must
@@ -200,6 +201,12 @@ open_checks:
       Does an agent given a field named snapshot_of, with its doc, still put it on standing claims?
       Give agents tasks that write standing and snapshot claims and count the misplaced fields.
     criterion: live-not-frozen
+  - text: >-
+      How many ML projects keep their tests in files that pytest's default names match? Those get
+      the test path warning with no setup; the rest get it only after setting test_paths, and not at
+      all for tests written inside a code file, as Rust unit tests are.
+    criterion: live-not-frozen
+    option: claim-commit-guard
 holds_if: [clm-md964]
 notes: >-
   Situations. Start: a snapshot of code, a test that read the repo. During: a file the snapshot
