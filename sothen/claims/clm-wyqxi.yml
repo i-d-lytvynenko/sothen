@@ -1,0 +1,11 @@
+title: Projects refactor from time to time, so files that claims cite get renamed
+statement: >-
+  Projects that keep a sothen ledger, ML projects among them, refactor from time to time, so a file
+  that a claim cites can be renamed or deleted, and sothen should handle that.
+status: active
+recheck_by: 2027-01-28
+basis:
+  - said: >-
+      The maintainer of sothen said to assume that refactors happen from time to time, so renames
+      can happen and sothen should be able to handle them.
+    said_on: 2026-12-28

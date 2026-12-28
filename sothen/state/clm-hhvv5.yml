@@ -1,0 +1,7 @@
+parts:
+  tests/test_parts.py::test_an_edit_to_the_part_flags_the_claim_until_cleared: d6bbbecca5763a94
+  tests/test_parts.py::test_an_uncommitted_rename_is_seen: a3cfa0300d9ecf4e
+reviewed:
+  by: Ivan Lytvynenko
+  date: 2026-12-28
+  fingerprint: 0482dfd5c2c6e199

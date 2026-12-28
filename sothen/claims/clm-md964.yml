@@ -1,0 +1,13 @@
+title: MLflow records the git commit of a run
+statement: >-
+  MLflow sets a system tag on each run, mlflow.source.git.commit, that holds the git commit hash
+  when the run is started from a git repo.
+status: active
+recheck_by: 2027-06-28
+basis:
+  - url: https://mlflow.org/docs/latest/ml/tracking/tracking-api/
+    publisher: MLflow
+    source_type: official
+    quote: "MLflow automatically sets several system tags to capture execution context"
+    locator: "System Tags Reference table, row mlflow.source.git.commit: Git commit hash, When run from git repo"
+    accessed: 2026-12-28

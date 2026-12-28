@@ -1,0 +1,7 @@
+title: check asks for a recheck date by a claim's basis
+statement: >-
+  The ledger check asks for a recheck date on a claim by its derived basis: always on a
+  web-sourced claim, and on a personal one only when [recheck] personal is set in sothen.toml.
+status: active
+basis:
+  - code: src/sothen/rules.py::_missing_recheck

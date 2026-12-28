@@ -1,0 +1,8 @@
+title: check reports a misspelled field of a basis entry
+statement: >-
+  The ledger check reports a schema error, with the fields the entry takes, when a basis entry or
+  an item has a field it does not know, such as a misspelled one.
+status: active
+basis:
+  - code: tests/test_loading.py::test_misspelled_field_is_reported_at_its_path
+  - code: tests/test_loading.py::test_unknown_field_hint_lists_the_fields_of_its_entry

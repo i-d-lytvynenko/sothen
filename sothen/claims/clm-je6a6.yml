@@ -1,0 +1,12 @@
+title: In one test, check passed a claim that named a commit that does not exist
+statement: >-
+  In one test, the ledger check reported no error and no warning about the commit on a claim whose
+  statement said "At commit deadbee1", a hash that was not in the repo.
+status: active
+recheck_by: 3026-12-28
+basis:
+  - test: >-
+      In a new git repo with a new ledger, wrote one claim with that statement and a test entry and
+      ran sothen check, which reported only claim-unused.
+    done_on: 2026-12-28
+reasoning: check reads no commit from a claim's text.

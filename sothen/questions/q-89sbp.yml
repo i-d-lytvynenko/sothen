@@ -1,0 +1,209 @@
+title: How a claim says it needs no recheck date
+question: How should a claim say that it needs no recheck date?
+mode: choose
+state: open
+scope: >-
+  Covers claims about a fixed past event, whatever their basis: a one-time test, a measurement on
+  a stated day, a snapshot that names a commit, a person's report of what happened, or a web page
+  that reports a fixed result. Claims about something that can still change, such as a person's
+  intent or belief or a page's current content, keep their recheck dates and are left out. Decided
+  questions that are final have the same gap with revisit and are left for a question of their own.
+options:
+  - id: baseline
+    text: >-
+      Already possible: a far date such as 3026-12-27 on the claim.
+  - id: split-personal
+    text: >-
+      The [recheck] table in sothen.toml takes a said key and a test key in place of the personal
+      key, so a ledger can ask for dates on said claims and not on test claims.
+  - id: never
+    text: >-
+      recheck_by on a claim can be never, and check then asks for no date.
+  - id: as-of
+    text: >-
+      A claim can take an as_of field, a date or a commit, which says the statement is about that
+      moment; check then asks for no recheck date. as_of is a meaning field, so adding it flags the
+      claim's citers.
+  - id: split-personal-as-of
+    text: >-
+      split-personal and as-of together: claims with only test entries need nothing, and other
+      claims about a fixed past event take as_of.
+criteria:
+  - id: no-fake-date
+    kind: must
+    text: >-
+      A claim about a fixed past event passes check without a made-up date or an [[ignore]]
+      entry.
+  - id: change-still-warned
+    kind: must
+    text: >-
+      A claim about something that can still change, such as anyone's intent or belief or a page's
+      current content, is still warned when it has no recheck date, so opting out is not an easy
+      way to skip the date.
+  - id: few-steps
+    kind: consider
+    text: The proper form takes the fewest steps for a person or agent writing the claim.
+  - id: reader-sees-why
+    kind: consider
+    text: A reader can tell from the item why it never goes stale.
+  - id: easy-move
+    kind: consider
+    text: >-
+      Existing ledgers move over easily, such as this repo's 24 claims dated 3026 and the migrated
+      ledgers' own.
+evidence:
+  - claim: clm-6jtaa
+    criterion: change-still-warned
+    effect: supports
+    note: >-
+      Claims about intents and beliefs count as personal, as one-time tests do, so a way to skip
+      the date must not reach them.
+  - claim: clm-76wfd
+    criterion: no-fake-date
+    effect: against
+    note: All 24 needed a made-up date.
+    option: baseline
+  - claim: clm-76wfd
+    criterion: no-fake-date
+    effect: against
+    note: >-
+      Only the 21 with a test entry would need no date; the 2 said reports and the survey result
+      still would.
+    option: split-personal
+  - claim: clm-76wfd
+    criterion: no-fake-date
+    effect: supports
+    note: >-
+      Each of the 24 is about a fixed past event, which this option lets a claim say without a date.
+    option: [never, as-of, split-personal-as-of]
+  - claim: clm-3n3pw
+    criterion: change-still-warned
+    effect: supports
+    note: >-
+      Said claims are warned while [recheck] personal is set; skipping the date means typing a
+      made-up one.
+    option: baseline
+  - claim: clm-9ywup
+    criterion: change-still-warned
+    effect: supports
+    note: >-
+      Today one setting covers both kinds of entry; this option gives each its own key, so said
+      claims stay warned while tests go free.
+    option: [split-personal, split-personal-as-of]
+  - claim: clm-688nu
+    criterion: change-still-warned
+    effect: against
+    note: Writing never on a cited claim flags no citer, so no one is asked to confirm it.
+    option: never
+  - claim: clm-6wppd
+    criterion: few-steps
+    effect: supports
+    note: The date the template filled in is changed in one edit, to a far year or to never.
+    option: [baseline, never]
+  - claim: clm-6wppd
+    criterion: few-steps
+    effect: against
+    note: >-
+      The template still fills in a date on a claim with only a test entry, which goes stale and
+      flags its citers unless the writer removes it.
+    option: [split-personal, split-personal-as-of]
+  - claim: clm-gk9rj
+    criterion: few-steps
+    effect: against
+    note: >-
+      A test or said entry already holds its date, so as_of repeats it.
+    option: as-of
+  - claim: clm-qrcv9
+    criterion: few-steps
+    effect: supports
+    note: In one task, 14 of 20 new claims were of this kind, so the steps are paid often.
+  - claim: clm-76wfd
+    criterion: easy-move
+    effect: supports
+    note: The 24 dates stay as they are.
+    option: baseline
+  - claim: clm-76wfd
+    criterion: easy-move
+    effect: supports
+    note: >-
+      A script can delete or replace the 3026 dates: all 24 under never, the 21 with a test entry
+      under split-personal.
+    option: [split-personal, never]
+  - claim: clm-gk9rj
+    criterion: easy-move
+    effect: supports
+    note: >-
+      A script can fill as_of from said_on or done_on for 23 of the 24; the survey result needs its
+      date by hand, since the access date is not the day of the survey.
+    option: [as-of, split-personal-as-of]
+  - claim: clm-m8th7
+    criterion: reader-sees-why
+    effect: supports
+    note: >-
+      Under any option, the past tense and the named commit or day in the text tell a reader the
+      claim is about a past moment. Only the snapshot rule is in the help; the title rule is this
+      ledger's own.
+    option: [baseline, split-personal, never, as-of, split-personal-as-of]
+  - claim: clm-4ueth
+    criterion: change-still-warned
+    effect: against
+    note: >-
+      An agent cleared flags in bulk without reading the items; as_of on an intent flags its citers,
+      but those flags can be cleared the same way.
+    option: [as-of, split-personal-as-of]
+  - claim: clm-6wppd
+    criterion: few-steps
+    effect: against
+    note: The date the template filled in has to be removed as well as as_of added.
+    option: as-of
+  - claim: clm-z3s48
+    criterion: change-still-warned
+    effect: against
+    note: >-
+      never reads as a sensible choice, so it would be written on claims that can still change more
+      often than a far date is.
+    option: never
+  - claim: clm-z3s48
+    criterion: change-still-warned
+    effect: supports
+    note: >-
+      A far date feels like a hack, which holds a writer back from typing it on a claim that can
+      still change.
+    option: baseline
+  - claim: clm-y9w9p
+    criterion: change-still-warned
+    effect: against
+    note: >-
+      With test claims freed of dates, claims like these two lose their warning, though a later
+      release can make them false.
+    option: [split-personal, split-personal-as-of]
+  - claim: clm-3d46b
+    criterion: reader-sees-why
+    effect: against
+    note: A reader sees only the year; none of the 24 says why it needs no recheck.
+    option: baseline
+  - claim: clm-z3s48
+    criterion: reader-sees-why
+    effect: against
+    note: A date in 3026 reads as a hack, not as a statement that the claim needs no recheck.
+    option: baseline
+  - claim: clm-z3s48
+    criterion: reader-sees-why
+    effect: supports
+    note: never reads as a deliberate statement that the claim needs no recheck.
+    option: never
+  - claim: clm-3d46b
+    criterion: reader-sees-why
+    effect: against
+    note: The said and url claims keep a date in 3026, which says nothing of why.
+    option: split-personal
+open_checks:
+  - text: Count the claims with far recheck dates in the migrated ledgers, by basis.
+    criterion: easy-move
+notes: >-
+  Gaps every option shares: none notices an edit that turns a fixed claim into a live one, and an
+  intent marked as fixed is caught only by a person who reviews it.
+chosen: null
+probability: null
+decided_on: null
+revisit: null

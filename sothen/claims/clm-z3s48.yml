@@ -1,0 +1,13 @@
+title: A recheck date of never would be written wrongly more often than a far date
+statement: >-
+  If recheck_by could be never, writers of claims, agents most of all, would mark a claim about
+  something that can still change as never needing a recheck more often than they now type a date
+  in 3026, since never reads as a sensible choice and a far date as a hack.
+status: active
+recheck_by: 2027-01-28
+basis:
+  - said: >-
+      The maintainer of sothen said that a date in 3026 feels like a hack, while never sounds like
+      a sensible choice in many cases, so never would lead to more wrong automatic decisions.
+    said_on: 2026-12-28
+reasoning: A prediction; nothing has measured it yet.

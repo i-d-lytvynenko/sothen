@@ -1,0 +1,6 @@
+parts:
+  src/sothen/rules.py::_decided_issues: 4f149b89991a7de9
+reviewed:
+  by: Ivan Lytvynenko
+  date: 2026-12-28
+  fingerprint: b7b9429b44c66bc2

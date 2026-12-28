@@ -1,0 +1,11 @@
+title: The help and this ledger's rules already put the moment in a fixed claim's text
+statement: >-
+  The help asks for a snapshot of code to be written in the past tense and to name the commit,
+  and this ledger's rules ask for a one-time test or event to be titled in the past tense, so the
+  text of such a claim already tells a reader that it is about a past moment.
+status: active
+basis:
+  - code: src/sothen/cli.py::"A snapshot records how"
+    note: the snapshot rule in the help
+  - code: sothen/AGENTS.md::"Title a one-time test"
+    note: the project rule on titles

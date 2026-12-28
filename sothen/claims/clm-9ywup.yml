@@ -1,0 +1,11 @@
+title: Said entries and test entries both give a claim the personal basis
+statement: >-
+  sothen derives the basis personal from a said entry and from a test entry alike, so a setting
+  keyed by basis cannot treat claims resting on statements apart from claims resting on one-time
+  tests.
+status: active
+basis:
+  - code: src/sothen/model.py::"class SaidBasis"
+    note: derived basis personal
+  - code: src/sothen/model.py::"class TestedBasis"
+    note: derived basis personal

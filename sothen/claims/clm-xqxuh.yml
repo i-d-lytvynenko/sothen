@@ -1,0 +1,7 @@
+title: check reports missing-path when a code entry's path is gone from the project
+statement: >-
+  The ledger check reports missing-path on an active claim whose code entry names a path that does
+  not exist in the project folder, whatever commit the claim's text names.
+status: active
+basis:
+  - code: tests/test_questions.py::test_paths_must_exist_under_the_project_root

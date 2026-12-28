@@ -1,0 +1,15 @@
+title: In one test, git read a deleted file and a function in it at an old commit
+statement: >-
+  In one test with git 2.55.0, after a later commit deleted a file, git cat-file found the file at
+  the commit that added it, and git blame -L :load at that commit found the function load in it.
+status: active
+recheck_by: 3026-12-28
+basis:
+  - test: >-
+      In a scratch repo, committed store.py with the functions load and save, deleted it in a
+      second commit, then ran git cat-file -e and git blame --porcelain -L :load with the first
+      commit.
+    done_on: 2026-12-28
+reasoning: >-
+  sothen finds a named part with git blame -L on the working tree, so the same call with a commit
+  in place of the working tree reads the part as it was then.

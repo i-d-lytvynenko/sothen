@@ -1,0 +1,13 @@
+title: In one test, a squash merge and garbage collection removed a branch's commit
+statement: >-
+  In one test with git 2.55.0, a commit made on a branch that was then squash-merged was not in
+  master's history, and after the branch was deleted and the repo garbage-collected, git no longer
+  had the commit.
+status: active
+recheck_by: 3026-12-28
+basis:
+  - test: >-
+      In a scratch repo, committed on a branch, merged it into master with git merge --squash,
+      deleted the branch, checked the commit with git merge-base --is-ancestor, then expired the
+      reflog, ran git gc --prune=now and checked it with git cat-file -e.
+    done_on: 2026-12-28

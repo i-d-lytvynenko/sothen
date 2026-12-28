@@ -1,0 +1,6 @@
+parts:
+  src/sothen/store.py::template: 753605c0ef8fc904
+reviewed:
+  by: Ivan Lytvynenko
+  date: 2026-12-28
+  fingerprint: a0d72dbef075d490

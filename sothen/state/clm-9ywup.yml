@@ -1,0 +1,7 @@
+parts:
+  src/sothen/model.py::"class SaidBasis": 126eb3af48fa27ad
+  src/sothen/model.py::"class TestedBasis": de72cc89fdd22c38
+reviewed:
+  by: Ivan Lytvynenko
+  date: 2026-12-28
+  fingerprint: 5145f03edd5517cd

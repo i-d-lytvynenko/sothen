@@ -1,0 +1,6 @@
+parts:
+  tests/test_questions.py::test_paths_must_exist_under_the_project_root: 1af51f7812d798fe
+reviewed:
+  by: Ivan Lytvynenko
+  date: 2026-12-28
+  fingerprint: e8078073b27a7403

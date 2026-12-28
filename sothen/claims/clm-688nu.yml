@@ -1,0 +1,8 @@
+title: A claim's recheck_by does not count toward its fingerprint
+statement: >-
+  sothen leaves a claim's recheck_by out of the fields it hashes for the claim's fingerprint, so
+  changing the recheck date flags no item that cites the claim.
+status: active
+basis:
+  - code: 'src/sothen/fingerprint.py::"ItemType.CLAIM: frozenset"'
+    note: the meaning fields of a claim, which do not include recheck_by

@@ -1,0 +1,8 @@
+title: check reads a named part from the working tree
+statement: >-
+  The ledger check reads the code part a claim names from the file as it is in the working tree,
+  so an edit to the part flags the claim even before it is committed.
+status: active
+basis:
+  - code: tests/test_parts.py::test_an_edit_to_the_part_flags_the_claim_until_cleared
+  - code: tests/test_parts.py::test_an_uncommitted_rename_is_seen

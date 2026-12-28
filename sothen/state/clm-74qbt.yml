@@ -1,0 +1,7 @@
+parts:
+  tests/test_loading.py::test_misspelled_field_is_reported_at_its_path: 38502c833a6368da
+  tests/test_loading.py::test_unknown_field_hint_lists_the_fields_of_its_entry: 8d4218d0d9326c4b
+reviewed:
+  by: Ivan Lytvynenko
+  date: 2026-12-28
+  fingerprint: 89a56c4bfe172d2e

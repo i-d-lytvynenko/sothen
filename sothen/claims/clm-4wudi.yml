@@ -1,0 +1,11 @@
+title: check warns on a decided question with no revisit date
+statement: >-
+  The ledger check warns (decision-without-forecast) on a decided choose question that has no
+  probability or no revisit date, so a final decision needs an ignore entry in sothen.toml to pass
+  without a warning.
+status: active
+basis:
+  - code: src/sothen/rules.py::_decided_issues
+  - code: sothen/sothen.toml
+    note: the ignore entry for q-h2st4
+reasoning: q-h2st4, the choice of storage layer, is such a decision and has that ignore entry.

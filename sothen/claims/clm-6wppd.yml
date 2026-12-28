@@ -1,0 +1,11 @@
+title: A claim made from the template starts with a recheck date
+statement: >-
+  When a claim is created from the template, its recheck_by is set from the [recheck] default in
+  sothen.toml, or from the entry for its channel.
+status: active
+basis:
+  - code: src/sothen/store.py::template
+    note: the claim branch
+reasoning: >-
+  The default in this repo is 6 months, so a writer of a claim about a past event first has to
+  change or remove a date that the template filled in.

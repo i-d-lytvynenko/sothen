@@ -1,0 +1,9 @@
+title: At commit 311a255, 18 of 21 code snapshots in this ledger had one code entry
+statement: >-
+  At commit 311a255, of the 21 active claims in this ledger that named a commit and had code
+  entries but no test entry, 18 had one code entry and 3 had two.
+status: active
+recheck_by: 3026-12-28
+basis:
+  - test: Counted the code entries of each of the 21 claims found for clm-9wkf8.
+    done_on: 2026-12-28

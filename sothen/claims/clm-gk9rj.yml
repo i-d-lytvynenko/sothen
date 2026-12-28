@@ -1,0 +1,10 @@
+title: Said and test entries already carry a date
+statement: >-
+  Every said entry in a sothen claim has a required said_on date and every test entry a required
+  done_on date, so a personal claim's basis already holds the day of the statement or the test.
+status: active
+basis:
+  - code: src/sothen/model.py::"class SaidBasis"
+    note: said_on
+  - code: src/sothen/model.py::"class TestedBasis"
+    note: done_on

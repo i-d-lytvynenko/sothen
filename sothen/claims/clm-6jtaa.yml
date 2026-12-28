@@ -1,0 +1,11 @@
+title: Claims about intents and beliefs need recheck dates
+statement: >-
+  A claim that rests on a person's intent or belief needs a recheck date, since people change
+  their minds.
+status: active
+recheck_by: 2027-01-28
+basis:
+  - said: >-
+      The maintainer of sothen said that claims resting on their own stated intents should get a
+      recheck date.
+    said_on: 2026-12-28
