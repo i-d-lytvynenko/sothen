@@ -211,7 +211,6 @@ evidence:
     option: new-side
     criterion: kept-record
     note: saying in the newer claim's reasoning that there was no conflict flags its citers once they have accepted it
-holds_if: [clm-v98ui]
 open_checks: []
 chosen: disputes-field
 probability: 80%

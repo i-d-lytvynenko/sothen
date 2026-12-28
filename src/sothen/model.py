@@ -587,8 +587,10 @@ class Question(Model):
       options it bears on the same way, and a criterion.
     - A fact that explains why a criterion matters, or matters less: a claim, cited as evidence
       with `option: null` and that criterion.
-    - A fact the whole choice rests on, tied to no criterion: a claim in `holds_if` or
-      `breaks_if`.
+    - A fact that must stay true for the whole choice to hold, tied to no criterion: a claim in
+      `holds_if`. A fact that would overturn the choice: a claim in `breaks_if`.
+    - A past event that led to the choice, such as the problem it fixed: evidence, since it
+      cannot stop holding.
     - What the question covers and leaves out: `scope`."""
 
     title: Text
@@ -618,7 +620,8 @@ class Question(Model):
     revisit: Date | None = None
     """Date to look at the decision again; `check` warns once it passes."""
     holds_if: list[Str] = []
-    """Claim IDs the choice rests on. These are citations, like evidence."""
+    """Claim IDs that must stay true for the choice to hold. These are citations, like evidence.
+    A past event that led to the choice goes in evidence, since it cannot stop holding."""
     breaks_if: list[Str] = []
     """Claim IDs that would overturn the choice. These are citations; `check` warns when one rests
     on a weak basis."""
