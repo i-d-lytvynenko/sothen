@@ -1,4 +1,4 @@
-title: sothen keeps no past values of an item's fields
+title: sothen kept no past values of an item's fields
 statement: >-
   sothen stored only the current item files and, in state/, the pinned fingerprints, review stamps
   and hashes of named code parts, so a field removed from an item could be found later only in git

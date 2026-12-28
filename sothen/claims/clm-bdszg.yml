@@ -1,4 +1,4 @@
-title: This repo's claims that cite a test file name its test functions in a note
+title: This repo's claims that cited a test file named its test functions in a note
 statement: >-
   In this repo, 6 active claims cited a file under tests/ with a code entry, and each of the 6 named
   the test functions it relied on in that entry's note.

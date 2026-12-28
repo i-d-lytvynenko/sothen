@@ -1,4 +1,4 @@
-title: Check already calls git
+title: Check already called git
 statement: >-
   The ledger check already ran git ls-files to warn on paths that claims named but git did not
   track, and skipped that warning when git was missing or the project was not in a repository.

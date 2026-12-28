@@ -1,4 +1,4 @@
-title: sothen view takes the review click
+title: sothen view took the review click
 statement: sothen view served pages from a process that received the review click and wrote the review stamp.
 basis:
   - code: src/sothen/view.py

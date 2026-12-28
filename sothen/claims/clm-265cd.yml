@@ -1,4 +1,4 @@
-title: sothen works out an item's status, basis and flags
+title: sothen worked out an item's status, basis and flags
 statement: sothen already worked out whether an item was superseded, refuted, decided or flagged, and how strong a claim's basis was, so any command that listed items could print these.
 basis:
   - code: src/sothen/show.py

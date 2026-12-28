@@ -1,4 +1,4 @@
-title: Both question modes take the same evidence
+title: Both question modes took the same evidence
 statement: A sothen question had the mode choose or explain, and both modes took the same evidence entries of claim, option, criterion and effect.
 basis:
   - code: src/sothen/model.py

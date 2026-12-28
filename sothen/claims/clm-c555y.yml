@@ -1,4 +1,4 @@
-title: Some claims change without the command that creates them
+title: Some claims changed without the command that creates them
 statement: A message shown when a claim was created from a template would have been missed by people who edited an existing claim and by scripts that wrote claim files themselves.
 basis:
   - code: src/sothen/cli.py

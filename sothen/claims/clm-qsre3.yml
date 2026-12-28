@@ -1,4 +1,4 @@
-title: An embedding model is an extra download or a service
+title: An embedding model was an extra download or a service
 statement: None of sothen's dependencies ran a text embedding model, so using one would have needed model weights to download and a library to run them, or calls to an outside service.
 basis:
   - code: pyproject.toml

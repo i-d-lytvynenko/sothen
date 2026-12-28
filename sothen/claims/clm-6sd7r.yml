@@ -1,4 +1,4 @@
-title: The basis is derived and gated in settings
+title: The basis was derived and gated in settings
 statement: sothen derived each claim's basis from its basis entries, and sothen.toml listed which bases could rule out an option and which counted as weak.
 basis:
   - code: src/sothen/analysis.py

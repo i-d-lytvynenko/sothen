@@ -1,4 +1,4 @@
-title: sothen.toml holds the settings that differ
+title: sothen.toml held the settings that differ
 statement: sothen.toml set the statement length limit, basis gating, the channel vocabulary, recheck defaults, extra required fields and issues to ignore per item, and sothen read it as data without running any code from the ledger.
 basis:
   - code: src/sothen/config.py

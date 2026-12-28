@@ -1,4 +1,4 @@
-title: An inline source needs no other file
+title: An inline source needed no other file
 statement: A url basis entry held the page's address, publisher, source type, quote and access date inside the claim, so citing a web page needed no file besides the claim.
 basis:
   - code: src/sothen/model.py

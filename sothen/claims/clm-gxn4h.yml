@@ -1,4 +1,4 @@
-title: A question stays in the ledger after it ends
+title: A question stayed in the ledger after it ended
 statement: >-
   The help text had a question that ended without an answer set to withdrawn rather than deleted, so
   a question ended as decided or withdrawn and stayed in the ledger with its options, outcomes and

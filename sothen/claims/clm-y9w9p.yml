@@ -1,4 +1,4 @@
-title: Two claims in this ledger rest on a test of library behaviour that can still change
+title: Two claims in this ledger rested on a test of library behaviour that can still change
 statement: >-
   clm-a5rcd (the libraries of the storage layer ship types) and clm-x9uab (PyYAML's safe_dump quotes
   risky text) rested only on test entries and named no library version, so a later release can make

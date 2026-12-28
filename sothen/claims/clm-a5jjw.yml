@@ -1,4 +1,4 @@
-title: Under half of this repo's code entries outside tests name a function or class
+title: Under half of this repo's code entries outside tests named a function or class
 statement: >-
   In this repo, active claims held 35 code entries with a note for files outside tests/. Of the 35
   notes, 15 named only functions or classes, 2 named a function or class and also a constant or
