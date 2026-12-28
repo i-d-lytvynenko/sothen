@@ -6,7 +6,7 @@ import pytest
 
 from sothen import actions
 from sothen.issues import Code
-from tests.helpers import LedgerDir, git_repo
+from tests.helpers import LedgerDir, choose_question, git_repo
 from tests.test_parts import SOURCE, code_claim, commit, edit, messages, pin
 
 
@@ -143,6 +143,27 @@ def test_adding_snapshot_of_flags_the_citers(ledger: LedgerDir, project: Path) -
     ledger.write("clm-aaaaa", snapshot_claim(head(project), "mod.py"))
 
     assert Code.CITES_CHANGED in ledger.codes("clm-bbbbb")
+
+
+@pytest.mark.parametrize(
+    ("fields", "warned"),
+    [
+        ({"holds_if": ["clm-aaaaa"]}, True),
+        ({"breaks_if": ["clm-aaaaa"]}, True),
+        ({"holds_if": ["clm-aaaaa"], "state": "withdrawn"}, False),
+        ({"holds_if": ["clm-bbbbb"]}, False),
+    ],
+)
+def test_a_question_that_needs_a_snapshot_to_hold_warns(
+    ledger: LedgerDir, fields: dict[str, Any], warned: bool
+) -> None:
+    ledger.write("clm-aaaaa", snapshot_claim("abcdef1"))
+    ledger.write("clm-bbbbb", code_claim())
+    evidence = [{"claim": "clm-aaaaa", "criterion": "cost", "effect": "supports"}]
+    ledger.write("q-qqqqq", choose_question(evidence, **fields))
+
+    found = messages(ledger, Code.SNAPSHOT_STANDING)
+    assert bool(found) is warned
 
 
 @pytest.mark.parametrize("value", ["main", "HEAD~1", "abc12", "ABCDEF1", 1234567])

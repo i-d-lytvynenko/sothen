@@ -492,7 +492,8 @@ class Claim(Model):
     fixed: the commit, as a hash of at least 7 characters. The statement then needs no commit.
     `check` confirms that git has the commit and reads each `code` entry there, so later edits
     and deletions flag nothing. A claim a decision relies on holding today takes none, even if it
-    was first seen at a commit."""
+    was first seen at a commit; `check` warns when a question lists a claim with this field in
+    `holds_if` or `breaks_if`."""
 
 
 # ---- questions ----

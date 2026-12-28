@@ -78,6 +78,7 @@ class Code(StrEnum):
     PRIORS_SUM = "priors-sum"
     REVISIT_DUE = "revisit-due"
     BREAKS_IF_WEAK = "breaks-if-weak"
+    SNAPSHOT_STANDING = "snapshot-standing"
     DISPUTED_INACTIVE = "disputed-inactive"
     DISPUTE_UNSETTLED = "dispute-unsettled"
     # review
@@ -214,6 +215,10 @@ SPEC: dict[Code, CodeSpec] = {
     ),
     Code.REVISIT_DUE: CodeSpec(_W, "a decided question is past its revisit date"),
     Code.BREAKS_IF_WEAK: CodeSpec(_W, "a breaks_if claim rests on a weak basis"),
+    Code.SNAPSHOT_STANDING: CodeSpec(
+        _W,
+        "a question that is not withdrawn lists a claim with snapshot_of in holds_if or breaks_if",
+    ),
     Code.DISPUTED_INACTIVE: CodeSpec(
         _W, "a claim in disputes is superseded or refuted while the question is open"
     ),

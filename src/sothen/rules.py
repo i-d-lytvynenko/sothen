@@ -872,6 +872,22 @@ def _question_issues(
                 None,
             )
 
+    for field_name, targets in (("holds_if", question.holds_if), ("breaks_if", question.breaks_if)):
+        for target in targets:
+            claim = snapshot.claim(target)
+            if (
+                claim is not None
+                and claim.snapshot_of is not None
+                and question.state is not QuestionState.WITHDRAWN
+            ):
+                yield Issue(
+                    Code.SNAPSHOT_STANDING,
+                    item_id,
+                    f"{field_name} {target} has snapshot_of, so it is about a past commit",
+                    f"if the choice needs {target} to hold today, remove its snapshot_of; if it"
+                    " led to the choice, cite it as evidence instead",
+                )
+
     for target in question.breaks_if:
         derived = bases.get(target)
         if derived is not None and derived.effective in config.weak:
