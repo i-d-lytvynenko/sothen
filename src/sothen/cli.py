@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Annotated, NoReturn
 
 import typer
+from pydantic import TypeAdapter, ValidationError
 
 from sothen import actions, edit
 from sothen.config import (
@@ -21,7 +22,7 @@ from sothen.config import (
 from sothen.github import annotation
 from sothen.graph import Snapshot
 from sothen.issues import CheckOutput, Code, Issue, JsonIssue, Severity, Summary
-from sothen.model import Claim, ClaimStatus, ItemType, Mode, item_type_of
+from sothen.model import Claim, ClaimStatus, ItemType, Mode, SnapshotOf, item_type_of
 from sothen.reference import check_reference, field_reference
 from sothen.rules import assess
 from sothen.show import Focus, FocusError, disturbed_lines, overview_lines, show_lines
@@ -74,8 +75,9 @@ remove list entries.
 - A claim about a fixed past moment that no commit marks, such as a one-time test, a report of
   what happened or a survey result, is a snapshot: write its title and statement in the past
   tense and put the day of that moment in `snapshot_of`. A snapshot, of code or of a day, takes
-  no `recheck_by`. A claim about something that can still change, such as a person's plan or a
-  page's current content, takes no `snapshot_of`.
+  no `recheck_by`; `sothen new claim --snapshot` with a commit or a date writes its template. A
+  claim about something that can still change, such as a person's plan or a page's current
+  content, takes no `snapshot_of`.
 - When a new claim contradicts an old one, refute the old one if its evidence never held, or
   supersede it if it is outdated or the new evidence is clearly stronger. Otherwise run
   `sothen dispute OLD NEW`, which writes a question about the conflict, and settle it there.
@@ -200,20 +202,39 @@ Count = Annotated[int, typer.Option("-n", "--count", min=1)]
 
 
 def _create(
-    item_type: ItemType, count: int, mode: Mode = Mode.CHOOSE, channel: str | None = None
+    item_type: ItemType,
+    count: int,
+    mode: Mode = Mode.CHOOSE,
+    channel: str | None = None,
+    snapshot: str | date | None = None,
 ) -> None:
     config = _config()
-    for path in create_items(config, item_type, count, date.today(), mode, channel):
+    for path in create_items(config, item_type, count, date.today(), mode, channel, snapshot):
         typer.echo(_shown(path))
+
+
+def _snapshot_option(value: str | None) -> str | date | None:
+    if value is None:
+        return None
+    try:
+        return TypeAdapter(SnapshotOf).validate_python(value)
+    except ValidationError as error:
+        raise typer.BadParameter(error.errors()[0]["msg"].removeprefix("Value error, ")) from None
 
 
 @new_app.command("claim", epilog=field_reference(ItemType.CLAIM))
 def new_claim(
     count: Count = 1,
     channel: Annotated[str | None, typer.Option(help="Sets the recheck_by default")] = None,
+    snapshot: Annotated[
+        str | None,
+        typer.Option(
+            help="For a snapshot: a commit or a date, written to snapshot_of in place of recheck_by"
+        ),
+    ] = None,
 ) -> None:
     """Create claim templates."""
-    _create(ItemType.CLAIM, count, channel=channel)
+    _create(ItemType.CLAIM, count, channel=channel, snapshot=_snapshot_option(snapshot))
 
 
 @new_app.command("source", epilog=field_reference(ItemType.SOURCE))

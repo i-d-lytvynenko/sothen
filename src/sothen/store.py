@@ -337,7 +337,12 @@ def mint_ids(root: Path, item_type: ItemType, count: int) -> list[str]:
 
 
 def template(
-    config: Config, item_type: ItemType, today: date, mode: Mode, channel: str | None
+    config: Config,
+    item_type: ItemType,
+    today: date,
+    mode: Mode,
+    channel: str | None,
+    snapshot: str | date | None = None,
 ) -> str:
     match item_type:
         case ItemType.SOURCE:
@@ -348,12 +353,17 @@ publisher: ""
 accessed: {today.isoformat()}
 """
         case ItemType.CLAIM:
-            duration = config.recheck_after(channel)
-            recheck = duration.after(today).isoformat() if duration else "null"
+            if isinstance(snapshot, date):
+                when = f"snapshot_of: {snapshot.isoformat()}"
+            elif snapshot is not None:
+                when = f'snapshot_of: "{snapshot}"'
+            else:
+                duration = config.recheck_after(channel)
+                when = f"recheck_by: {duration.after(today).isoformat() if duration else 'null'}"
             return f'''title: ""
 statement: ""
 status: active
-recheck_by: {recheck}
+{when}
 basis:
   - url: ""
     publisher: ""
@@ -402,8 +412,9 @@ def create_items(
     today: date,
     mode: Mode = Mode.CHOOSE,
     channel: str | None = None,
+    snapshot: str | date | None = None,
 ) -> list[Path]:
-    text = template(config, item_type, today, mode, channel)
+    text = template(config, item_type, today, mode, channel, snapshot)
     paths: list[Path] = []
     for item_id in mint_ids(config.root, item_type, count):
         path = config.root / DIRECTORY[item_type] / f"{item_id}.yml"
@@ -417,8 +428,8 @@ def item_path(root: Path, item_id: str) -> Path | None:
     return None if item_type is None else root / DIRECTORY[item_type] / f"{item_id}.yml"
 
 
-# Set from the day `new` ran and the recheck settings of that day.
-_TEMPLATE_DATES = frozenset({"accessed", "recheck_by"})
+# Set from the day `new` ran, the recheck settings of that day, or `new claim --snapshot`.
+_TEMPLATE_DATES = frozenset({"accessed", "recheck_by", "snapshot_of"})
 
 
 def _matches_template(value: object, blank: object) -> bool:
@@ -447,8 +458,14 @@ def is_blank_template(config: Config, item_id: str) -> bool:
     basis = raw.get("basis")
     first = basis[0] if isinstance(basis, list) and basis else None
     channel = first.get("channel") if isinstance(first, dict) else None
+    snapshot = raw.get("snapshot_of")
     text = template(
-        config, item_type, date.today(), mode, channel if isinstance(channel, str) else None
+        config,
+        item_type,
+        date.today(),
+        mode,
+        channel if isinstance(channel, str) else None,
+        snapshot if isinstance(snapshot, str | date) else None,
     )
     return _matches_template(raw, read_text(text))
 

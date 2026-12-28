@@ -63,6 +63,23 @@ def test_new_claim_recheck_date_follows_the_channel_offset(project: Path) -> Non
     assert "recheck_by: null" not in Path(path).read_text()
 
 
+@pytest.mark.parametrize("value", ["2026-11-05", "1234567"])
+def test_new_claim_writes_a_snapshot_in_place_of_a_recheck_date(project: Path, value: str) -> None:
+    (project / "sothen.toml").write_text('[recheck]\ndefault = "6 months"\n')
+
+    [path] = runner.invoke(app, ["new", "claim", "--snapshot", value]).output.split()
+    claim = yaml.safe_load(Path(path).read_text())
+
+    assert str(claim["snapshot_of"]) == value and "recheck_by" not in claim
+
+
+def test_new_claim_refuses_a_snapshot_that_is_no_commit_or_date(project: Path) -> None:
+    result = runner.invoke(app, ["new", "claim", "--snapshot", "main"])
+
+    assert result.exit_code != 0 and "commit hash" in result.output
+    assert not any((project / "claims").iterdir())
+
+
 def test_id_prints_distinct_ids_without_creating_files(project: Path) -> None:
     ids = runner.invoke(app, ["id", "claim", "-n", "50"]).output.split()
 
@@ -634,6 +651,8 @@ def test_delete_takes_unfilled_templates_of_every_type_made_on_any_day(project: 
         runner.invoke(app, ["new", *args]).output.strip()
         for args in (
             ["claim", "--channel", "linkedin"],
+            ["claim", "--snapshot", "2026-11-05"],
+            ["claim", "--snapshot", "abcdef1"],
             ["source"],
             ["question"],
             ["question", "--mode", "explain"],

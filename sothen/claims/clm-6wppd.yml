@@ -1,11 +1,13 @@
-title: A claim made from the template starts with a recheck date
+title: A claim made from the template starts with a recheck date unless it is a snapshot
 statement: >-
   When a claim is created from the template, its recheck_by is set from the [recheck] default in
-  sothen.toml, or from the entry for its channel.
+  sothen.toml, or from the entry for its channel; when it is created as a snapshot, the template
+  holds snapshot_of and no recheck_by.
 status: active
 basis:
   - code: src/sothen/store.py::template
     note: the claim branch
 reasoning: >-
-  The default in this repo is 6 months, so a writer of a claim about a past event first has to
-  change or remove a date that the template filled in.
+  The default in this repo is 6 months, so a writer of a claim about a past event who does not
+  create it as a snapshot first has to change or remove a date that the template filled in. The
+  snapshot form came with the decision in q-89sbp.

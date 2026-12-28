@@ -1,5 +1,5 @@
 parts:
-  src/sothen/store.py::template: 753605c0ef8fc904
+  src/sothen/store.py::template: 2855a59a710de508
 reviewed:
   by: Ivan Lytvynenko
   date: 2026-12-28
