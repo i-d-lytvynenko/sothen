@@ -3,5 +3,5 @@ parts:
   tests/test_dependencies.py::test_superseded_claim_needs_a_known_successor: 6ef373fa7f796d04
 reviewed:
   by: Ivan Lytvynenko
-  date: 2026-12-19
-  fingerprint: 7d62a45fcbe4496f
+  date: 2026-12-28
+  fingerprint: 7c62bec914b9f543

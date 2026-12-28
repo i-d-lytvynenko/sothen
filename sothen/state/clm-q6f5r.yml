@@ -3,5 +3,5 @@ parts:
   tests/test_dependencies.py::test_unknown_id_in_text_warns_and_cites_nothing: 048bc56626955674
 reviewed:
   by: Ivan Lytvynenko
-  date: 2026-12-19
-  fingerprint: 752ef6203339c4d8
+  date: 2026-12-28
+  fingerprint: f360adb20e9d8942

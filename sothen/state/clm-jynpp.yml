@@ -3,5 +3,5 @@ parts:
   tests/test_view.py::test_review_needs_token_and_same_origin: 9cccade08f627ccf
 reviewed:
   by: Ivan Lytvynenko
-  date: 2026-12-14
-  fingerprint: 00eefb1942909417
+  date: 2026-12-28
+  fingerprint: c463ae4dcb8a12d3

@@ -3,5 +3,5 @@ parts:
   src/sothen/model.py::"ID_LENGTH =": da6c6a887afe9fb4
 reviewed:
   by: Ivan Lytvynenko
-  date: 2026-12-14
-  fingerprint: fa6f108e0d4fc577
+  date: 2026-12-28
+  fingerprint: 3a14ff6ae5a79321

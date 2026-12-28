@@ -3,5 +3,5 @@ parts:
   tests/test_loading.py::test_yaml_boolean_in_text_field_is_an_error: 21d997787c61363e
 reviewed:
   by: Ivan Lytvynenko
-  date: 2026-12-14
-  fingerprint: 4932e103705afec3
+  date: 2026-12-28
+  fingerprint: 9f06109376a175c4
