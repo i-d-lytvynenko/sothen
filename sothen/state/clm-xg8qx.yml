@@ -1,0 +1,6 @@
+parts:
+  tests/test_snapshots.py::test_a_question_that_needs_a_snapshot_to_hold_warns: aea0bd11b2162f8c
+reviewed:
+  by: Ivan Lytvynenko
+  date: 2026-12-28
+  fingerprint: 90e392a599a6e94e

@@ -1,0 +1,16 @@
+title: In this ledger, 16 of the 40 claims dated 3026 also had snapshot_of
+statement: >-
+  In this ledger, 16 of the 40 active claims with a recheck_by in the year 3026, this one among
+  them, also had a snapshot_of commit, and all 16 had a test entry. Of the 38 active claims with
+  snapshot_of, the other 22 had no recheck_by.
+status: active
+recheck_by: 3026-12-28
+basis:
+  - test: >-
+      Listed the active claims whose recheck_by starts with 3026 and the active claims with
+      snapshot_of, compared the two lists, and listed the basis kinds of the claims on both.
+    done_on: 2026-12-28
+reasoning: >-
+  A test entry makes a claim personal, so each of the 16 got a far date as well as the commit. One
+  repo.
+snapshot_of: 24abc51

@@ -1,0 +1,7 @@
+title: check warns when a question needs a snapshot to keep holding
+statement: >-
+  The ledger check warns when a question that is not withdrawn lists a claim with snapshot_of in
+  holds_if or breaks_if, since a claim a choice needs to stay true is not about a past moment.
+status: active
+basis:
+  - code: tests/test_snapshots.py::test_a_question_that_needs_a_snapshot_to_hold_warns

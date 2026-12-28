@@ -19,15 +19,20 @@ options:
   - id: never
     text: >-
       recheck_by on a claim can be never, and check then asks for no date.
-  - id: as-of
+  - id: snapshot-date
     text: >-
-      A claim can take an as_of field, a date or a commit, which says the statement is about that
-      moment; check then asks for no recheck date. as_of is a meaning field, so adding it flags the
-      claim's citers.
-  - id: split-personal-as-of
+      A claim about a fixed past moment takes snapshot_of, as a snapshot of code does: a commit for
+      the project at one commit, or a date for a moment no commit marks, such as a test, a report or
+      a survey. A date is read without git. Such a claim needs no recheck date. check rejects a date
+      in the future or after the date of any of the claim's entries, and warns on a claim that has
+      both snapshot_of and recheck_by. show and the viewer mark it as a snapshot of that date, the
+      holds_if and breaks_if warning covers it, and the help asks for the past tense. A template
+      flag (sothen new claim --snapshot followed by a commit or date) writes snapshot_of and leaves
+      out recheck_by. snapshot_of is a meaning field, so adding it flags the claim's citers.
+  - id: split-personal-snapshot-date
     text: >-
-      split-personal and as-of together: claims with only test entries need nothing, and other
-      claims about a fixed past event take as_of.
+      split-personal and snapshot-date together: claims with only test entries need nothing, and other
+      claims about a fixed past moment take snapshot_of, a commit or a date.
 criteria:
   - id: no-fake-date
     kind: must
@@ -75,7 +80,7 @@ evidence:
     effect: supports
     note: >-
       Each of the 24 is about a fixed past event, which this option lets a claim say without a date.
-    option: [never, as-of, split-personal-as-of]
+    option: [never, snapshot-date, split-personal-snapshot-date]
   - claim: clm-3n3pw
     criterion: change-still-warned
     effect: supports
@@ -89,7 +94,7 @@ evidence:
     note: >-
       Today one setting covers both kinds of entry; this option gives each its own key, so said
       claims stay warned while tests go free.
-    option: [split-personal, split-personal-as-of]
+    option: [split-personal, split-personal-snapshot-date]
   - claim: clm-688nu
     criterion: change-still-warned
     effect: against
@@ -106,13 +111,13 @@ evidence:
     note: >-
       The template still fills in a date on a claim with only a test entry, which goes stale and
       flags its citers unless the writer removes it.
-    option: [split-personal, split-personal-as-of]
+    option: [split-personal, split-personal-snapshot-date]
   - claim: clm-gk9rj
     criterion: few-steps
     effect: against
     note: >-
-      A test or said entry already holds its date, so as_of repeats it.
-    option: as-of
+      A test or said entry already holds its date, so a date in snapshot_of repeats it.
+    option: snapshot-date
   - claim: clm-qrcv9
     criterion: few-steps
     effect: supports
@@ -133,9 +138,9 @@ evidence:
     criterion: easy-move
     effect: supports
     note: >-
-      A script can fill as_of from said_on or done_on for 23 of the 24; the survey result needs its
-      date by hand, since the access date is not the day of the survey.
-    option: [as-of, split-personal-as-of]
+      A script can fill snapshot_of from said_on or done_on for 23 of the 24; the survey result
+      needs its date by hand, since the access date is not the day of the survey.
+    option: [snapshot-date, split-personal-snapshot-date]
   - claim: clm-m8th7
     criterion: reader-sees-why
     effect: supports
@@ -143,19 +148,14 @@ evidence:
       Under any option, the past tense, with the snapshot_of field or the day in the text, tells a
       reader the claim is about a past moment. Only the snapshot rule is in the help; the title rule
       is this ledger's own.
-    option: [baseline, split-personal, never, as-of, split-personal-as-of]
+    option: [baseline, split-personal, never, snapshot-date, split-personal-snapshot-date]
   - claim: clm-4ueth
     criterion: change-still-warned
     effect: against
     note: >-
-      An agent cleared flags in bulk without reading the items; as_of on an intent flags its citers,
-      but those flags can be cleared the same way.
-    option: [as-of, split-personal-as-of]
-  - claim: clm-6wppd
-    criterion: few-steps
-    effect: against
-    note: The date the template filled in has to be removed as well as as_of added.
-    option: as-of
+      An agent cleared flags in bulk without reading the items; snapshot_of on an intent flags its
+      citers, but those flags can be cleared the same way.
+    option: [snapshot-date, split-personal-snapshot-date]
   - claim: clm-z3s48
     criterion: change-still-warned
     effect: against
@@ -176,11 +176,11 @@ evidence:
     note: >-
       With test claims freed of dates, claims like these two lose their warning, though a later
       release can make them false.
-    option: [split-personal, split-personal-as-of]
+    option: [split-personal, split-personal-snapshot-date]
   - claim: clm-3d46b
     criterion: reader-sees-why
     effect: against
-    note: A reader sees only the year; none of the 24 says why it needs no recheck.
+    note: None of the 24 said in its text why it needs no recheck, so the year was all a reader had.
     option: baseline
   - claim: clm-z3s48
     criterion: reader-sees-why
@@ -197,6 +197,18 @@ evidence:
     effect: against
     note: The said and url claims keep a date in 3026, which says nothing of why.
     option: split-personal
+  - claim: clm-hmyq7
+    criterion: easy-move
+    effect: supports
+    note: The 16 snapshots already have the field, so a script only deletes their dates.
+    option: [snapshot-date, split-personal-snapshot-date]
+  - claim: clm-hmyq7
+    criterion: few-steps
+    effect: supports
+    note: >-
+      A snapshot of a commit already has the field and needs no further step; 16 of the 40 claims
+      dated 3026 were such.
+    option: snapshot-date
   - claim: clm-688nu
     criterion: change-still-warned
     effect: against
@@ -207,13 +219,54 @@ evidence:
     criterion: change-still-warned
     effect: supports
     note: >-
-      Test claims keep their warning unless a writer adds as_of, so claims like these two stay
+      Test claims keep their warning unless a writer adds snapshot_of, so claims like these two stay
       warned.
-    option: as-of
+    option: snapshot-date
+  - claim: clm-xg8qx
+    criterion: change-still-warned
+    effect: supports
+    note: >-
+      snapshot_of on a claim a decision lists in holds_if or breaks_if, such as an intent, is
+      warned. Only those claims are covered.
+    option: [snapshot-date, split-personal-snapshot-date]
+  - claim: clm-dpvcz
+    criterion: change-still-warned
+    effect: supports
+    note: >-
+      No agent of 6 put snapshot_of on a claim a question relies on, so a wrong mark may be rare. In
+      the test, the field gave no relief from a recheck date, which this option adds as a reason to
+      write it.
+    option: [snapshot-date, split-personal-snapshot-date]
+  - claim: clm-ydriq
+    criterion: change-still-warned
+    effect: supports
+    note: >-
+      No agent of 6 put snapshot_of on a claim about code as it is now, so a wrong mark may be rare.
+      In the test, the field gave no relief from a recheck date, which this option adds as a reason
+      to write it.
+    option: [snapshot-date, split-personal-snapshot-date]
+  - claim: clm-9wkf8
+    criterion: few-steps
+    effect: supports
+    note: >-
+      30 of 210 claims named a commit, and each of those needs no further step once its commit is in
+      snapshot_of. One repo.
+    option: snapshot-date
+  - claim: clm-hmyq7
+    criterion: reader-sees-why
+    effect: against
+    note: >-
+      24 of the 40 claims dated 3026 showed only the year; the 16 with snapshot_of showed a commit
+      as well.
+    option: baseline
 open_checks: []
 notes: >-
   Gaps every option shares: none notices an edit that turns a fixed claim into a live one, and an
-  intent marked as fixed is caught only by a person who reviews it.
+  intent marked as fixed is caught only by a person who reviews it, except that under snapshot-date
+  and split-personal-snapshot-date check also warns when a question lists it in holds_if or
+  breaks_if. Choosing snapshot-date or split-personal-snapshot-date moves the boundary of q-32vsf,
+  whose snapshot_of takes only a commit and whose doc speaks of the project at one commit; q-32vsf
+  then needs a scope sentence naming this question.
 chosen: null
 probability: null
 decided_on: null
