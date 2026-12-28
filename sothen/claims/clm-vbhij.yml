@@ -1,0 +1,8 @@
+title: A test entry holds only free text and a date, so check reads no path from it
+statement: >-
+  A test entry in a sothen claim has two fields, the text of what was tried and the date it was
+  done, so check finds no path in it and a file named in that text can be renamed or deleted
+  without a report.
+status: active
+basis:
+  - code: src/sothen/model.py::"class TestedBasis"

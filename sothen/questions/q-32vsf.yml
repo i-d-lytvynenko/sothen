@@ -11,26 +11,32 @@ scope: >-
 options:
   - id: baseline
     text: >-
-      Already possible: the claim names the commit in its text, as the help asks for a code
-      snapshot, and its code entries point at files in the working tree.
+      Already possible: a snapshot names its commit and the files it read in its text, and rests on
+      a test entry that says what was read at that commit, with no code entries.
   - id: entry-commit
     text: >-
-      Code and test entries take an optional commit field. check confirms that git has the commit.
-      A code entry with a commit is read at that commit: its path is looked up there and a named
-      part is hashed there, so later edits flag nothing.
+      Code and test entries take an optional commit field, and the help no longer asks for the
+      commit in the claim's text. check confirms that git has the commit. A code entry with a commit
+      is read at that commit: its path is looked up there and a named part is hashed there, so later
+      edits flag nothing.
   - id: claim-commit
     text: >-
-      A claim takes an optional commit field. check confirms that git has the commit and reads each
-      of the claim's code entries at that commit, as entry-commit does for one entry.
+      A claim takes an optional commit field, and the help no longer asks for the commit in the
+      claim's text. check confirms that git has the commit and reads each of the claim's code
+      entries at that commit, as entry-commit does for one entry.
   - id: entry-commit-guard
     text: >-
       entry-commit, and check warns when a code entry with a commit names a test file, such as one
       under tests/ or named test_*.py, since the help asks a live claim to cite a test and a
       snapshot has no reason to.
+  - id: claim-commit-guard
+    text: >-
+      claim-commit, and check warns when a claim with a commit has a code entry that names a test
+      file, as entry-commit-guard does for one entry.
 criteria:
   - id: survives-deletion
     kind: must
-    text: A snapshot's code entry still passes check after its file is renamed or deleted.
+    text: A snapshot still passes check after a file it names is renamed or deleted.
   - id: bad-commit
     kind: consider
     text: >-
@@ -57,17 +63,10 @@ criteria:
     kind: consider
     text: When a writer means check to read a commit and it does not, the writer is told.
 evidence:
-  - claim: clm-xqxuh
-    criterion: survives-deletion
-    effect: against
-    option: baseline
-    note: >-
-      Once the file is gone, check fails the snapshot, though the claim is about a commit where the
-      file existed.
   - claim: clm-riu4t
     criterion: survives-deletion
     effect: supports
-    option: [entry-commit, claim-commit, entry-commit-guard]
+    option: [entry-commit, claim-commit, entry-commit-guard, claim-commit-guard]
     note: git still reads the path at the named commit after the file is deleted, so check can find it there.
   - claim: clm-je6a6
     criterion: bad-commit
@@ -77,21 +76,21 @@ evidence:
   - claim: clm-b5k7s
     criterion: bad-commit
     effect: supports
-    option: [entry-commit, claim-commit, entry-commit-guard]
+    option: [entry-commit, claim-commit, entry-commit-guard, claim-commit-guard]
     note: >-
       A commit made on a branch can be gone after a squash merge, and confirming that git has the
       commit reports it.
   - claim: clm-udk79
     criterion: bad-commit
     effect: against
-    option: [entry-commit, claim-commit, entry-commit-guard]
+    option: [entry-commit, claim-commit, entry-commit-guard, claim-commit-guard]
     note: >-
       A CI job with the default checkout has only one commit, so there check can confirm no older
       commit.
   - claim: clm-c4mkw
     criterion: bad-commit
     effect: against
-    option: [entry-commit, claim-commit, entry-commit-guard]
+    option: [entry-commit, claim-commit, entry-commit-guard, claim-commit-guard]
     note: >-
       In a shallow clone git does not know an older commit, so check there cannot tell a bad commit
       from one that was not fetched.
@@ -99,11 +98,6 @@ evidence:
     criterion: few-steps
     effect: supports
     note: 30 of 210 claims named a commit, so the steps are paid often. One repo.
-  - claim: clm-9wkf8
-    criterion: few-steps
-    effect: against
-    option: claim-commit
-    note: The 2 claims that named several commits cannot use the one field and keep the text form.
   - claim: clm-hhvv5
     criterion: live-not-frozen
     effect: supports
@@ -120,7 +114,7 @@ evidence:
     criterion: few-steps
     effect: supports
     option: baseline
-    note: 30 claims wrote the commit in their text, one step each.
+    note: A snapshot writes its commit and files in a test entry, one step. 9 of the 30 claims that named a commit already took this form; the other 21 used code entries.
   - claim: clm-3xtba
     criterion: few-steps
     effect: supports
@@ -131,22 +125,22 @@ evidence:
   - claim: clm-3xtba
     criterion: few-steps
     effect: supports
-    option: claim-commit
+    option: [claim-commit, claim-commit-guard]
     note: One field per claim, whether it had one code entry or two.
   - claim: clm-kd699
     criterion: live-not-frozen
     effect: supports
-    option: entry-commit-guard
+    option: [entry-commit-guard, claim-commit-guard]
     note: >-
       No snapshot cited a test file, and the 10 claims that did named no commit, so the warning
       would have fired on no snapshot and caught a commit on any of the 10.
   - claim: clm-hhvv5
     criterion: live-not-frozen
     effect: against
-    option: entry-commit-guard
+    option: [entry-commit-guard, claim-commit-guard]
     note: >-
-      A live claim that cites no test file, against the help, is still frozen by a commit on its
-      entry.
+      A live claim that names a part directly, as the help allows where a test would only repeat a
+      value, cites no test file, so a commit on it freezes the entry with no warning.
   - claim: clm-je6a6
     criterion: tools-can-use
     effect: against
@@ -155,7 +149,7 @@ evidence:
   - claim: clm-riu4t
     criterion: tools-can-use
     effect: supports
-    option: [entry-commit, claim-commit, entry-commit-guard]
+    option: [entry-commit, claim-commit, entry-commit-guard, claim-commit-guard]
     note: >-
       A tool can pass the field to git, which reads the file at that commit, as show or the viewer
       could.
@@ -165,8 +159,8 @@ evidence:
     note: MLflow keeps the commit of a run as a tag, so ML tools already treat it as data.
   - claim: clm-9wkf8
     criterion: each-part-its-commit
-    effect: supports
-    note: 2 of the 30 named several commits, though as a range or in reasoning, not one per entry.
+    effect: against
+    note: The 2 claims that named several commits each name one in the statement and the rest as history in reasoning, so neither needed a commit per entry.
   - claim: clm-je6a6
     criterion: told-when-missed
     effect: against
@@ -178,26 +172,53 @@ evidence:
     note: >-
       A misspelled commit field is a schema error, so a commit meant for check is never skipped in
       silence.
-    option: [entry-commit, claim-commit, entry-commit-guard]
+    option: [entry-commit, claim-commit, entry-commit-guard, claim-commit-guard]
   - claim: clm-wyqxi
     criterion: survives-deletion
     effect: supports
     note: Renames happen in a refactor, so a snapshot whose file moved must keep passing.
+  - claim: clm-xqxuh
+    criterion: survives-deletion
+    effect: supports
+    note: >-
+      Without a commit, a snapshot's code entry fails check once its file is gone, though the claim
+      is about a commit where the file existed.
+  - claim: clm-vbhij
+    criterion: survives-deletion
+    effect: supports
+    note: >-
+      A file named only in a test entry is not looked up, so renaming or deleting it flags nothing.
+    option: baseline
+  - claim: clm-b5k7s
+    criterion: survives-deletion
+    effect: against
+    note: >-
+      Once a squash merge and garbage collection remove the named commit, git cannot read the path
+      there and check fails the snapshot.
+    option: [entry-commit, claim-commit, entry-commit-guard, claim-commit-guard]
+  - claim: clm-ge5zs
+    criterion: survives-deletion
+    effect: against
+    note: >-
+      A commit lost to a squash merge is lost by the team's own choice, and its writers should
+      expect it, so the criterion asks less in that case.
 open_checks: []
 holds_if: [clm-md964]
 notes: >-
-  Situations. Start: a snapshot of code, a test that read the repo. During: the cited file is
-  edited, renamed or deleted; a branch with the claim is squash-merged; check runs in a shallow
-  clone in CI. End: a dead claim is not checked under any option; a snapshot that a decision later
-  relies on as live must drop its commit under every option but baseline. Several: 2 of the 30
-  claims named several commits (clm-9wkf8), and only the entry options give each entry its own. Gap
-  every option but baseline shares, fixed before comparing: in a shallow clone, check skips
-  confirming a commit it cannot find rather than failing, so CI with the default checkout stays
-  green. Dropped: text-commit, in which check read a commit written in the statement. It gave the
-  statement a meaning for the tool, which this ledger counts as a workaround; the help asks for the
-  commit in the text only because no field held it. Cells of each-part-its-commit follow from the
-  option text, so no claim is cited for them: baseline and claim-commit hold one commit per claim,
-  and the entry options one per entry.
+  Situations. Start: a snapshot of code, a test that read the repo. During: a file the snapshot
+  names is edited, renamed or deleted; a branch with the claim is squash-merged; check runs in a
+  shallow clone in CI. End: a dead claim is not checked under any option; a snapshot that a decision
+  later relies on as live must drop its commit under every option but baseline, and under baseline
+  swap its test entry for code entries. Several: 2 of the 30 claims named several commits
+  (clm-9wkf8), but each names one in its statement and the rest in reasoning. Gap every option but
+  baseline shares, fixed before comparing: in a shallow clone, check skips each commit it cannot
+  find rather than failing: it does not confirm the commit, look up the entry paths at it or hash
+  parts there, so CI with the default checkout stays green and checks no snapshot that names an
+  older commit. Dropped: text-commit, in which check read a commit written in the statement. It gave
+  the statement a meaning for the tool, which this ledger counts as a workaround; the help asks for
+  the commit in the text only because no field held it. Cells of each-part-its-commit follow from
+  the option text, so no claim is cited for them: baseline and the claim options hold one commit per
+  claim, and the entry options one per entry.
 chosen: null
 probability: null
 decided_on: null

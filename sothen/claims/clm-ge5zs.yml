@@ -1,0 +1,11 @@
+title: Writers in teams that squash merge should expect a named commit to stop resolving
+statement: >-
+  The maintainer of sothen holds that squash merging is a team's own choice, so a writer in a
+  team that squash merges should expect a commit their claim names to stop resolving at some point.
+status: active
+recheck_by: 2027-01-28
+basis:
+  - said: >-
+      The maintainer of sothen said that squash merging is a choice, and a writer in a team that
+      squash merges should expect their commit not to resolve eventually.
+    said_on: 2026-12-28
