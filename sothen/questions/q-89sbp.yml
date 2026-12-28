@@ -197,9 +197,7 @@ evidence:
     effect: against
     note: The said and url claims keep a date in 3026, which says nothing of why.
     option: split-personal
-open_checks:
-  - text: Count the claims with far recheck dates in the migrated ledgers, by basis.
-    criterion: easy-move
+open_checks: []
 notes: >-
   Gaps every option shares: none notices an edit that turns a fixed claim into a live one, and an
   intent marked as fixed is caught only by a person who reviews it.
