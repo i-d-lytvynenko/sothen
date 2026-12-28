@@ -140,9 +140,9 @@ evidence:
     criterion: reader-sees-why
     effect: supports
     note: >-
-      Under any option, the past tense and the named commit or day in the text tell a reader the
-      claim is about a past moment. Only the snapshot rule is in the help; the title rule is this
-      ledger's own.
+      Under any option, the past tense, with the snapshot_of field or the day in the text, tells a
+      reader the claim is about a past moment. Only the snapshot rule is in the help; the title rule
+      is this ledger's own.
     option: [baseline, split-personal, never, as-of, split-personal-as-of]
   - claim: clm-4ueth
     criterion: change-still-warned

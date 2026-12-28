@@ -98,9 +98,11 @@ remove list entries.
   a constant or a sentence of help text, name that part instead, such as
   `src/model.py::"LIMIT ="`. `check` flags the claim when a named part's text changes; confirm
   the claim still holds, then run `sothen clear ID`. A snapshot records how the code was when a
-  decision was made, such as the problem the decision fixed; write it in the past tense and name
-  the commit ("At commit 462e257, store.py was 350 lines."), so it never goes stale. If a decision
-  would be wrong once the claim stops holding, the claim is live.
+  decision was made, such as the problem the decision fixed; write it in the past tense ("store.py
+  was 350 lines.") and put the commit in `snapshot_of`, not in the statement. `check` reads its
+  code entries at that commit, so later edits, renames and deletions flag nothing. A snapshot
+  cites the code it read, not a test. If a decision would be wrong once the claim stops holding,
+  the claim is live and takes no `snapshot_of`.
 - A claim about an output, such as a score a script writes, cites a test that reads the output
   and fails when the claim stops holding, as a `code` basis entry. sothen does not hash outputs,
   so the project's CI running the test is what notices a change.
