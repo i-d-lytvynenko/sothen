@@ -1,0 +1,19 @@
+title: In one test, 8 agents given a snapshot_of field put it only on the 2 snapshots
+statement: >-
+  In one test, of 8 agents given a draft snapshot_of field for claims about code at a past commit,
+  none of the 6 writing a claim a question relies on today set it, and both writing a claim about
+  code at an older commit set it to that commit.
+status: active
+recheck_by: 3026-12-28
+basis:
+  - test: >-
+      Gave 8 subagents of one model the claim help and the Code projects help, edited so a snapshot
+      sets snapshot_of in place of naming its commit in the text, and one task each, without saying
+      what was tested. Each of the 6 standing tasks named a commit where the code was read, one as
+      the user's words and one as the commit that added the test, and said a question relies on or
+      rests on the claim. Both snapshot agents also wrote the commit in the statement.
+    done_on: 2026-12-28
+reasoning: >-
+  Tasks chosen by the tester, in fresh contexts with the help just read, and each standing task
+  used the words the doc tests for, so this shows the doc can steer an agent, not how often the
+  mistake happens in real use.

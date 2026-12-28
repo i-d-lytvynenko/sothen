@@ -196,17 +196,24 @@ evidence:
       None of the 23 standing code claims was in a holds_if or breaks_if, so the holds_if warning
       would not have caught snapshot_of on any of them.
     option: [claim-commit, claim-commit-guard]
-open_checks:
-  - text: >-
-      Does an agent given a field named snapshot_of, with its doc, still put it on standing claims?
-      Give agents tasks that write standing and snapshot claims and count the misplaced fields.
+  - claim: clm-dpvcz
     criterion: live-not-frozen
+    effect: against
+    note: >-
+      With the field's name and doc, no agent of 6 put snapshot_of on a claim a question relies on,
+      so the mistake this criterion guards against may be rare, though each task used the words the
+      doc tests for.
+open_checks:
   - text: >-
       How many ML projects keep their tests in files that pytest's default names match? Those get
       the test path warning with no setup; the rest get it only after setting test_paths, and not at
       all for tests written inside a code file, as Rust unit tests are.
     criterion: live-not-frozen
     option: claim-commit-guard
+  - text: >-
+      Does an agent still put snapshot_of on a standing claim when the task does not say a question
+      relies on it, or deep in a long session? One test with that cue found no case in 6.
+    criterion: live-not-frozen
 holds_if: [clm-md964]
 notes: >-
   Situations. Start: a snapshot of code, a test that read the repo. During: a file the snapshot
