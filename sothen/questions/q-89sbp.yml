@@ -35,11 +35,11 @@ criteria:
       A claim about a fixed past event passes check without a made-up date or an [[ignore]]
       entry.
   - id: change-still-warned
-    kind: must
+    kind: consider
     text: >-
-      A claim about something that can still change, such as anyone's intent or belief or a page's
-      current content, is still warned when it has no recheck date, so opting out is not an easy
-      way to skip the date.
+      Marking a claim that can still change, such as anyone's intent or belief or a page's current
+      content, as needing no recheck date is visible: it flags the claim's citers or stands out to a
+      reviewer, so it is unlikely to pass unnoticed.
   - id: few-steps
     kind: consider
     text: The proper form takes the fewest steps for a person or agent writing the claim.
@@ -197,6 +197,19 @@ evidence:
     effect: against
     note: The said and url claims keep a date in 3026, which says nothing of why.
     option: split-personal
+  - claim: clm-688nu
+    criterion: change-still-warned
+    effect: against
+    note: >-
+      Typing a far date on a cited claim flags no citer either, so no one is asked to confirm it.
+    option: baseline
+  - claim: clm-y9w9p
+    criterion: change-still-warned
+    effect: supports
+    note: >-
+      Test claims keep their warning unless a writer adds as_of, so claims like these two stay
+      warned.
+    option: as-of
 open_checks: []
 notes: >-
   Gaps every option shares: none notices an edit that turns a fixed claim into a live one, and an
