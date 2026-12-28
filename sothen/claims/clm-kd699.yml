@@ -1,8 +1,8 @@
-title: At commit 311a255, no code snapshot in this ledger cited a test file, while 10 other claims did
+title: No code snapshot in this ledger cited a test file, while 10 other claims did
 statement: >-
-  At commit 311a255, none of the 21 code snapshots in this ledger that named a commit had a code
-  entry under tests/, while 10 active claims that named no commit did: 4 named a test function
-  after :: and 6 cited the test file only.
+  None of the 21 code snapshots in this ledger that named a commit had a code entry under tests/,
+  while 10 active claims that named no commit did: 4 named a test function after :: and 6 cited the
+  test file only.
 status: active
 recheck_by: 3026-12-28
 basis:
@@ -13,3 +13,4 @@ basis:
 reasoning: >-
   The 6 that cite only the file are clm-5gtzh, clm-ewykh, clm-igdmw, clm-px8r5, clm-qhyx5 and
   clm-z743i. One repo with no ML code.
+snapshot_of: 311a255

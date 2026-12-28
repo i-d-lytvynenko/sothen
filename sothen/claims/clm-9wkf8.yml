@@ -1,16 +1,16 @@
-title: At commit 311a255, 30 of 210 claims in this ledger named a commit in their text
+title: 30 of 210 claims in this ledger named a commit in their text
 statement: >-
-  At commit 311a255, 30 of the 210 active claims in this ledger named a commit in their text: 21
-  with code entries and no test entry, and 9 with a test entry. 2 of the 30 named more than one
-  commit.
+  30 of the 210 active claims in this ledger named a commit in their text: 21 with code entries and
+  no test entry, and 9 with a test entry. 2 of the 30 named more than one commit.
 status: active
 recheck_by: 3026-12-28
 basis:
   - test: >-
-      Listed the active claim files at that commit whose text holds "commit" followed by a hash of 7
-      or more hex digits, counted the distinct hashes in each, and grouped them by whether they have
-      a test entry. The two with several commits are clm-bdszg and clm-u7hqz.
+      Listed the active claim files whose text holds "commit" followed by a hash of 7 or more hex
+      digits, counted the distinct hashes in each, and grouped them by whether they have a test
+      entry. The two with several commits are clm-bdszg and clm-u7hqz.
     done_on: 2026-12-28
 reasoning: >-
   The 21 are code snapshots in the sense of the help. None of their code entries names a part
   after ::. One repo with no ML code.
+snapshot_of: 311a255

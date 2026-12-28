@@ -1,11 +1,11 @@
 title: Naming a conflict in reasoning flags the claim's citers
 statement: >-
-  At commit 10e7bf2, a claim's reasoning counted toward its fingerprint, so adding a line there that
-  named a conflicting claim flagged every item that cited it, though the claim said the same as
-  before.
+  A claim's reasoning counted toward its fingerprint, so adding a line there that named a
+  conflicting claim flagged every item that cited it, though the claim said the same as before.
 basis:
   - code: src/sothen/fingerprint.py
     note: MEANING_FIELDS for claims
 reasoning: >-
   The rule in the help text asked for this edit when two claims conflict and both stay active,
   and the new claim's half of the link costs nothing only because nothing cites it yet.
+snapshot_of: 10e7bf2

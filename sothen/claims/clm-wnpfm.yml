@@ -1,8 +1,8 @@
 title: Editing a claim flags only the items that accepted it
 statement: >-
-  At commit 10e7bf2, sothen flagged a citation as changed only when the citing item had accepted the
-  claim, which pinned its fingerprint, so editing a claim that no item had accepted yet flagged
-  nothing.
+  sothen flagged a citation as changed only when the citing item had accepted the claim, which
+  pinned its fingerprint, so editing a claim that no item had accepted yet flagged nothing.
 basis:
   - code: src/sothen/deps.py
     note: _cites, where a citation with no pinned fingerprint is unpinned, not changed
+snapshot_of: 10e7bf2

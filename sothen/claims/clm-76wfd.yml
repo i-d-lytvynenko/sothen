@@ -1,8 +1,8 @@
 title: In this ledger, 24 claims carried a recheck date in 3026, 3 of them said or web claims
 statement: >-
-  In this ledger at commit 5a68d2b, 24 of the 211 active claims had a recheck_by in the year 3026:
-  21 with a test entry, 2 with only a said entry, both reports of what an agent did in one
-  session, and 1 with a url entry, a survey result.
+  In this ledger, 24 of the 211 active claims had a recheck_by in the year 3026: 21 with a test
+  entry, 2 with only a said entry, both reports of what an agent did in one session, and 1 with a
+  url entry, a survey result.
 status: active
 recheck_by: 3026-12-28
 basis:
@@ -12,3 +12,4 @@ basis:
     done_on: 2026-12-28
 reasoning: >-
   Each of the 24 is about a fixed past event, so the year stands for no recheck at all. One repo.
+snapshot_of: 5a68d2b

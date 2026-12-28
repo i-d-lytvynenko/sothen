@@ -1,8 +1,9 @@
 title: Before sothen dispute, the cited-by list did not say why an item cites a claim
 statement: >-
-  At commit a740103, before sothen dispute was added, sothen show listed each item that cites a
-  claim by ID and title only. A reader learned that a question cited the claim, but not whether the
-  question weighed it against another claim.
+  Before sothen dispute was added, sothen show listed each item that cites a claim by ID and title
+  only. A reader learned that a question cited the claim, but not whether the question weighed it
+  against another claim.
 basis:
   - code: src/sothen/show.py
-    note: _label and the cited-by tree in show_lines, at commit a740103
+    note: _label and the cited-by tree in show_lines
+snapshot_of: a740103

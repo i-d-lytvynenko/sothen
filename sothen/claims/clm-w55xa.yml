@@ -1,7 +1,8 @@
 title: The help says which claims may be deleted
 statement: >-
-  At commit 10e7bf2, the help text told agents that a claim or source nothing needed could be
-  deleted, and that a claim that turned out wrong or outdated was refuted or superseded instead.
+  The help text told agents that a claim or source nothing needed could be deleted, and that a claim
+  that turned out wrong or outdated was refuted or superseded instead.
 basis:
   - code: src/sothen/cli.py
     note: the rule on deleting items
+snapshot_of: 10e7bf2

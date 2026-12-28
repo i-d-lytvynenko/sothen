@@ -1,8 +1,8 @@
 title: Check already calls git
 statement: >-
-  At commit 10e7bf2, the ledger check already ran git ls-files to warn on paths that claims named
-  but git did not track, and skipped that warning when git was missing or the project was not in a
-  repository.
+  The ledger check already ran git ls-files to warn on paths that claims named but git did not
+  track, and skipped that warning when git was missing or the project was not in a repository.
 basis:
   - code: src/sothen/rules.py
     note: _untracked_paths
+snapshot_of: 10e7bf2

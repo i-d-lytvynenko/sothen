@@ -1,8 +1,9 @@
 title: Before sothen dispute, every new item came from one template function
 statement: >-
-  At commit a740103, before sothen dispute was added, sothen wrote each new item from template() in
-  store.py, with one branch per item type and question mode. A new kind of template meant one more
-  branch there. The explain question template had one empty hypothesis and no evidence.
+  Before sothen dispute was added, sothen wrote each new item from template() in store.py, with one
+  branch per item type and question mode. A new kind of template meant one more branch there. The
+  explain question template had one empty hypothesis and no evidence.
 basis:
   - code: src/sothen/store.py
-    note: template(), at commit a740103
+    note: template()
+snapshot_of: a740103

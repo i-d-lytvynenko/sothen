@@ -1,5 +1,6 @@
 title: Some claims change without the command that creates them
-statement: At commit 10e7bf2, a message shown when a claim was created from a template would have been missed by people who edited an existing claim and by scripts that wrote claim files themselves.
+statement: A message shown when a claim was created from a template would have been missed by people who edited an existing claim and by scripts that wrote claim files themselves.
 basis:
   - code: src/sothen/cli.py
     note: new_claim creates the template; id_ gives scripts their IDs
+snapshot_of: 10e7bf2

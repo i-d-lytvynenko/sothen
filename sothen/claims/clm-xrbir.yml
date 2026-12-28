@@ -1,10 +1,10 @@
 title: Before sothen delete, check reported the state file a deleted item left
 statement: >-
-  At commit b8fdec2, before sothen delete was added, deleting an item that had a state file left the
-  state file behind. The ledger check reported it as an error (orphan-state) and hinted to delete
-  it.
+  Before sothen delete was added, deleting an item that had a state file left the state file behind.
+  The ledger check reported it as an error (orphan-state) and hinted to delete it.
 basis:
   - code: src/sothen/rules.py
-    note: Code.ORPHAN_STATE, at commit b8fdec2
+    note: Code.ORPHAN_STATE
   - test: Deleted a reviewed claim from a test ledger; check reported orphan-state with that hint.
     done_on: 2026-12-19
+snapshot_of: b8fdec2

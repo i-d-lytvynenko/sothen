@@ -1,4 +1,5 @@
 title: sothen.toml holds the settings that differ
-statement: At commit 10e7bf2, sothen.toml set the statement length limit, basis gating, the channel vocabulary, recheck defaults, extra required fields and issues to ignore per item, and sothen read it as data without running any code from the ledger.
+statement: sothen.toml set the statement length limit, basis gating, the channel vocabulary, recheck defaults, extra required fields and issues to ignore per item, and sothen read it as data without running any code from the ledger.
 basis:
   - code: src/sothen/config.py
+snapshot_of: 10e7bf2

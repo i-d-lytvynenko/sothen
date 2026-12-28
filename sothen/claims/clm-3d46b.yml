@@ -1,11 +1,12 @@
 title: In this ledger, none of the 24 claims dated 3026 said why it needs no recheck
 statement: >-
-  In this ledger at commit 5a68d2b, none of the 24 active claims with a recheck_by in the year 3026
-  said in its text why it needs no recheck, so a reader saw only the year.
+  In this ledger, none of the 24 active claims with a recheck_by in the year 3026 said in its text
+  why it needs no recheck, so a reader saw only the year.
 status: active
 recheck_by: 3026-12-28
 basis:
   - test: >-
-      Searched the 24 files at that commit for recheck, stale and no date outside the recheck_by
-      line, and read the reasoning of each.
+      Searched the 24 files for recheck, stale and no date outside the recheck_by line, and read the
+      reasoning of each.
     done_on: 2026-12-28
+snapshot_of: 5a68d2b

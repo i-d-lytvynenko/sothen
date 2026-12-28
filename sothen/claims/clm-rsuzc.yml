@@ -1,8 +1,8 @@
 title: In one test, sothen set folded a long new code value at its spaces only
 statement: >-
-  In one test at commit d206491, sothen set folded a new code value longer than 100 columns into a
-  folded block, breaking it at a space, while a one-line code value it changed to the same long
-  text stayed on one line, and an edit to another field left a long code value as it was.
+  In one test, sothen set folded a new code value longer than 100 columns into a folded block,
+  breaking it at a space, while a one-line code value it changed to the same long text stayed on one
+  line, and an edit to another field left a long code value as it was.
 status: active
 recheck_by: 3026-12-27
 basis:
@@ -18,3 +18,4 @@ reasoning: >-
   path and what follows it up to the first space stay on the entry's first line. A grep of sothen/
   for the path finds the entry; a grep for a quoted text that was folded does not. A path with
   spaces was used only because check does not yet accept a part after the path.
+snapshot_of: d206491

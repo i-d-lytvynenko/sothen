@@ -1,5 +1,6 @@
 title: An embedding model is an extra download or a service
-statement: At commit 10e7bf2, none of sothen's dependencies ran a text embedding model, so using one would have needed model weights to download and a library to run them, or calls to an outside service.
+statement: None of sothen's dependencies ran a text embedding model, so using one would have needed model weights to download and a library to run them, or calls to an outside service.
 basis:
   - code: pyproject.toml
     note: the dependencies list
+snapshot_of: 10e7bf2

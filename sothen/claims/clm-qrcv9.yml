@@ -1,14 +1,14 @@
 title: In one design task, 14 of 20 new claims carried a recheck date in 3026
 statement: >-
-  Of the 20 claims added to this ledger from commit 7d11136 to commit 0b40f68, 14 had a
-  recheck_by in the year 3026.
+  Of the 20 claims added to this ledger in one design task, 14 had a recheck_by in the year 3026.
 status: active
 recheck_by: 3026-12-28
 basis:
   - test: >-
-      Listed the claim files that git added between those commits and read the recheck_by of each
-      at 0b40f68.
+      Listed the claim files that git added from commit 7d11136 to the snapshot's commit, and read
+      the recheck_by of each.
     done_on: 2026-12-28
 reasoning: >-
   All 14 were one-time tests. The stretch was one design task with one agent, so it shows that
   the case comes up often in such work, not how often across ledgers.
+snapshot_of: 0b40f68

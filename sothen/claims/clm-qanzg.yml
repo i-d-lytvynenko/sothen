@@ -1,8 +1,7 @@
 title: Four of this repo's untested code claims stopped holding unnoticed
 statement: >-
-  In this repo, 29 active claims cite code but no test. Read against the code at commit 226211a,
-  4 no longer held as written, and none was flagged. Three of them described the code before a
-  decision that has since been built.
+  In this repo, 29 active claims cited code but no test. Of these, 4 no longer held as written, and
+  none was flagged. Three of them described the code before a decision that had since been built.
 status: active
 recheck_by: 3026-12-27
 basis:
@@ -19,3 +18,4 @@ reasoning: >-
   later removed, so all four are now snapshots. A fifth claim, clm-ewykh, was imprecise when
   written: it said every direct citer is flagged, but citers that never pinned the claim are not.
   All 4 breaking commits are among the 147 in clm-dx9e8.
+snapshot_of: 226211a

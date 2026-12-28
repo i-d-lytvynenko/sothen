@@ -1,15 +1,15 @@
 title: Hashing only cited test files would have flagged this repo's claims 3 times, all for other tests
 statement: >-
-  In this repo at commit 226211a, 5 active claims cite a test file with a code entry. After each
-  claim first cited its file, 2 commits up to 226211a changed one of those files without editing
-  the claim, touching 3 claims. Neither changed a test function the claim names.
+  In this repo, 5 active claims cited a test file with a code entry. After each claim first cited
+  its file, 2 commits changed one of those files without editing the claim, touching 3 claims.
+  Neither changed a test function the claim named.
 status: active
 recheck_by: 3026-12-26
 basis:
   - test: >-
-      For each active claim with a code entry under tests/ at 226211a, found the commit that added
-      that entry, listed the commits from there to 226211a that touched the cited test file but not
-      the claim's file, and read each diff for the test functions the claim's note names.
+      For each active claim with a code entry under tests/, found the commit that added that entry,
+      listed the commits from there to the snapshot's commit that touched the cited test file but
+      not the claim's file, and read each diff for the test functions the claim's note names.
     done_on: 2026-12-27
 reasoning: >-
   Commit 393468e added a test to tests/test_edit.py, which clm-px8r5 and clm-qhyx5 both cite, and
@@ -20,3 +20,4 @@ reasoning: >-
   added each claim, so it took in 4 commits to tests/test_questions.py made before clm-igdmw cited
   that file. clm-ewykh cites a test only since commit 7d11136, so it is not among the 5. Five
   claims in one repo is a small sample.
+snapshot_of: 226211a

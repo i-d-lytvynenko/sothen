@@ -1,5 +1,6 @@
 title: sothen works out an item's status, basis and flags
-statement: At commit 10e7bf2, sothen already worked out whether an item was superseded, refuted, decided or flagged, and how strong a claim's basis was, so any command that listed items could print these.
+statement: sothen already worked out whether an item was superseded, refuted, decided or flagged, and how strong a claim's basis was, so any command that listed items could print these.
 basis:
   - code: src/sothen/show.py
     note: prints all of them for one item
+snapshot_of: 10e7bf2

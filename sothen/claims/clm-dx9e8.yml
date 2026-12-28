@@ -1,18 +1,19 @@
 title: Hashing every cited path would have flagged this repo's claims 147 times
 statement: >-
-  In this repo, 34 active claims cite paths with code entries. Over the commits after each claim
-  was written, up to commit 226211a, commits that changed a cited path without editing the claim
-  number 147. Those claims were edited 4 times in the same span.
+  In this repo, 34 active claims cited paths with code entries. Over the commits after each claim
+  was written, commits that changed a cited path without editing the claim numbered 147. Those
+  claims were edited 4 times in the same span.
 status: active
 recheck_by: 3026-12-26
 basis:
   - test: >-
       For each active claim with a code entry, walked the repo's 118 commits from the one that added
-      the claim to 226211a. Counted the commits that touched a path the claim cites today without
-      touching the claim's file, and the commits that touched the claim's file. clm-ewykh had the
-      most, 21, and 3 of the 34 claims had none.
+      the claim to the snapshot's commit. Counted the commits that touched a path the claim cited
+      without touching the claim's file, and the commits that touched the claim's file. clm-ewykh
+      had the most, 21, and 3 of the 34 claims had none.
     done_on: 2026-12-26
 reasoning: >-
   Under hash-inputs in q-zcjkm, each such commit flags the claim until a person clears it. The
   count uses the paths each claim cites today, so it overcounts commits before a path was added to
   a claim. It does not say whether any of the 147 changes made a claim false.
+snapshot_of: 226211a

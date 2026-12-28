@@ -1,8 +1,9 @@
 title: sothen keeps no past values of an item's fields
 statement: >-
-  At commit 10e7bf2, sothen stored only the current item files and, in state/, the pinned
-  fingerprints, review stamps and hashes of named code parts, so a field removed from an item could
-  be found later only in git history.
+  sothen stored only the current item files and, in state/, the pinned fingerprints, review stamps
+  and hashes of named code parts, so a field removed from an item could be found later only in git
+  history.
 basis:
   - code: src/sothen/model.py
     note: ItemState, which held reviewed, accepted and parts only
+snapshot_of: 10e7bf2

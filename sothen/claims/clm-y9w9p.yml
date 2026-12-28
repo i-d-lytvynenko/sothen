@@ -1,13 +1,14 @@
 title: Two claims in this ledger rest on a test of library behaviour that can still change
 statement: >-
-  At commit 311a255, clm-a5rcd (the libraries of the storage layer ship types) and clm-x9uab
-  (PyYAML's safe_dump quotes risky text) rested only on test entries and named no library version,
-  so a later release can make either false.
+  clm-a5rcd (the libraries of the storage layer ship types) and clm-x9uab (PyYAML's safe_dump quotes
+  risky text) rested only on test entries and named no library version, so a later release can make
+  either false.
 status: active
 recheck_by: 3026-12-28
 basis:
-  - test: Read both claim files at that commit.
+  - test: Read both claim files.
     done_on: 2026-12-28
 reasoning: >-
   Both carry a 2027 recheck date. They show that some claims with only test entries are about
   something that can still change; the count of such claims was not taken.
+snapshot_of: 311a255

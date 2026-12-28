@@ -1,5 +1,6 @@
 title: sothen view takes the review click
-statement: At commit 10e7bf2, sothen view served pages from a process that received the review click and wrote the review stamp.
+statement: sothen view served pages from a process that received the review click and wrote the review stamp.
 basis:
   - code: src/sothen/view.py
     note: the POST /review handler
+snapshot_of: 10e7bf2
