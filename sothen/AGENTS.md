@@ -27,7 +27,9 @@ required fields or allowed channels, go in sothen.toml.
 - When building or working a design question, or adding an option to one, list the situations
   first, and how each option behaves in each: start, during, each way it ends,
   and what happens when there are several of each related item, such as several claims in one
-  conflict or several questions citing one claim. Each option does something the current
+  conflict or several questions citing one claim. The criteria cover what each option gives as
+  well as what it costs, so an option's gains have a row to show them. Each option does something
+  the current
   behaviour does not, apart from one baseline: the simplest mechanism that already exists. The
   baseline may win. An option that can be combined with another is part of the options, not a rival to them, and a gap every option
   shares is fixed before they are compared. An option whose only change is asking people or
@@ -35,4 +37,5 @@ required fields or allowed channels, go in sothen.toml.
   and so is one that gives a field a new meaning, such as a status note in a title. Every cell
   of the matrix has evidence or an open check. For an empty cell, first look for a claim to cite
   for that option and criterion; write in the notes why the cell is empty only when no such claim
-  can be made.
+  can be made. A rule in sothen's own help counts as evidence only for how writers behave
+  today, not for or against an option that would change the rule.
