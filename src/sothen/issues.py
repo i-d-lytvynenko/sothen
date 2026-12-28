@@ -55,6 +55,7 @@ class Code(StrEnum):
     SNAPSHOT_CITES_TEST = "snapshot-cites-test"
     SNAPSHOT_DATE = "snapshot-date"
     SNAPSHOT_NEEDS_COMMIT = "snapshot-needs-commit"
+    SNAPSHOT_RECHECK = "snapshot-recheck"
     # settings
     UNKNOWN_IGNORE = "unknown-ignore"
     # questions
@@ -185,6 +186,7 @@ SPEC: dict[Code, CodeSpec] = {
     Code.SNAPSHOT_NEEDS_COMMIT: CodeSpec(
         _E, "an active claim's snapshot_of is a date, but the claim has code entries"
     ),
+    Code.SNAPSHOT_RECHECK: CodeSpec(_W, "an active claim has both snapshot_of and recheck_by"),
     Code.UNKNOWN_IGNORE: CodeSpec(_W, "an `[[ignore]]` entry in sothen.toml names no item"),
     Code.NO_OPTIONS: CodeSpec(_E, "a question has no options"),
     Code.NO_CRITERIA: CodeSpec(_E, "a choose question has no criteria"),

@@ -483,7 +483,8 @@ class Claim(Model):
     """IDs of the claims that replace this one; set only when `status` is `superseded`."""
     recheck_by: Date | None = None
     """Date after which the claim is stale and its citers are flagged. Web-sourced claims need
-    one; `[recheck]` in sothen.toml sets the default for `sothen new claim --channel`."""
+    one, and so do personal claims when `[recheck] personal` is set, unless they have
+    `snapshot_of`; `[recheck]` in sothen.toml sets the default for `sothen new claim --channel`."""
     basis: list[BasisEntry] = []
     """What the claim rests on: a list of basis entries, listed below."""
     reasoning: Str | None = None
@@ -504,10 +505,11 @@ class Claim(Model):
     that git has the commit and reads each `code` entry there, so later edits and deletions flag
     nothing. For a moment no commit marks, such as a one-time test, a report of what happened or
     a survey: its date, which may not be later than today or than a date in the claim's entries;
-    such a claim has no `code` entries. The statement then needs no commit or date. A claim a
-    decision relies on holding today takes none, even if it was first seen at a commit; `check`
-    warns when a question lists a claim with this field in `holds_if` or `breaks_if`, or when one
-    of its code entries is a test file."""
+    such a claim has no `code` entries. The statement then needs no commit or date, and the claim
+    takes no `recheck_by`, since nothing about a past moment goes stale. A claim a decision relies
+    on holding today takes none, even if it was first seen at a commit; `check` warns when a
+    question lists a claim with this field in `holds_if` or `breaks_if`, or when one of its code
+    entries is a test file."""
 
     @property
     def snapshot_commit(self) -> str | None:

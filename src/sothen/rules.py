@@ -484,7 +484,16 @@ def _claim_issues(
     if claim.status is not ClaimStatus.ACTIVE:
         return
     derived = bases.get(item_id)
-    if claim.recheck_by is None and derived is not None:
+    if claim.snapshot_of is not None:
+        if claim.recheck_by is not None:
+            yield Issue(
+                Code.SNAPSHOT_RECHECK,
+                item_id,
+                "claim has both snapshot_of and recheck_by",
+                "remove recheck_by: a snapshot is about a past moment, so nothing about it goes"
+                " stale",
+            )
+    elif claim.recheck_by is None and derived is not None:
         yield from _missing_recheck(config, item_id, claim, derived.kind)
     if len(claim.statement) > config.long_statement:
         yield Issue(

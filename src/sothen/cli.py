@@ -73,8 +73,9 @@ remove list entries.
   and period cannot be checked again.
 - A claim about a fixed past moment that no commit marks, such as a one-time test, a report of
   what happened or a survey result, is a snapshot: write its title and statement in the past
-  tense and put the day of that moment in `snapshot_of`. A claim about something that can still
-  change, such as a person's plan or a page's current content, takes none.
+  tense and put the day of that moment in `snapshot_of`. A snapshot, of code or of a day, takes
+  no `recheck_by`. A claim about something that can still change, such as a person's plan or a
+  page's current content, takes no `snapshot_of`.
 - When a new claim contradicts an old one, refute the old one if its evidence never held, or
   supersede it if it is outdated or the new evidence is clearly stronger. Otherwise run
   `sothen dispute OLD NEW`, which writes a question about the conflict, and settle it there.

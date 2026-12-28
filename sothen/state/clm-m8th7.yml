@@ -1,6 +1,6 @@
 parts:
   sothen/AGENTS.md::"Title a one-time test": 9feb8d20d2707980
-  src/sothen/cli.py::"A snapshot records how": 8656dd835c826441
+  src/sothen/cli.py::"A snapshot records how": d7b368db922a4be9
 reviewed:
   by: Ivan Lytvynenko
   date: 2026-12-28

@@ -301,6 +301,29 @@ def test_personal_claim_needs_no_recheck_date_without_a_personal_default(ledger:
     assert Code.NO_RECHECK not in ledger.codes("clm-aaaaa")
 
 
+@pytest.mark.parametrize(
+    "claim",
+    [
+        personal_claim() | {"snapshot_of": "2026-03-01"},
+        web_claim(recheck_by=None, snapshot_of="2026-11-01"),
+    ],
+)
+def test_a_snapshot_needs_no_recheck_date(ledger: LedgerDir, claim: dict[str, Any]) -> None:
+    ledger.write("clm-aaaaa", claim)
+
+    assert Code.NO_RECHECK not in ledger.codes("clm-aaaaa")
+
+
+def test_a_snapshot_with_a_recheck_date_is_warned(ledger: LedgerDir) -> None:
+    ledger.write(
+        "clm-aaaaa", personal_claim(recheck_by="2027-03-01") | {"snapshot_of": "2026-03-01"}
+    )
+    ledger.write("clm-bbbbb", personal_claim(recheck_by="2027-03-01"))
+
+    assert Code.SNAPSHOT_RECHECK in ledger.codes("clm-aaaaa")
+    assert Code.SNAPSHOT_RECHECK not in ledger.codes("clm-bbbbb")
+
+
 def test_required_section_requires_fields(ledger: LedgerDir) -> None:
     ledger.configure('[required]\nclaim = ["reproduce"]\n')
     ledger.write("clm-aaaaa", {"title": "t", "statement": "s", "basis": [{"run": "r1"}]})
