@@ -1,0 +1,13 @@
+title: At commit cbb13a0, no standing code claim in this ledger was in a question's holds_if or breaks_if
+statement: >-
+  At commit cbb13a0, 5 claims in this ledger were in some question's holds_if or breaks_if. 1 of
+  them had code entries, clm-v98ui, a snapshot in the holds_if of q-5yz5a. None of the 23 active
+  claims that had code entries and named no commit in their text was among the 5.
+status: active
+recheck_by: 3026-12-28
+basis:
+  - test: >-
+      Collected the claim IDs in the holds_if and breaks_if of every question, then checked each
+      for code entries and for "commit" followed by a hash in its text.
+    done_on: 2026-12-28
+reasoning: One repo with no ML code, where holds_if and breaks_if are seldom used.

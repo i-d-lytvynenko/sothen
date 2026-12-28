@@ -1,0 +1,16 @@
+title: At commit cbb13a0, 10 of 23 standing code claims in this ledger cited no test file
+statement: >-
+  At commit cbb13a0, of the 23 active claims in this ledger that had code entries and named no
+  commit in their text, 13 had a code entry under tests/ and 10 named only parts of files outside
+  tests/.
+status: active
+recheck_by: 3026-12-28
+basis:
+  - test: >-
+      Listed the active claims with a code entry, set aside the 23 whose text holds "commit"
+      followed by a hash of 7 or more hex digits, and sorted the rest by whether a code entry is
+      under tests/ and whether one names a part after ::.
+    done_on: 2026-12-28
+reasoning: >-
+  The 10 follow the help, which lets a live claim name a part where a test would only repeat a
+  value. One repo with no ML code.
