@@ -20,6 +20,8 @@ required fields or allowed channels, go in sothen.toml.
   of a sentence; put a command in parentheses if it is needed.
 - A person's statement goes in as a `said` entry in your words, not a quote of their message.
 - Item text names no file that git does not track, since a reader of the ledger cannot open it.
+- An evidence entry that names several options carries a note that holds for each of them; split
+  the entry when part of the note fits only some.
 - A claim about this repo's code follows the live or snapshot rule in the Code projects section
   of `sothen --help`.
 - When building or working a design question, or adding an option to one, list the situations
