@@ -4,7 +4,7 @@ statement: >-
   method and the next method too under git's default funcname rule, and only that method once
   .gitattributes set *.py diff=python.
 status: active
-recheck_by: 3026-12-27
+recheck_by: 2027-12-27
 basis:
   - test: >-
       In a scratch repo, wrote a test file with a class holding two test methods and ran git grep

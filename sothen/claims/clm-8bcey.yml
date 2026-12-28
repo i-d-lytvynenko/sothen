@@ -4,7 +4,6 @@ statement: >-
   clm-v98ui, a snapshot in the holds_if of q-5yz5a. None of the 23 active claims that had code
   entries and named no commit in their text was among the 5.
 status: active
-recheck_by: 3026-12-28
 basis:
   - test: >-
       Collected the claim IDs in the holds_if and breaks_if of every question, then checked each

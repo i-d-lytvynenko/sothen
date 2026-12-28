@@ -3,5 +3,5 @@ statement: In one session in another project, an agent that knew sothen only fro
 basis:
   - said: It made nine random IDs at once, matched them to topics in its head, and replaced the templates whole.
     said_on: 2026-12-17
-recheck_by: 3026-12-17
 reasoning: From the feedback the agent wrote on sothen 0.2.0. One agent in one session, with no guidance on sothen beyond the help text.
+snapshot_of: '2026-12-17'

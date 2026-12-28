@@ -3,7 +3,6 @@ statement: >-
   In this repo, 29 active claims cited code but no test. Of these, 4 no longer held as written, and
   none was flagged. Three of them described the code before a decision that had since been built.
 status: active
-recheck_by: 3026-12-27
 basis:
   - test: >-
       Read each claim's statement against the files it cites and the code they call, and ran the

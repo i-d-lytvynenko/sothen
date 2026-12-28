@@ -5,6 +5,6 @@ basis:
   - test: >-
       Drew 16 claims at random from those a question cites in this ledger of 107 claims, and wrote a new claim that replaces or contradicts each in other words. Mixed in 4 claims that replace nothing. A fresh agent got the help text, the list and the new claims, and named at most 3 questions for each. It named none for the 4 that replace nothing.
     done_on: 2026-12-17
-recheck_by: 3026-12-17
 reasoning: >-
   One run by one agent, which was told to answer the question. It does not show that an agent would stop to do this when the list appears during other work, nor that it would notice the conflict once it opens the question. Claims that no question cites were left out of the draw.
+snapshot_of: '2026-12-17'

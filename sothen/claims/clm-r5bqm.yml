@@ -3,7 +3,7 @@ statement: >-
   In one test with git 2.55.0 and no .gitattributes, git blame -L ':x =' matched the module-level
   statement x = load("a") in a Python file, and with *.py diff=python it gave a no-match error.
 status: active
-recheck_by: 3026-12-27
+recheck_by: 2027-12-27
 basis:
   - test: >-
       In a scratch repo, ran git blame -s -L ':x =' on a Python file with a module-level statement

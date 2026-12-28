@@ -4,7 +4,6 @@ statement: >-
   entry, 2 with only a said entry, both reports of what an agent did in one session, and 1 with a
   url entry, a survey result.
 status: active
-recheck_by: 3026-12-28
 basis:
   - test: >-
       Listed the active claims whose recheck_by starts with 3026 and grouped them by the kinds of

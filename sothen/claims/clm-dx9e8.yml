@@ -4,7 +4,6 @@ statement: >-
   was written, commits that changed a cited path without editing the claim numbered 147. Those
   claims were edited 4 times in the same span.
 status: active
-recheck_by: 3026-12-26
 basis:
   - test: >-
       For each active claim with a code entry, walked the repo's 118 commits from the one that added

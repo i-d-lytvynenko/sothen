@@ -4,7 +4,7 @@ statement: >-
   printed the whole class, and on a module-level constant at the top of the file it printed that
   line and the comment above it, with or without *.py diff=python.
 status: active
-recheck_by: 3026-12-27
+recheck_by: 2027-12-27
 basis:
   - test: >-
       In a scratch repo, ran git grep -n -W -F on a Python file for the line ORPHAN = inside a

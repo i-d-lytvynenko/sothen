@@ -3,7 +3,7 @@ statement: >-
   In one test with git 2.55.0, in a clone made with --depth 1, git cat-file reported an invalid
   object name for a commit older than the tip.
 status: active
-recheck_by: 3026-12-28
+recheck_by: 2027-12-28
 basis:
   - test: >-
       Cloned a two-commit scratch repo with --depth 1 and ran git cat-file -e on the first commit

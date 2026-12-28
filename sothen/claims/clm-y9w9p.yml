@@ -4,7 +4,6 @@ statement: >-
   risky text) rested only on test entries and named no library version, so a later release can make
   either false.
 status: active
-recheck_by: 3026-12-28
 basis:
   - test: Read both claim files.
     done_on: 2026-12-28

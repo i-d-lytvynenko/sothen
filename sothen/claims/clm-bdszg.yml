@@ -3,7 +3,6 @@ statement: >-
   In this repo, 6 active claims cited a file under tests/ with a code entry, and each of the 6 named
   the test functions it relied on in that entry's note.
 status: active
-recheck_by: 3026-12-27
 basis:
   - test: >-
       Listed the claims with a code entry under tests/ and read the note on each such entry.

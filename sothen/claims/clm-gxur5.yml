@@ -3,7 +3,6 @@ statement: >-
   Of the 23 active claims in this ledger that had code entries and named no commit in their text, 13
   had a code entry under tests/ and 10 named only parts of files outside tests/.
 status: active
-recheck_by: 3026-12-28
 basis:
   - test: >-
       Listed the active claims with a code entry, set aside the 23 whose text holds "commit"

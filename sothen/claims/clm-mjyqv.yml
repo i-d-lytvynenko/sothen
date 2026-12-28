@@ -3,7 +3,7 @@ statement: >-
   In one test with git 2.55.0, git grep -F for the text ID_ALPHABET = in a Python file matched
   both the line that sets the constant and a comment above it that held the same text.
 status: active
-recheck_by: 3026-12-27
+recheck_by: 2027-12-27
 basis:
   - test: >-
       In a scratch repo, wrote a Python file with a comment holding ID_ALPHABET = old value, the

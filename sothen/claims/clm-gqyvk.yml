@@ -4,7 +4,7 @@ statement: >-
   funcname rules take as the start of a function: a comment and a call that held the name did not
   match, and a name on no such line made git exit with a no-match error.
 status: active
-recheck_by: 3026-12-27
+recheck_by: 2027-12-27
 basis:
   - test: >-
       In a scratch repo, wrote a file with a comment naming load, a def of load_config, a def of

@@ -4,7 +4,6 @@ statement: >-
   its file, 2 commits changed one of those files without editing the claim, touching 3 claims.
   Neither changed a test function the claim named.
 status: active
-recheck_by: 3026-12-26
 basis:
   - test: >-
       For each active claim with a code entry under tests/, found the commit that added that entry,

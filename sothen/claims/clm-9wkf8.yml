@@ -3,7 +3,6 @@ statement: >-
   30 of the 210 active claims in this ledger named a commit in their text: 21 with code entries and
   no test entry, and 9 with a test entry. 2 of the 30 named more than one commit.
 status: active
-recheck_by: 3026-12-28
 basis:
   - test: >-
       Listed the active claim files whose text holds "commit" followed by a hash of 7 or more hex

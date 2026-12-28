@@ -4,7 +4,7 @@ statement: >-
   master's history, and after the branch was deleted and the repo garbage-collected, git no longer
   had the commit.
 status: active
-recheck_by: 3026-12-28
+recheck_by: 2027-12-28
 basis:
   - test: >-
       In a scratch repo, committed on a branch, merged it into master with git merge --squash,

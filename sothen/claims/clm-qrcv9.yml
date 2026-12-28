@@ -2,7 +2,6 @@ title: In one design task, 14 of 20 new claims carried a recheck date in 3026
 statement: >-
   Of the 20 claims added to this ledger in one design task, 14 had a recheck_by in the year 3026.
 status: active
-recheck_by: 3026-12-28
 basis:
   - test: >-
       Listed the claim files that git added from commit 7d11136 to the snapshot's commit, and read

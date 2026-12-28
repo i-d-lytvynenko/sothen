@@ -4,7 +4,7 @@ statement: >-
   decorator, annotation, attribute or doc comment above the next function, as tests showed for
   Python, Java and Rust.
 status: active
-recheck_by: 3026-12-27
+recheck_by: 2027-12-27
 basis:
   - claim: clm-bm5dq
     note: a range ends just before the next line git takes as a function's start

@@ -4,7 +4,7 @@ statement: >-
   uncommitted rename of a function it gave a no-match error for the old name, and it found a
   function in a file that was staged but not yet committed.
 status: active
-recheck_by: 3026-12-27
+recheck_by: 2027-12-27
 basis:
   - test: >-
       In a scratch repo, renamed a committed function without committing and ran git blame -L

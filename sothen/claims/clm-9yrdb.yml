@@ -7,7 +7,7 @@ basis:
   - test: >-
       Drew 16 claims at random from those a question cites in this ledger of 107 claims, and wrote a new claim that replaces or contradicts each in other words. Ranked the title and statement of every claim with BM25, a common formula for text search.
     done_on: 2026-12-17
-recheck_by: 3026-12-17
 reasoning: >-
   Reading the first 10 results instead of 5 would have found 2 more old claims, 10 of 16.
   The new claims were worded differently on purpose, so the ranking may do better on real ones.
+snapshot_of: '2026-12-17'

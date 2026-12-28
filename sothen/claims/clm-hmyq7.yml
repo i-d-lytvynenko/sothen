@@ -4,7 +4,6 @@ statement: >-
   them, also had a snapshot_of commit, and all 16 had a test entry. Of the 38 active claims with
   snapshot_of, the other 22 had no recheck_by.
 status: active
-recheck_by: 3026-12-28
 basis:
   - test: >-
       Listed the active claims whose recheck_by starts with 3026 and the active claims with

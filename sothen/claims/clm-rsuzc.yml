@@ -4,7 +4,6 @@ statement: >-
   breaking it at a space, while a one-line code value it changed to the same long text stayed on one
   line, and an edit to another field left a long code value as it was.
 status: active
-recheck_by: 3026-12-27
 basis:
   - test: >-
       In a scratch copy of this repo, made a file whose path holds spaces and is long enough to

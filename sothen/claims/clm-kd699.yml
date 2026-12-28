@@ -4,7 +4,6 @@ statement: >-
   while 10 active claims that named no commit did: 4 named a test function after :: and 6 cited the
   test file only.
 status: active
-recheck_by: 3026-12-28
 basis:
   - test: >-
       Listed the active claims with a code entry under tests/ and checked each for a commit in its

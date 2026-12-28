@@ -4,7 +4,6 @@ statement: >-
   notes, 15 named only functions or classes, 2 named a function or class and also a constant or
   field, and 18 named neither.
 status: active
-recheck_by: 3026-12-27
 basis:
   - test: >-
       Listed the code entries outside tests/ in active claims, matched the words in each note

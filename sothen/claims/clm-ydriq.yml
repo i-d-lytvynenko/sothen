@@ -4,7 +4,6 @@ statement: >-
   field, though each task named a commit where the code was read and none said a question relies on
   the claim.
 status: active
-recheck_by: 3026-12-28
 basis:
   - test: >-
       Gave 6 subagents of one model the same help as in clm-dpvcz and the same 6 standing tasks,
@@ -15,3 +14,4 @@ basis:
 reasoning: >-
   Tasks chosen by the tester, in fresh contexts with the help just read, so this does not show how
   agents behave deep in a long session.
+snapshot_of: '2026-12-28'
