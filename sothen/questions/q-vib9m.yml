@@ -1,0 +1,48 @@
+title: How CI checks the commits snapshots name in a shallow clone
+question: >-
+  How should check confirm the commits that snapshots name when CI checks out only one commit?
+mode: choose
+state: open
+scope: >-
+  Covers check run in CI, through the sothen GitHub Action or another CI, on a clone that holds
+  only the commit under test, as GitHub's default checkout makes (clm-udk79). Judged for ML
+  projects, whose repos can be large. Waits on q-9q4rw: once CI checks commits, a commit lost to a
+  squash or rebase fails the run on the default branch after the merge, so this question ships
+  with that one or after it.
+options:
+  - id: baseline
+    text: >-
+      Already possible: the workflow sets fetch-depth to 0 on its checkout, and check then reads
+      every commit.
+criteria:
+  - id: says-skipped
+    kind: must
+    text: When check does not confirm a snapshot's commit, its output says so.
+  - id: no-setup
+    kind: consider
+    text: The Action checks snapshot commits with no setting in the user's workflow.
+  - id: other-ci
+    kind: consider
+    text: Snapshot commits are checked in CI other than GitHub Actions.
+  - id: fetch-cost
+    kind: consider
+    text: CI spends little time and data on it, on a large ML repo.
+  - id: lost-later
+    kind: consider
+    text: CI catches a commit that was lost after a writer last checked the claim locally.
+  - id: write-steps
+    kind: consider
+    text: Writing a snapshot takes no more steps than it does today.
+evidence: []
+open_checks: []
+chosen: null
+probability: null
+decided_on: null
+revisit: null
+notes: >-
+  Situations. Start: check runs on a pull request, on a push to the default branch, or on a release
+  tag. During: a pull request adds a snapshot that names a branch commit; a snapshot added earlier
+  names a commit that is now gone. Ends: the commit is found and read; it is missing because the
+  clone is shallow; it is missing because it was lost (q-9q4rw). Several: one ledger can name many
+  commits, and 42 snapshots in this repo name 17 commits. Today check skips each commit a
+  shallow clone lacks and prints nothing about it, so the run passes having checked none of them.
