@@ -7,5 +7,5 @@ status: active
 basis:
   - code: src/sothen/store.py
     note: AGENTS_TEXT
-  - code: tests/test_cli.py
-    note: test_init_gives_agents_a_file_for_the_projects_rules fails at 500 characters or more
+  - code: tests/test_cli.py::test_init_gives_agents_a_file_for_the_projects_rules
+    note: fails at 500 characters or more

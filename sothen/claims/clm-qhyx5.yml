@@ -5,13 +5,11 @@ statement: >-
   did not have, and it prints the fields to use or the hint check gives.
 status: active
 basis:
-  - code: tests/test_edit.py
-    note: >-
-      test_a_wrong_field_or_value_writes_nothing_and_names_the_fix,
-      test_an_entry_picked_ambiguously_or_by_index_writes_nothing,
-      test_an_edit_that_adds_a_check_error_writes_nothing,
-      test_a_template_is_filled_one_field_at_a_time,
-      test_an_edit_to_a_template_that_breaks_another_field_writes_nothing
+  - code: tests/test_edit.py::test_a_wrong_field_or_value_writes_nothing_and_names_the_fix
+  - code: tests/test_edit.py::test_an_entry_picked_ambiguously_or_by_index_writes_nothing
+  - code: tests/test_edit.py::test_an_edit_that_adds_a_check_error_writes_nothing
+  - code: tests/test_edit.py::test_a_template_is_filled_one_field_at_a_time
+  - code: tests/test_edit.py::test_an_edit_to_a_template_that_breaks_another_field_writes_nothing
   - code: src/sothen/edit.py
     note: set_fields
 reasoning: >-

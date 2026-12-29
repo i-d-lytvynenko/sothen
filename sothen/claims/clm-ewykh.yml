@@ -3,11 +3,10 @@ statement: When a claim's meaning is edited, each live item that cites it direct
 basis:
   - code: src/sothen/cli.py
     note: the Code projects section of the sothen --help text
-  - code: tests/test_dependencies.py
-    note: >-
-      test_changed_claim_flags_its_citers_until_they_are_cleared,
-      test_renaming_a_claim_does_not_flag_its_citers, test_citing_a_refuted_claim_is_invalid and
-      test_citing_a_superseded_claim_names_its_replacement
+  - code: tests/test_dependencies.py::test_changed_claim_flags_its_citers_until_they_are_cleared
+  - code: tests/test_dependencies.py::test_renaming_a_claim_does_not_flag_its_citers
+  - code: tests/test_dependencies.py::test_citing_a_refuted_claim_is_invalid
+  - code: tests/test_dependencies.py::test_citing_a_superseded_claim_names_its_replacement
 reasoning: >-
   An item pins a citation when it is cleared; until then it gets the unpinned warning instead of a
   flag. Editing the title or the recheck date changes no meaning, so it flags nothing. A superseded,

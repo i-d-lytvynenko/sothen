@@ -1,4 +1,10 @@
+parts:
+  tests/test_edit.py::test_a_template_is_filled_one_field_at_a_time: 411a65f4ba420bfb
+  tests/test_edit.py::test_a_wrong_field_or_value_writes_nothing_and_names_the_fix: aef091893e1d45b3
+  tests/test_edit.py::test_an_edit_that_adds_a_check_error_writes_nothing: 0898b780ef4ec95b
+  tests/test_edit.py::test_an_edit_to_a_template_that_breaks_another_field_writes_nothing: 3b99b9046216c91c
+  tests/test_edit.py::test_an_entry_picked_ambiguously_or_by_index_writes_nothing: e8e8a288c629815f
 reviewed:
   by: Ivan Lytvynenko
-  date: 2026-12-23
-  fingerprint: 6e0eb08763072dd8
+  date: 2026-12-29
+  fingerprint: 9e933f14543685eb

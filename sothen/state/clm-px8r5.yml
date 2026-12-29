@@ -1,3 +1,9 @@
+parts:
+  tests/test_edit.py::test_a_list_entry_is_picked_by_its_fields: b8945e39897d0c51
+  tests/test_edit.py::test_add_appends_an_entry_in_the_key_order_of_the_others: 89c9ba220ef8888d
+  tests/test_edit.py::test_one_command_settles_a_question: 9e7aeff065032e6a
+  tests/test_edit.py::test_remove_deletes_an_entry_or_a_field: 7460d89feb70e276
+  tests/test_edit.py::test_setting_a_field_changes_only_its_lines: ab21382e15842cfb
 reviewed:
   by: Ivan Lytvynenko
   date: 2026-12-23

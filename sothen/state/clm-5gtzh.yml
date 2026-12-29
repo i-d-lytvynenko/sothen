@@ -1,3 +1,6 @@
+parts:
+  tests/test_reference.py::test_check_help_lists_every_issue_code: 7a2583e6b2b7e688
+  tests/test_reference.py::test_every_field_says_what_it_holds: 026c3462497df6e4
 reviewed:
   by: Ivan Lytvynenko
   date: 2026-12-18

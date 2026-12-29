@@ -1,3 +1,8 @@
+parts:
+  tests/test_dependencies.py::test_changed_claim_flags_its_citers_until_they_are_cleared: 315b11a8f4a16809
+  tests/test_dependencies.py::test_citing_a_refuted_claim_is_invalid: 15258faa062c8c23
+  tests/test_dependencies.py::test_citing_a_superseded_claim_names_its_replacement: 5e9387ea5710a62d
+  tests/test_dependencies.py::test_renaming_a_claim_does_not_flag_its_citers: fdae5caf7c504f10
 reviewed:
   by: Ivan Lytvynenko
   date: 2026-12-27
