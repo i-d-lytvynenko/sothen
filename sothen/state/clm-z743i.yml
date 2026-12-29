@@ -2,5 +2,5 @@ parts:
   tests/test_cli.py::test_init_gives_agents_a_file_for_the_projects_rules: d138843777873265
 reviewed:
   by: Ivan Lytvynenko
-  date: 2026-12-20
-  fingerprint: 72363b0861277cb5
+  date: 2026-12-29
+  fingerprint: d958c3adb36b9908

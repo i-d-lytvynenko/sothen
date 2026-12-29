@@ -6,5 +6,5 @@ parts:
   tests/test_edit.py::test_setting_a_field_changes_only_its_lines: ab21382e15842cfb
 reviewed:
   by: Ivan Lytvynenko
-  date: 2026-12-23
-  fingerprint: 0699048037830a16
+  date: 2026-12-29
+  fingerprint: 5e2e25f353c8f42c

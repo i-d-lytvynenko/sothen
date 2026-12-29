@@ -5,5 +5,5 @@ parts:
   tests/test_dependencies.py::test_renaming_a_claim_does_not_flag_its_citers: fdae5caf7c504f10
 reviewed:
   by: Ivan Lytvynenko
-  date: 2026-12-27
-  fingerprint: 59ff10cd2a07a4d9
+  date: 2026-12-29
+  fingerprint: e01e6db174ab1e4a
