@@ -1,0 +1,5 @@
+parts:
+  src/sothen/model.py::CodeBasis: abc03fc81e61201a
+  tests/test_parts.py::test_an_edit_to_the_part_flags_the_claim_until_cleared: d6bbbecca5763a94
+  tests/test_questions.py::test_paths_git_does_not_track_warn_until_added: ee159848cc09f8e6
+  tests/test_snapshots.py::test_a_snapshot_is_read_at_its_commit_after_edits_renames_and_deletion: ba16fe4d1753b32c

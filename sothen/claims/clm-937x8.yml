@@ -1,0 +1,15 @@
+title: Outside the ledger the tool reads only cited paths, parts and commits
+statement: >-
+  Outside the ledger, sothen checks that paths named in claims exist and that git tracks them, and
+  reads cited files through git only to find and hash the parts that code entries name and to read
+  the commits that snapshots name. It runs no project code and queries no data.
+status: active
+basis:
+  - code: src/sothen/model.py::CodeBasis
+    note: the docstring says what check does with a path and a named part
+  - code: tests/test_questions.py::test_paths_git_does_not_track_warn_until_added
+  - code: tests/test_parts.py::test_an_edit_to_the_part_flags_the_claim_until_cleared
+  - code: tests/test_snapshots.py::test_a_snapshot_is_read_at_its_commit_after_edits_renames_and_deletion
+reasoning: >-
+  Replaces clm-igdmw for the tool as it is now. clm-igdmw records the tool before named parts were
+  built, when it read or hashed no project file.

@@ -75,11 +75,11 @@ evidence:
     option: paths-only
     criterion: one-job
     note: the tool runs nothing
-  - claim: clm-igdmw
+  - claim: clm-937x8
     effect: supports
     option: paths-only
     criterion: low-noise
-    note: a refactor or a changed data file flags nothing
+    note: a changed data file, or a refactor outside a named part, flags nothing
   - claim: clm-9t3tx
     effect: against
     option: run-scripts

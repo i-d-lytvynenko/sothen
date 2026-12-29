@@ -1,9 +1,11 @@
-title: Outside the ledger the tool only checks that paths exist
-statement: Outside the ledger, sothen only checks that paths named in claims exist and asks git whether it tracks them; it runs no project code, hashes no project files and queries no data.
+title: Outside the ledger the tool only checked that paths existed
+statement: Outside the ledger, sothen only checked that paths named in claims existed and asked git whether it tracked them; it ran no project code, hashed no project files and queried no data.
 basis:
   - code: src/sothen/model.py
     note: docstrings of the code basis entry and the reproduce field
   - code: src/sothen/rules.py
     note: _untracked_paths, which lists cited paths that git ls-files does not report
-  - code: tests/test_questions.py
-    note: test_paths_git_does_not_track_warn_until_added fails if the git check stops
+reasoning: >-
+  Made a snapshot once named parts and cited test functions were hashed. clm-937x8 describes the tool
+  as it is now.
+snapshot_of: "9940833"
