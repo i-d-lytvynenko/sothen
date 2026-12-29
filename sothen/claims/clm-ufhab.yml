@@ -1,0 +1,7 @@
+title: clear pins no code part of a snapshot
+statement: >-
+  When a person clears a claim with snapshot_of, sothen stores no hash of its code parts, so check
+  has no earlier reading to compare a snapshot's code with.
+status: active
+basis:
+  - code: tests/test_snapshots.py::test_clear_pins_no_part_of_a_snapshot

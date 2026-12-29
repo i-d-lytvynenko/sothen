@@ -1,0 +1,6 @@
+parts:
+  tests/test_parts.py::test_a_named_part_git_finds_waits_to_be_pinned: 653f9799d7044a4e
+reviewed:
+  by: Ivan Lytvynenko
+  date: 2026-12-29
+  fingerprint: 67626f470292d03a

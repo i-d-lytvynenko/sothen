@@ -1,0 +1,11 @@
+title: In one test, a rebase left a branch's old commit out of its history but stored
+statement: >-
+  In one test with git 2.55.0, a branch was rebased onto a newer main. Its commit got a new hash,
+  the old commit was no longer in the branch's history, and the clone still stored the old commit.
+status: active
+snapshot_of: 2026-12-28
+basis:
+  - test: >-
+      In a scratch repo, committed on a branch, committed on main, rebased the branch onto main,
+      then ran git merge-base --is-ancestor and git cat-file -e on the old commit.
+    done_on: 2026-12-28

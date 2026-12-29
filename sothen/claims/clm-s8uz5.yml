@@ -1,0 +1,11 @@
+title: In one test, a rebase onto an unmoved main gave a new commit with the same tree
+statement: >-
+  In one test with git 2.55.0, a branch was rebased with --force-rebase onto a main that had not
+  moved since the branch left it. The branch commit got a new hash and kept its tree hash.
+status: active
+snapshot_of: 2026-12-29
+basis:
+  - test: >-
+      In a scratch repo, ran git rebase --force-rebase main on a one-commit branch with a changed
+      committer date, then compared the old and new commit hashes and tree hashes.
+    done_on: 2026-12-29

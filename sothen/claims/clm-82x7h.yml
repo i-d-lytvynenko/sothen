@@ -1,0 +1,13 @@
+title: In one test, a new clone lacked a squashed branch's commit that the writer's clone kept
+statement: >-
+  In one test with git 2.55.0, a branch was squash-merged and then deleted on the remote, with no
+  garbage collection on either side. A clone made after that lacked the branch's commit, while the
+  clone the commit was made in still stored it.
+status: active
+snapshot_of: 2026-12-28
+basis:
+  - test: >-
+      In a scratch setup with a bare remote reached over file://, squash-merged a pushed branch,
+      deleted it on the remote and locally, then ran git cat-file -e on the branch commit in the
+      working clone and in a new clone.
+    done_on: 2026-12-28

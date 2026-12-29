@@ -1,0 +1,14 @@
+title: In one test, a sothen/ tag made setuptools-scm fail to compute a version
+statement: >-
+  In one test with setuptools-scm 10.3.4, a lightweight tag named sothen/ and a short commit hash
+  was on a commit in HEAD's history, newer than the release tag v1.0.0. git describe picked the
+  sothen/ tag, and setuptools-scm stopped with an error that it could not parse a version from it.
+status: active
+snapshot_of: 2026-12-29
+basis:
+  - test: >-
+      In a scratch repo with an annotated tag v1.0.0 and two later commits, ran python -m
+      setuptools_scm with no tag, then with a tag sothen/ plus a short hash on the first or second
+      later commit, and with the name sothen/abcdef1, which also matched the default describe
+      pattern because it holds a digit.
+    done_on: 2026-12-29

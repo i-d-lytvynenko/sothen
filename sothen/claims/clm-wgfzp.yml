@@ -1,0 +1,17 @@
+title: A git object is named by a hash of its contents and cannot change
+statement: >-
+  Git names each object, such as a file's contents or a directory listing at a commit, by a hash
+  of its contents, so an object cannot be changed.
+status: active
+recheck_by: 2027-06-29
+basis:
+  - url: https://git-scm.com/docs/gitglossary
+    publisher: Git project
+    source_type: official
+    quote: >-
+      The unit of storage in Git. It is uniquely identified by the SHA-1 of its contents.
+      Consequently, an object cannot be changed.
+    accessed: 2026-12-29
+reasoning: >-
+  Since the hash of a file or tree at a commit is the name git already stores, sothen can read it
+  without hashing the content itself.

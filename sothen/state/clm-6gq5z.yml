@@ -1,0 +1,6 @@
+parts:
+  src/sothen/cli.py::"and state/, which only `clear`, `review` and `delete`": fd543fad7fc970a4
+reviewed:
+  by: Ivan Lytvynenko
+  date: 2026-12-29
+  fingerprint: 6a7297fe3502a1f4

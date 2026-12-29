@@ -1,0 +1,13 @@
+title: In one test, a file differed between a branch commit and the squash commit
+statement: >-
+  In one test with git 2.55.0, a later commit on a branch edited store.py again before the branch
+  was squash-merged. store.py had other text in the squash commit than at the earlier branch
+  commit.
+status: active
+snapshot_of: 2026-12-28
+basis:
+  - test: >-
+      In a scratch repo, made two commits on a branch that each edited store.py, merged the branch
+      with git merge --squash, then compared git show of store.py at the first branch commit and at
+      the squash commit.
+    done_on: 2026-12-28

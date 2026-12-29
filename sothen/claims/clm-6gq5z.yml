@@ -1,0 +1,8 @@
+title: sothen writes its state only in sothen/state/
+statement: >-
+  The help says that state/ inside sothen/ holds the files sothen writes for itself, and that only
+  clearing, reviewing and deleting items write there.
+status: active
+basis:
+  - code: src/sothen/cli.py::"and state/, which only `clear`, `review` and `delete`"
+    note: the Files section of the help

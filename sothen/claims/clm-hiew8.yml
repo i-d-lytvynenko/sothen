@@ -1,0 +1,8 @@
+title: The help tells agents to commit state/ with the ledger
+statement: >-
+  The help text tells agents to commit sothen/ with the rest of the work, state/ included, so
+  hashes that a clear stores travel with the ledger to every clone.
+status: active
+basis:
+  - code: src/sothen/cli.py::"state/ included"
+    note: step 6 of the workflow

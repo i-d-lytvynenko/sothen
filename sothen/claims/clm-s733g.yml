@@ -1,0 +1,13 @@
+title: In one test, after main moved on, a rebase and a squash each changed a commit's tree
+statement: >-
+  In one test with git 2.55.0, main gained a commit after a branch left it. Both a rebase of the
+  branch onto main and a squash merge of another such branch gave a commit whose tree hash differed
+  from the branch commit's.
+status: active
+snapshot_of: 2026-12-29
+basis:
+  - test: >-
+      In a scratch repo, rebased a branch onto a main that had gained a commit, and squash-merged
+      another branch after main gained a commit, then compared each result's tree hash with the
+      branch commit's (git rev-parse with ^{tree}).
+    done_on: 2026-12-29

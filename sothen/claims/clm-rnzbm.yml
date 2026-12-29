@@ -1,0 +1,11 @@
+title: In one test, pushing a branch did not push a tag made on it
+statement: >-
+  In one test with git 2.55.0, a lightweight tag was made on a commit and a branch was pushed with
+  a plain git push. The remote had no tag until the tag was pushed by name.
+status: active
+snapshot_of: 2026-12-28
+basis:
+  - test: >-
+      In a scratch setup with a bare remote, tagged a commit, ran git push origin main, listed the
+      remote's tags with git ls-remote, then pushed the tag by name and listed them again.
+    done_on: 2026-12-28

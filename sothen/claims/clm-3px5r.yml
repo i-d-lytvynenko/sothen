@@ -1,0 +1,12 @@
+title: In one test, a commit on a branch never merged was stored but not in main's history
+statement: >-
+  In one test with git 2.55.0, a commit was made on a branch that was pushed and never merged. The
+  commit was not in main's history, and a new clone stored it through the remote branch.
+status: active
+snapshot_of: 2026-12-28
+basis:
+  - test: >-
+      In a scratch setup with a bare remote reached over file://, committed on a branch, pushed it,
+      ran git merge-base --is-ancestor against main, then ran git cat-file -e on the commit in a new
+      clone.
+    done_on: 2026-12-28

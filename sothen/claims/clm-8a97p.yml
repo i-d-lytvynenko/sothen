@@ -1,0 +1,7 @@
+title: Setting snapshot_of on a claim flags the items that cite it
+statement: >-
+  The ledger check flags the items that cite a claim when snapshot_of is set on that claim, until
+  each is cleared.
+status: active
+basis:
+  - code: tests/test_snapshots.py::test_adding_snapshot_of_flags_the_citers

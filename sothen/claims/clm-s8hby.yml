@@ -1,0 +1,7 @@
+title: check reports a named part of a live claim as unpinned until it is cleared
+statement: >-
+  The ledger check reports a code part that a live claim names, and that git finds, as not yet
+  pinned until a person clears the claim.
+status: active
+basis:
+  - code: tests/test_parts.py::test_a_named_part_git_finds_waits_to_be_pinned

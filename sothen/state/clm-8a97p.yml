@@ -1,0 +1,6 @@
+parts:
+  tests/test_snapshots.py::test_adding_snapshot_of_flags_the_citers: 7a251eff06ccae08
+reviewed:
+  by: Ivan Lytvynenko
+  date: 2026-12-29
+  fingerprint: 5e3b15394243cbbb

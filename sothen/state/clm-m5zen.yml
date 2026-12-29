@@ -1,0 +1,6 @@
+parts:
+  tests/test_snapshots.py::test_a_snapshot_of_a_date_with_code_entries_asks_for_a_commit: f5f5cd25ea133804
+reviewed:
+  by: Ivan Lytvynenko
+  date: 2026-12-29
+  fingerprint: 3dd95bdfc11a6333

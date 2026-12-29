@@ -1,0 +1,6 @@
+parts:
+  src/sothen/cli.py::"state/ included": df9e82ea435cc16d
+reviewed:
+  by: Ivan Lytvynenko
+  date: 2026-12-29
+  fingerprint: 01f8bd46ff405a67

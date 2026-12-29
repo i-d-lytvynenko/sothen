@@ -1,0 +1,7 @@
+title: A snapshot that names a date cannot have code entries
+statement: >-
+  The ledger check fails a claim whose snapshot_of is a date and that has code entries, and asks
+  for a commit instead.
+status: active
+basis:
+  - code: tests/test_snapshots.py::test_a_snapshot_of_a_date_with_code_entries_asks_for_a_commit

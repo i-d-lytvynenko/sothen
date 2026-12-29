@@ -1,0 +1,8 @@
+title: check finds a snapshot's commit if the clone stores it, in history or not
+statement: >-
+  The ledger check counts the commit a snapshot names as found when git can resolve it in the
+  clone. It does not ask whether the commit is in the history of the checked-out commit.
+status: active
+basis:
+  - code: src/sothen/parts.py::find_commit
+    note: resolves the commit with git rev-parse --verify and nothing else

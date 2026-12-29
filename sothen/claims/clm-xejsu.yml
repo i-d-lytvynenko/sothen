@@ -1,0 +1,12 @@
+title: In one test, a clone made with --depth 1 lacked a commit kept only by a tag
+statement: >-
+  In one test with git 2.55.0, the only ref that held a commit was a tag. A clone made with
+  --depth 1 fetched no tag and lacked the commit.
+status: active
+snapshot_of: 2026-12-28
+basis:
+  - test: >-
+      In a scratch setup with a bare remote reached over file://, tagged the commit of a branch that
+      was then squash-merged and deleted, cloned with --depth 1, then ran git cat-file -e on the
+      commit and listed the tags.
+    done_on: 2026-12-28

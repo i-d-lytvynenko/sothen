@@ -1,0 +1,405 @@
+title: How a snapshot keeps its commit through a squash or rebase
+question: >-
+  How should a snapshot written on a branch keep a commit that git can still find after the branch
+  is squash-merged or rebased?
+mode: choose
+state: open
+scope: >-
+  Covers claims whose snapshot_of names a commit made on a branch that is later rebased, or merged
+  by squash or rebase. Judged for ML projects whose work goes through pull requests. The merge
+  method is the team's choice (clm-ge5zs), so no option asks a team to change it. Left out:
+  snapshots that name a day, commits already on the default branch, and history rewritten there by
+  force push. How CI reads commits in a shallow clone belongs to q-vib9m, which waits on this
+  question. Whether a claim names a commit at all was settled in q-32vsf.
+options:
+  - id: baseline
+    text: >-
+      Already possible: once git no longer has the commit, check fails the claim (unknown-commit),
+      and the writer sets snapshot_of to a commit with the same code.
+  - id: on-history
+    text: >-
+      check counts a snapshot's commit as found only when it is in the history of the checked-out
+      commit, not when the clone merely stores it. After a squash or rebase merge, the claim fails
+      on the default branch in every clone, whether or not the old commit is still stored.
+  - id: remap
+    text: >-
+      A command finds, for each snapshot whose commit is not in the history of the checked-out
+      commit, the oldest commit in that history after the branch point that matches it, and sets
+      snapshot_of to it. A commit matches when each cited file and named part has the same text, or,
+      for a snapshot with no code entry, when the whole tree is the same. It compares with the pin
+      when pin-parts stored one, and otherwise with the old commit, which the clone must then still
+      store. When no commit matches, as after a squash where later commits edited the cited code, it
+      changes nothing, names the claim and suggests the old commit's date for snapshot_of; a claim
+      with code entries must drop them to take a date.
+  - id: pin-parts
+    text: >-
+      When a person clears a snapshot, state records, read at its commit, git's hash of each cited
+      file, the hash of each named part, the tree hash for a snapshot with no code entry, and the
+      commit's date. check reports a snapshot not yet pinned, as it does an unpinned citation, and
+      fails one whose commit now gives other hashes, so a new commit set by hand or by a command
+      must hold the same code. Hashing whole files departs from q-p29nz, where check hashes only
+      named parts and confirms that a plain path exists; a file at a fixed commit cannot change, so
+      its hash flags nothing until the commit changes.
+  - id: keep-tag
+    text: >-
+      When a person clears a snapshot, sothen tags its commit, such as sothen/10e7bf2, and the
+      writer pushes the tag with the branch. A clone fetches tags, so the commit stays found after a
+      squash or rebase, and the snapshot keeps naming the code the writer read, even when that code
+      never reached the default branch.
+criteria:
+  - id: same-code
+    kind: must
+    text: >-
+      After the fix, the snapshot is read at code that matches what it was written about: each cited
+      file and named part has the same text as at the old commit, and for a snapshot with no code
+      entry the whole tree is the same. A snapshot_of turned into a date meets this only for a claim
+      with no code entry.
+  - id: before-merge
+    kind: consider
+    text: >-
+      The writer learns that a snapshot's commit will be lost while the branch can still be changed,
+      before it merges.
+  - id: same-everywhere
+    kind: consider
+    text: >-
+      check gives the same result on every clone, whether or not that clone still holds the old
+      commit.
+  - id: fix-steps
+    kind: consider
+    text: Fixing a snapshot whose commit was rewritten takes few steps for a person or an agent.
+  - id: write-steps
+    kind: consider
+    text: Writing a snapshot on a branch takes no more steps than it does today.
+  - id: no-false-alarm
+    kind: consider
+    text: >-
+      Nothing is flagged on a snapshot whose commit git still has under a branch: one that survived
+      a merge commit or a fast-forward, or one on a branch never merged, such as an ML experiment
+      whose result a claim on the default branch records.
+  - id: still-checked
+    kind: consider
+    text: After the fix, check still confirms that git has the commit and reads the code there.
+  - id: outside-ledger
+    kind: consider
+    text: >-
+      Adds nothing outside the ledger that other tools in the repo read, such as tags that release
+      or versioning tools pick up.
+evidence:
+  - claim: clm-ufhab
+    criterion: same-code
+    effect: against
+    option: [baseline, on-history]
+    note: >-
+      No hash of the cited code is kept, so a new commit set by hand with other code passes check.
+  - claim: clm-8a97p
+    criterion: same-code
+    effect: supports
+    option: [baseline, on-history]
+    note: >-
+      Setting a new commit by hand flags the items that cite the claim, so a person looks at it
+      again.
+  - claim: clm-5639p
+    criterion: same-code
+    effect: supports
+    option: remap
+    note: After a rebase the cited file had the same text, so remap finds the new commit.
+  - claim: clm-s733g
+    criterion: same-code
+    effect: supports
+    option: remap
+    note: >-
+      After main moved on the tree differed, so remap matches no commit for a snapshot with no code
+      entry rather than one with other content.
+  - claim: clm-pcnyp
+    criterion: same-code
+    effect: supports
+    option: remap
+    note: >-
+      After a squash whose later commits edited the cited file, no commit matches, and remap keeps
+      the old commit rather than point at other code.
+  - claim: clm-hhvv5
+    criterion: same-code
+    effect: supports
+    option: pin-parts
+    note: >-
+      check already compares a live claim's named part with the hash stored when it was cleared;
+      pin-parts does the same, read at the snapshot's commit.
+  - claim: clm-4ueth
+    criterion: same-code
+    effect: against
+    option: pin-parts
+    note: >-
+      A clear accepts new hashes, and an agent cleared in bulk without reading, which would pin
+      other code without anyone checking it.
+  - claim: clm-riu4t
+    criterion: same-code
+    effect: supports
+    option: keep-tag
+    note: >-
+      The commit itself is kept, and git reads the cited code at it, so nothing needs a new commit.
+  - claim: clm-pqn3g
+    criterion: before-merge
+    effect: against
+    option: baseline
+    note: >-
+      A stored commit counts as found, so a rebased or squashed branch passes until git drops it.
+  - claim: clm-p63y5
+    criterion: before-merge
+    effect: against
+    option: baseline
+    note: After a rebase the clone still stored the old commit, so check passes on the branch.
+  - claim: clm-p63y5
+    criterion: before-merge
+    effect: supports
+    option: [on-history, remap]
+    note: >-
+      After a rebase the old commit left the branch's history, so the claim is caught on the branch
+      before it merges.
+  - claim: clm-b5k7s
+    criterion: before-merge
+    effect: against
+    option: [on-history, remap]
+    note: >-
+      A squash merge leaves the commit out of the default branch's history only once the branch
+      merges, so a squashed snapshot is caught after the merge.
+  - claim: clm-pqn3g
+    criterion: before-merge
+    effect: against
+    option: pin-parts
+    note: pin-parts leaves the commit lookup as it is, so a lost commit is caught no earlier.
+  - claim: clm-hxi82
+    criterion: before-merge
+    effect: supports
+    option: keep-tag
+    note: >-
+      A tagged commit stays found after the squash, so there is nothing to learn before the merge.
+  - claim: clm-rnzbm
+    criterion: before-merge
+    effect: against
+    option: keep-tag
+    note: A plain push leaves the tag behind, and the writer learns only when a new clone lacks it.
+  - claim: clm-82x7h
+    criterion: same-everywhere
+    effect: against
+    option: [baseline, pin-parts]
+    note: >-
+      The writer's clone still stored the squashed commit and a new clone did not, so check passes
+      in one and fails in the other.
+  - claim: clm-b5k7s
+    criterion: same-everywhere
+    effect: against
+    option: [baseline, pin-parts]
+    note: The result changes again in the writer's clone once garbage collection drops the commit.
+  - claim: clm-82x7h
+    criterion: same-everywhere
+    effect: supports
+    option: on-history
+    note: >-
+      Whether a commit is stored differed between the two clones, while the history of the default
+      branch is the same in both, so the claim fails in each.
+  - claim: clm-82x7h
+    criterion: same-everywhere
+    effect: against
+    option: remap
+    note: >-
+      Without a pin, a new clone lacks the old commit, so remap can run only in a clone that kept
+      it.
+  - claim: clm-hiew8
+    criterion: same-everywhere
+    effect: supports
+    option: [remap, pin-parts]
+    note: >-
+      The pin is committed with the ledger, so every clone compares a new commit with the same
+      hashes, whether or not it stores the old commit.
+  - claim: clm-8amkd
+    criterion: same-everywhere
+    effect: supports
+    option: remap
+    note: >-
+      On GitHub the old commit of a pull request can be fetched again, so remap can run in any
+      clone.
+  - claim: clm-hxi82
+    criterion: same-everywhere
+    effect: supports
+    option: keep-tag
+    note: A new clone fetched the tag and stored the commit, as the writer's clone did.
+  - claim: clm-xejsu
+    criterion: same-everywhere
+    effect: against
+    option: keep-tag
+    note: A clone made with --depth 1 fetched no tag, so it lacks the commit the others store.
+  - claim: clm-82x7h
+    criterion: fix-steps
+    effect: against
+    option: [baseline, on-history]
+    note: >-
+      In a new clone the old commit is gone, so the writer cannot read the cited code there to find
+      a commit that matches.
+  - claim: clm-8amkd
+    criterion: fix-steps
+    effect: supports
+    option: [baseline, on-history]
+    note: On GitHub the writer can fetch the old commit from the pull request's ref and compare.
+  - claim: clm-5639p
+    criterion: fix-steps
+    effect: supports
+    option: remap
+    note: After a rebase one command finds the commit with the same code.
+  - claim: clm-pcnyp
+    criterion: fix-steps
+    effect: against
+    option: remap
+    note: >-
+      After a squash whose later commits edited the cited code, remap finds nothing, and the writer
+      must rewrite the claim or name the code some other way.
+  - claim: clm-82x7h
+    criterion: fix-steps
+    effect: supports
+    option: pin-parts
+    note: >-
+      A new clone lacks the old commit, but a commit set by hand is checked against the pin, so the
+      writer does not need the old code to confirm the fix.
+  - claim: clm-s8uz5
+    criterion: fix-steps
+    effect: supports
+    option: remap
+    note: >-
+      A rebase onto an unmoved main kept the tree, so a snapshot with no code entry is matched by
+      its tree.
+  - claim: clm-yntrj
+    criterion: fix-steps
+    effect: supports
+    option: remap
+    note: >-
+      A squash onto an unmoved main kept the tree of the branch's last commit, so a snapshot of that
+      commit with no code entry is matched; one of an earlier commit is not.
+  - claim: clm-s733g
+    criterion: fix-steps
+    effect: against
+    option: remap
+    note: >-
+      Once main moved on, neither a rebase nor a squash kept the tree, so a snapshot with no code
+      entry falls back to a date.
+  - claim: clm-hxi82
+    criterion: fix-steps
+    effect: supports
+    option: keep-tag
+    note: With the tag pushed, the commit stays found and nothing needs fixing.
+  - claim: clm-rnzbm
+    criterion: fix-steps
+    effect: against
+    option: keep-tag
+    note: A tag left unpushed keeps nothing, and the fix is then the baseline's.
+  - claim: clm-9wkf8
+    criterion: write-steps
+    effect: supports
+    option: null
+    note: 30 of 210 claims in this ledger named a commit, so a step added to each is paid often.
+  - claim: clm-ufhab
+    criterion: write-steps
+    effect: supports
+    option: [baseline, on-history, remap]
+    note: A snapshot needs no clear today, and these options add no step when one is written.
+  - claim: clm-s8hby
+    criterion: write-steps
+    effect: against
+    option: [pin-parts, keep-tag]
+    note: >-
+      A pin waits for a clear, as a live claim's named part does, so each new snapshot takes one
+      more step.
+  - claim: clm-rnzbm
+    criterion: write-steps
+    effect: against
+    option: keep-tag
+    note: The tag must also be pushed by name, or set up to go with each push.
+  - claim: clm-imfhj
+    criterion: no-false-alarm
+    effect: supports
+    option: null
+    note: Flags on claims that still hold teach people to ignore the tool.
+  - claim: clm-3px5r
+    criterion: no-false-alarm
+    effect: supports
+    option: [baseline, pin-parts, keep-tag]
+    note: A commit on a branch never merged is stored, so check finds it as before.
+  - claim: clm-wgfzp
+    criterion: no-false-alarm
+    effect: supports
+    option: pin-parts
+    note: >-
+      A file or tree at a fixed commit cannot change, so its pin flags nothing until snapshot_of
+      changes.
+  - claim: clm-3px5r
+    criterion: no-false-alarm
+    effect: against
+    option: [on-history, remap]
+    note: >-
+      A commit on a branch never merged is not in the default branch's history, so a claim there
+      that names it is flagged though the commit is kept.
+  - claim: clm-pqn3g
+    criterion: still-checked
+    effect: supports
+    option: [baseline, on-history, remap, pin-parts]
+    note: >-
+      The fixed snapshot names a commit in the clone, and check confirms it and reads the code
+      there.
+  - claim: clm-m5zen
+    criterion: still-checked
+    effect: against
+    option: remap
+    note: >-
+      A claim with code entries that takes the suggested date must drop them, so check no longer
+      reads that code.
+  - claim: clm-riu4t
+    criterion: still-checked
+    effect: supports
+    option: keep-tag
+    note: The tag keeps the commit, so check still confirms it and reads the code there.
+  - claim: clm-xejsu
+    criterion: still-checked
+    effect: against
+    option: keep-tag
+    note: In a clone made with --depth 1 the tag is not fetched, so the commit is not checked there.
+  - claim: clm-6gq5z
+    criterion: outside-ledger
+    effect: supports
+    option: [baseline, on-history, remap, pin-parts]
+    note: >-
+      These write nothing outside sothen/: claim files at most, and state in sothen/state/, which
+      other tools in the repo do not read.
+  - claim: clm-ain8w
+    criterion: outside-ledger
+    effect: against
+    option: keep-tag
+    note: >-
+      A sothen/ tag in HEAD's history broke setuptools-scm, so a package that takes its version from
+      tags fails to build on the branch, and on the default branch too once a merge commit or a
+      fast-forward keeps the tagged commit.
+open_checks:
+  - text: >-
+      How often does the default branch of an ML project hold a snapshot that names a commit of an
+      experiment branch never merged? Each one is a false alarm under on-history and remap.
+    criterion: no-false-alarm
+    option: on-history
+chosen: null
+probability: null
+decided_on: null
+revisit: null
+notes: >-
+  Situations. Start: a snapshot names the branch's latest commit, or an older commit on the branch.
+  During: the branch is rebased onto a newer default branch, which gives each commit a new hash
+  while the branch lives on; more commits land on the branch after the snapshot, and some may edit
+  the code it cites. Ends: a merge commit or a fast-forward keeps the commit; a rebase merge
+  rewrites it; a squash merge leaves it out of the default branch, and the squash commit holds the
+  later commits too, so the cited code there may differ. A clone that fetched the branch keeps the
+  old commit until the branch is deleted and git collects garbage (clm-b5k7s); a new clone lacks it
+  (clm-82x7h). Several: many snapshots can name one commit, as 18 claims in this repo name 10e7bf2,
+  and snapshots on one branch can name different commits. A claim on the default branch can name a
+  commit of an experiment branch that is kept but never merged, since an ML result can come from
+  such a branch (open check). A snapshot with no code entry names the whole repo at a commit, such
+  as a count of claims; its tree hash survives a rebase or squash only when the default branch has
+  not moved since the branch left it (clm-s8uz5, clm-yntrj, clm-s733g). Dropped: a warning on a
+  branch whose team squash merges, when a snapshot's commit is not on the default branch yet. Before
+  the merge the writer can do nothing about it but keep the commit by other means, which keep-tag
+  does. Dropped: storing the cited text in the ledger, so a snapshot needs no commit; q-32vsf chose
+  a commit.

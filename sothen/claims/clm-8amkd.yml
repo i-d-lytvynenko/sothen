@@ -1,0 +1,12 @@
+title: In one test, GitHub served a squash-merged PR's head commit through the PR's ref
+statement: >-
+  In one test, the head commit of a squash-merged pull request in the public GitHub repo
+  astral-sh/setup-uv was missing from a clone. Fetching the pull request's ref (refs/pull/1186/head)
+  got the commit.
+status: active
+snapshot_of: 2026-12-28
+basis:
+  - test: >-
+      In a full clone of astral-sh/setup-uv made with git 2.55.0, ran git fetch origin
+      refs/pull/1186/head, then git cat-file -e on the pull request's head commit.
+    done_on: 2026-12-28

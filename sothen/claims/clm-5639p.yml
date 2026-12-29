@@ -1,0 +1,11 @@
+title: In one test, a file had the same text at a branch commit and at its rebased commit
+statement: >-
+  In one test with git 2.55.0, a branch commit edited store.py and was then rebased onto a main
+  that changed only other files. store.py had the same text at the old commit and at the new one.
+status: active
+snapshot_of: 2026-12-28
+basis:
+  - test: >-
+      In a scratch repo, rebased a branch whose commit edited store.py onto a main commit that added
+      another file, then compared git show of store.py at the old and new commits.
+    done_on: 2026-12-28

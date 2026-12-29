@@ -1,0 +1,6 @@
+parts:
+  src/sothen/parts.py::find_commit: b859f629d7bc2f1f
+reviewed:
+  by: Ivan Lytvynenko
+  date: 2026-12-29
+  fingerprint: 43a6f7422c457d62
