@@ -121,7 +121,7 @@ A claim is one fact with its basis: an assumption, a measurement or a finding. A
 | `sothen check [--format text\|json\|github] [-v]` | Validate everything; exit 1 on any error; writes nothing |
 | `sothen set ID... FIELD=VALUE...` | Change fields of existing items, or add and remove list entries with `--add` and `--remove`, keeping each file's layout; writes nothing if an item would fail `check` |
 | `sothen show` | Every question on one line: state, flags, chosen option, title |
-| `sothen show ID` | The item, its basis, dependencies, citers and flags; for a question, a matrix of criteria by options, and with `--evidence` each claim it cites with the options and criteria it bears on |
+| `sothen show ID` | The item, its basis, dependencies, citers and flags; for a question, a matrix of criteria by options. `--matrix` prints only the matrix, and `--evidence` only each claim it cites with the options and criteria it bears on |
 | `sothen clear ID...` | Accept the current state of everything the items cite |
 | `sothen clear --unpinned [ID...]` | Pin only citations never pinned before (all items without IDs) |
 | `sothen review ID...` | Sign off on items as they are now |

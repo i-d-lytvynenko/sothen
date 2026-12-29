@@ -421,11 +421,46 @@ def test_show_evidence_keeps_the_options_asked_for_and_criterion_facts(project: 
     assert "option alpha" not in output
 
 
+def test_show_matrix_prints_only_the_title_and_the_matrix(project: Path) -> None:
+    _question_with_evidence(project)
+
+    lines = runner.invoke(app, ["show", "q-qqqqq", "--matrix"]).output.splitlines()
+
+    assert lines[0].startswith("q-qqqqq  [question]")
+    assert lines[1].startswith("  matrix")
+    assert lines[2].split() == ["criterion", "alpha", "beta", "(no", "option)"]
+    assert lines[3].split() == ["eligible", "(must)", ".", ".", "."]
+    assert lines[4].split()[2:] == ["+1", "-1", "?1", "+1"]
+    assert len(lines) == 5
+
+
+def test_show_evidence_prints_no_matrix_unless_asked(project: Path) -> None:
+    _question_with_evidence(project)
+
+    evidence = runner.invoke(app, ["show", "q-qqqqq", "--evidence"]).output
+    both = runner.invoke(app, ["show", "q-qqqqq", "--evidence", "--matrix"]).output
+
+    assert "matrix" not in evidence and "option alpha" not in evidence
+    assert "Alpha charges no fee." in evidence
+    assert both.index("  matrix") < both.index("  evidence") < both.index("  open checks")
+
+
+def test_show_matrix_of_a_question_with_no_criteria(project: Path) -> None:
+    write(project / "questions" / "q-qqqqq.yml", choose_question(criteria=[]))
+
+    output = runner.invoke(app, ["show", "q-qqqqq", "--matrix"]).output
+
+    assert output.splitlines()[1] == "  matrix: none"
+
+
 def test_show_rejects_filters_it_cannot_apply(project: Path) -> None:
     _question_with_evidence(project)
 
     assert runner.invoke(app, ["show", "q-qqqqq", "--option", "gamma"]).exit_code == 2
+    assert runner.invoke(app, ["show", "q-qqqqq", "--matrix", "--option", "gamma"]).exit_code == 2
     assert runner.invoke(app, ["show", "clm-aaaaa", "--evidence"]).exit_code == 2
+    assert runner.invoke(app, ["show", "clm-aaaaa", "--matrix"]).exit_code == 2
+    assert runner.invoke(app, ["show", "--matrix"]).exit_code == 2
 
 
 def test_show_counts_unchanged_dependencies_and_lists_the_rest(project: Path) -> None:

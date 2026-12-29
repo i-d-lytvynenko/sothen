@@ -296,13 +296,26 @@ def disturbed_lines(assessment: Assessment) -> list[str]:
 
 
 def show_lines(
-    assessment: Assessment, item_id: str, focus: Focus = Focus(), evidence: bool = False
+    assessment: Assessment,
+    item_id: str,
+    focus: Focus = Focus(),
+    evidence: bool = False,
+    matrix: bool = False,
 ) -> list[str]:
+    """With `matrix` or `evidence`, a question prints only its title line and those sections."""
     snapshot = assessment.snapshot
     item = snapshot.items[item_id]
-    if (focus or evidence) and not isinstance(item.data, Question):
-        raise FocusError("--evidence, --option and --criterion apply only to questions")
-    lines = [f"{item_id}  [{item.type.value}]  {item.title}", f"  file: {item.path}"]
+    if (focus or evidence or matrix) and not isinstance(item.data, Question):
+        raise FocusError("--matrix, --evidence, --option and --criterion apply only to questions")
+    lines = [f"{item_id}  [{item.type.value}]  {item.title}"]
+    if isinstance(item.data, Question) and (matrix or evidence):
+        check_focus(item.data, focus)
+        if matrix:
+            lines += _matrix(item.data, focus) or ["  matrix: none"]
+        if evidence:
+            lines += _evidence(assessment, item.data, focus)
+        return lines
+    lines.append(f"  file: {item.path}")
     lines.append(f"  reviewed: {_reviewed(assessment, item_id)}")
     match item.data:
         case Claim() as claim:

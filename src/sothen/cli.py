@@ -359,11 +359,15 @@ def show(
     item_id: Annotated[
         str | None, typer.Argument(help="Item ID; without one, every question on one line")
     ] = None,
+    matrix: Annotated[
+        bool,
+        typer.Option("--matrix", help="Question: print only the matrix"),
+    ] = False,
     evidence: Annotated[
         bool,
         typer.Option(
             "--evidence",
-            help="Question: list each claim it cites with the options and criteria it bears on, then open checks",
+            help="Question: print only each claim it cites with the options and criteria it bears on, then open checks",
         ),
     ] = False,
     options: Annotated[
@@ -382,18 +386,21 @@ def show(
 
     For a question, also a matrix of criteria by options with evidence and open-check counts.
     Dependencies that are unchanged are counted, not listed.
+
+    --matrix and --evidence print only their own section after the title line; give both for
+    both. --option and --criterion narrow whatever is printed.
     """
     config, snapshot = _open()
     if item_id is None:
-        if evidence or options or criteria:
-            _fail("--evidence, --option and --criterion need a question ID")
+        if matrix or evidence or options or criteria:
+            _fail("--matrix, --evidence, --option and --criterion need a question ID")
         typer.echo("\n".join(overview_lines(assess(snapshot, config, date.today()))))
         return
     if item_id not in snapshot.items:
         _fail(f"no such item: {item_id}")
     focus = Focus(frozenset(options or ()), frozenset(criteria or ()))
     try:
-        lines = show_lines(assess(snapshot, config, date.today()), item_id, focus, evidence)
+        lines = show_lines(assess(snapshot, config, date.today()), item_id, focus, evidence, matrix)
     except FocusError as error:
         _fail(str(error))
     typer.echo("\n".join(lines))
