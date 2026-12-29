@@ -316,15 +316,21 @@ def test_removing_a_citation_is_not_blocked_by_its_pin() -> None:
 
 
 def test_the_same_edit_goes_to_several_items_or_to_none(project: Path) -> None:
+    # The other claim already cites a missing item, so only the first gains the error.
     other = project / "claims" / "clm-bbbbb.yml"
-    other.write_text(other.read_text().replace("status: active\n", "status: active\nlanguage: x\n"))
-    first = (project / "claims" / "clm-aaaaa.yml").read_text()
+    other.write_text(
+        other.read_text().replace(
+            "status: active\n", "status: superseded\nsuperseded_by: [clm-zzzzz]\n"
+        )
+    )
+    first, second = (project / "claims" / "clm-aaaaa.yml").read_text(), other.read_text()
 
-    code, _ = sothen_set("clm-aaaaa", "clm-bbbbb", "status=refuted")
+    code, _ = sothen_set("clm-aaaaa", "clm-bbbbb", "status=superseded", "superseded_by=clm-zzzzz")
     assert code == 1
     assert (project / "claims" / "clm-aaaaa.yml").read_text() == first
+    assert other.read_text() == second
 
-    other.write_text(other.read_text().replace("language: x\n", ""))
+    other.write_text(second.replace("status: superseded\nsuperseded_by: [clm-zzzzz]\n", ""))
     code, output = sothen_set("clm-aaaaa", "clm-bbbbb", "status=refuted")
     assert code == 0, output
     assert output.count("wrote") == 2
@@ -375,6 +381,42 @@ def test_a_template_value_takes_the_layout_of_a_new_one() -> None:
     assert code == 0, output
     text = Path(path).read_text()
     assert "title: Fees\nstatement: >-\n  Broker X" in text
+
+
+@pytest.mark.usefixtures("project")
+def test_a_template_is_filled_one_field_at_a_time() -> None:
+    [path] = runner.invoke(app, ["new", "question"]).output.split()
+    item_id = Path(path).stem
+
+    for edit in (
+        ["title=Broker"],
+        ["question=Which broker should hold the ETFs?"],
+        ["options[id=].id=alpha"],
+        ["--add", "options", "id=beta"],
+    ):
+        code, output = sothen_set(item_id, *edit)
+        assert code == 0, output
+
+    data = yaml.safe_load(Path(path).read_text())
+    assert data["title"] == "Broker"
+    assert data["options"] == [{"id": "alpha"}, {"id": "beta"}]
+
+
+@pytest.mark.usefixtures("project")
+def test_an_edit_to_a_template_that_breaks_another_field_writes_nothing() -> None:
+    [path] = runner.invoke(app, ["new", "question"]).output.split()
+    item_id = Path(path).stem
+    assert sothen_set(item_id, "title=Broker")[0] == 0
+    before = Path(path).read_text()
+
+    code, output = sothen_set(item_id, "question=Which broker?", "mode=bogus")
+    assert code == 1
+    assert "mode:" in output and "question:" not in output
+
+    code, output = sothen_set(item_id, "title=")
+    assert code == 1
+    assert "title: must not be empty" in output
+    assert Path(path).read_text() == before
 
 
 def test_a_comment_on_a_field_stays_when_the_field_is_set(project: Path) -> None:

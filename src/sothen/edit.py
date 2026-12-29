@@ -478,7 +478,9 @@ class Edited:
     item_id: str
     path: Path
     text: str
-    item: LedgerItem
+    # None when the result fails the schema, as a template still being filled does.
+    item: LedgerItem | None
+    schema: list[Issue]
 
 
 def _edit_one(root: Path, item_id: str, edits: list[Edit]) -> Edited:
@@ -505,17 +507,19 @@ def _edit_one(root: Path, item_id: str, edits: list[Edit]) -> Edited:
         except EditError as error:
             raise EditError(f"{item_id}: {error}") from None
     intended = plain(tree)
+    item: LedgerItem | None = None
+    schema: list[Issue] = []
     try:
-        data = model.model_validate(intended)
+        item = LedgerItem(item_id, item_type, relative, model.model_validate(intended))
     except ValidationError as error:
-        raise InvalidResultError(schema_issues(item_id, model, error)) from None
+        schema = schema_issues(item_id, model, error, relative)
     out = io.StringIO()
     handler.dump(tree, out)
     text = out.getvalue()
     # sothen reads with PyYAML, which differs from ruamel on some plain scalars.
     if read_text(text) != intended:
         raise EditError(f"{item_id}: the written file would read back differently; edit it by hand")
-    return Edited(item_id, path, text, LedgerItem(item_id, item_type, relative, data))
+    return Edited(item_id, path, text, item, schema)
 
 
 # Errors that an edit raises on the way and `sothen clear` settles after it.
@@ -531,6 +535,13 @@ def _errors(snapshot: Snapshot, config: Config, today: date, ids: set[str]) -> l
     ]
 
 
+def _key(issue: Issue) -> tuple[str | None, Code, str | None]:
+    """Most errors are counted by code, since messages name list positions that an edit can
+    shift. Schema errors share one code, so the message, which names the field, tells them
+    apart: an edit that fills one field of a template and breaks another adds an error."""
+    return (issue.item, issue.code, issue.message if issue.code is Code.SCHEMA else None)
+
+
 def set_fields(config: Config, item_ids: list[str], edits: list[Edit], today: date) -> list[Path]:
     """Apply `edits` to each item and write them all, or write nothing if any edit fails or
     leaves an item with an error it did not have."""
@@ -538,18 +549,20 @@ def set_fields(config: Config, item_ids: list[str], edits: list[Edit], today: da
     edited = [_edit_one(config.root, item_id, edits) for item_id in ids]
     loaded = load(config.root)
     before = _errors(Snapshot.from_loaded(loaded), config, today, set(ids))
+    items = {i: item for i, item in loaded.items.items() if i not in ids}
+    items.update({e.item_id: e.item for e in edited if e.item is not None})
     after_loaded = replace(
         loaded,
-        items={**loaded.items, **{e.item_id: e.item for e in edited}},
-        issues=[i for i in loaded.issues if i.item not in ids],
-        broken=loaded.broken - set(ids),
+        items=items,
+        issues=[i for i in loaded.issues if i.item not in ids]
+        + [i for e in edited for i in e.schema],
+        broken=(loaded.broken - set(ids)) | {e.item_id for e in edited if e.item is None},
     )
     after = _errors(Snapshot.from_loaded(after_loaded), config, today, set(ids))
-    # Counted by code, since messages name list positions that an edit can shift.
-    allowed = Counter((i.item, i.code) for i in before)
+    allowed = Counter(_key(i) for i in before)
     new: list[Issue] = []
     for issue in after:
-        key = (issue.item, issue.code)
+        key = _key(issue)
         if allowed[key] > 0:
             allowed[key] -= 1
         else:

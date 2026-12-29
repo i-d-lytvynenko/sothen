@@ -420,11 +420,14 @@ whose `option` holds both.
 list entry picked by its fields, or a field. Removes run first.
 
 Nothing is written if a path or value is wrong, or if the edit adds a `check` error other than
-change flags. With several IDs, the same edit goes to each item, all or none.
+change flags. With several IDs, the same edit goes to each item, all or none. A new template
+can be filled one field at a time. Until its required fields are filled, `check` reads only its
+fields, not what it cites, so fill them before adding evidence.
 
 Examples:
 
     sothen set clm-x statement='The new statement.'
+    sothen set q-x 'options[id=].id=cheap'
     sothen set q-x 'evidence[claim=clm-x,option=y,criterion=cost].note=Why it bears on y.'
     sothen set q-x --add evidence claim=clm-x effect=supports option=y criterion=cost
     sothen set q-x --remove 'evidence[claim=clm-x,option=y,criterion=cost]'
